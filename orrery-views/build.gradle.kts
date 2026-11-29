@@ -19,8 +19,16 @@ kotlin {
         namespace = "me.kozakov.orrery.views"
         compileSdk {
             version =
-                release(libs.versions.compile.sdk.get().toInt()) {
-                    minorApiLevel = libs.versions.compile.sdk.minor.get().toInt()
+                release(
+                    libs.versions.compile.sdk
+                        .asProvider()
+                        .get()
+                        .toInt(),
+                ) {
+                    minorApiLevel =
+                        libs.versions.compile.sdk.minor
+                            .get()
+                            .toInt()
                 }
         }
         // Same floor as orrery-compose (Compose 1.13 declares minSdk 24).

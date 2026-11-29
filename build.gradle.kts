@@ -33,6 +33,7 @@ dependencies {
     dokka(project(":orrery-holidays"))
     dokka(project(":orrery-compose"))
     dokka(project(":orrery-widget"))
+    dokka(project(":orrery-views"))
 }
 
 // Node.js, Yarn and Binaryen for the wasmJs target resolve from the repositories in

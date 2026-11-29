@@ -1,0 +1,115 @@
+package me.kozakov.orrery.views
+
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.datetime.LocalDate
+import me.kozakov.orrery.core.Selection
+import me.kozakov.orrery.core.SelectionEvent
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** The view hosted in a real Activity: taps, listeners and programmatic changes reach Compose. */
+@RunWith(AndroidJUnit4::class)
+class OrreryCalendarViewComposeTest {
+    @get:Rule
+    val rule = createAndroidComposeRule<ComponentActivity>()
+
+    private lateinit var view: OrreryCalendarView
+
+    private fun show(configure: OrreryCalendarView.() -> Unit) {
+        rule.runOnUiThread {
+            view = OrreryCalendarView(rule.activity)
+            view.firstDayOfWeek = OrreryFirstDayOfWeek.Monday
+            // One month only, so every day tag is unique on screen.
+            view.setDateRange(LocalDate(2026, 7, 1), LocalDate(2026, 7, 31))
+            view.configure()
+            rule.activity.setContentView(view)
+        }
+        rule.waitForIdle()
+    }
+
+    private fun day(iso: String) = rule.onNodeWithTag(OrreryCalendarView.DAY_TAG_PREFIX + iso)
+
+    @Test
+    fun tapSelectsTheDayAndNotifies() {
+        val changes = mutableListOf<Selection>()
+        show { onSelectionChangedListener = OrreryCalendarView.OnSelectionChangedListener { _, s -> changes += s } }
+        day("2026-07-08").performClick()
+        rule.waitForIdle()
+        assertEquals(Selection(single = LocalDate(2026, 7, 8)), view.selection)
+        assertEquals(listOf(Selection(single = LocalDate(2026, 7, 8))), changes)
+    }
+
+    @Test
+    fun twoTapsSelectARange() {
+        show { selectionMode = OrrerySelectionMode.Range }
+        day("2026-07-08").performClick()
+        day("2026-07-12").performClick()
+        rule.waitForIdle()
+        assertEquals(LocalDate(2026, 7, 8)..LocalDate(2026, 7, 12), view.selection.range)
+    }
+
+    @Test
+    fun weekModeSelectsTheWholeWeek() {
+        show { selectionMode = OrrerySelectionMode.Week }
+        day("2026-07-08").performClick()
+        rule.waitForIdle()
+        assertEquals(LocalDate(2026, 7, 6)..LocalDate(2026, 7, 12), view.selection.range)
+    }
+
+    @Test
+    fun rejectedTapIsReported() {
+        val rejections = mutableListOf<SelectionEvent>()
+        show {
+            selectionMode = OrrerySelectionMode.Range
+            maxRangeDays = 3
+            onSelectionRejectedListener = OrreryCalendarView.OnSelectionRejectedListener { _, e -> rejections += e }
+        }
+        day("2026-07-08").performClick()
+        day("2026-07-20").performClick()
+        rule.waitForIdle()
+        assertTrue(rejections.toString(), rejections.any { it is SelectionEvent.RangeTooLong })
+    }
+
+    @Test
+    fun programmaticSelectionIsShown() {
+        show { }
+        rule.runOnUiThread { view.selection = Selection(single = LocalDate(2026, 7, 15)) }
+        rule.waitForIdle()
+        day("2026-07-15").assertIsSelected()
+    }
+
+    @Test
+    fun changingTheModeAfterLayoutKeepsWorking() {
+        show { }
+        day("2026-07-08").performClick()
+        rule.runOnUiThread { view.selectionMode = OrrerySelectionMode.Multi }
+        rule.waitForIdle()
+        assertEquals(Selection.Empty, view.selection)
+        day("2026-07-08").performClick()
+        day("2026-07-10").performClick()
+        rule.waitForIdle()
+        assertEquals(setOf(LocalDate(2026, 7, 8), LocalDate(2026, 7, 10)), view.selection.multi)
+    }
+
+    @Test
+    fun scrollToMonthMovesAndNotifies() {
+        val months = mutableListOf<Pair<Int, Int>>()
+        show {
+            setDateRange(LocalDate(2026, 1, 1), LocalDate(2026, 12, 31))
+            onMonthChangedListener = OrreryCalendarView.OnMonthChangedListener { _, y, m -> months += y to m }
+        }
+        rule.runOnUiThread { view.scrollToMonth(2026, 3) }
+        rule.waitForIdle()
+        assertEquals(2026, view.visibleYear)
+        assertEquals(3, view.visibleMonth)
+        assertEquals(2026 to 3, months.last())
+    }
+}

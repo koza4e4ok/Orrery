@@ -1,0 +1,113 @@
+public final class me/kozakov/orrery/views/OrreryCalendarView : androidx/compose/ui/platform/AbstractComposeView {
+	public static final field $stable I
+	public fun <init> (Landroid/content/Context;)V
+	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
+	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;I)V
+	public synthetic fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun Content (Landroidx/compose/runtime/Composer;I)V
+	public final fun clearSelection ()V
+	public final fun getAllowClear ()Z
+	public final fun getDensity ()Lme/kozakov/orrery/views/OrreryDensity;
+	public final fun getFirstDayOfWeek ()Lme/kozakov/orrery/views/OrreryFirstDayOfWeek;
+	public final fun getMaxDate ()Lkotlinx/datetime/LocalDate;
+	public final fun getMaxRangeDays ()Ljava/lang/Integer;
+	public final fun getMaxSelectedDays ()Ljava/lang/Integer;
+	public final fun getMinDate ()Lkotlinx/datetime/LocalDate;
+	public final fun getMinRangeDays ()I
+	public final fun getOnMonthChangedListener ()Lme/kozakov/orrery/views/OrreryCalendarView$OnMonthChangedListener;
+	public final fun getOnSelectionChangedListener ()Lme/kozakov/orrery/views/OrreryCalendarView$OnSelectionChangedListener;
+	public final fun getOnSelectionRejectedListener ()Lme/kozakov/orrery/views/OrreryCalendarView$OnSelectionRejectedListener;
+	public final fun getScrollEnabled ()Z
+	public final fun getSelection ()Lme/kozakov/orrery/core/Selection;
+	public final fun getSelectionMode ()Lme/kozakov/orrery/views/OrrerySelectionMode;
+	public final fun getShowHeader ()Z
+	public final fun getShowOutDates ()Z
+	public final fun getShowWeekNumbers ()Z
+	public final fun getStylePreset ()Lme/kozakov/orrery/views/OrreryStylePreset;
+	public final fun getVisibleMonth ()I
+	public final fun getVisibleYear ()I
+	public final fun scrollToMonth (II)V
+	public final fun scrollToMonth (IIZ)V
+	public static synthetic fun scrollToMonth$default (Lme/kozakov/orrery/views/OrreryCalendarView;IIZILjava/lang/Object;)V
+	public final fun selectDate (III)V
+	public final fun selectDate (Lkotlinx/datetime/LocalDate;)V
+	public final fun setAllowClear (Z)V
+	public final fun setDateRange (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;)V
+	public final fun setDensity (Lme/kozakov/orrery/views/OrreryDensity;)V
+	public final fun setFirstDayOfWeek (Lme/kozakov/orrery/views/OrreryFirstDayOfWeek;)V
+	public final fun setMaxDate (III)V
+	public final fun setMaxDate (Lkotlinx/datetime/LocalDate;)V
+	public final fun setMaxRangeDays (Ljava/lang/Integer;)V
+	public final fun setMaxSelectedDays (Ljava/lang/Integer;)V
+	public final fun setMinDate (III)V
+	public final fun setMinDate (Lkotlinx/datetime/LocalDate;)V
+	public final fun setMinRangeDays (I)V
+	public final fun setOnMonthChangedListener (Lme/kozakov/orrery/views/OrreryCalendarView$OnMonthChangedListener;)V
+	public final fun setOnSelectionChangedListener (Lme/kozakov/orrery/views/OrreryCalendarView$OnSelectionChangedListener;)V
+	public final fun setOnSelectionRejectedListener (Lme/kozakov/orrery/views/OrreryCalendarView$OnSelectionRejectedListener;)V
+	public final fun setScrollEnabled (Z)V
+	public final fun setSelection (Lme/kozakov/orrery/core/Selection;)V
+	public final fun setSelectionMode (Lme/kozakov/orrery/views/OrrerySelectionMode;)V
+	public final fun setShowHeader (Z)V
+	public final fun setShowOutDates (Z)V
+	public final fun setShowWeekNumbers (Z)V
+	public final fun setStylePreset (Lme/kozakov/orrery/views/OrreryStylePreset;)V
+}
+
+public abstract interface class me/kozakov/orrery/views/OrreryCalendarView$OnMonthChangedListener {
+	public abstract fun onMonthChanged (Lme/kozakov/orrery/views/OrreryCalendarView;II)V
+}
+
+public abstract interface class me/kozakov/orrery/views/OrreryCalendarView$OnSelectionChangedListener {
+	public abstract fun onSelectionChanged (Lme/kozakov/orrery/views/OrreryCalendarView;Lme/kozakov/orrery/core/Selection;)V
+}
+
+public abstract interface class me/kozakov/orrery/views/OrreryCalendarView$OnSelectionRejectedListener {
+	public abstract fun onSelectionRejected (Lme/kozakov/orrery/views/OrreryCalendarView;Lme/kozakov/orrery/core/SelectionEvent;)V
+}
+
+public final class me/kozakov/orrery/views/OrreryDensity : java/lang/Enum {
+	public static final field Comfortable Lme/kozakov/orrery/views/OrreryDensity;
+	public static final field Compact Lme/kozakov/orrery/views/OrreryDensity;
+	public static final field Expanded Lme/kozakov/orrery/views/OrreryDensity;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lme/kozakov/orrery/views/OrreryDensity;
+	public static fun values ()[Lme/kozakov/orrery/views/OrreryDensity;
+}
+
+public final class me/kozakov/orrery/views/OrreryFirstDayOfWeek : java/lang/Enum {
+	public static final field Friday Lme/kozakov/orrery/views/OrreryFirstDayOfWeek;
+	public static final field Locale Lme/kozakov/orrery/views/OrreryFirstDayOfWeek;
+	public static final field Monday Lme/kozakov/orrery/views/OrreryFirstDayOfWeek;
+	public static final field Saturday Lme/kozakov/orrery/views/OrreryFirstDayOfWeek;
+	public static final field Sunday Lme/kozakov/orrery/views/OrreryFirstDayOfWeek;
+	public static final field Thursday Lme/kozakov/orrery/views/OrreryFirstDayOfWeek;
+	public static final field Tuesday Lme/kozakov/orrery/views/OrreryFirstDayOfWeek;
+	public static final field Wednesday Lme/kozakov/orrery/views/OrreryFirstDayOfWeek;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lme/kozakov/orrery/views/OrreryFirstDayOfWeek;
+	public static fun values ()[Lme/kozakov/orrery/views/OrreryFirstDayOfWeek;
+}
+
+public final class me/kozakov/orrery/views/OrrerySelectionMode : java/lang/Enum {
+	public static final field Month Lme/kozakov/orrery/views/OrrerySelectionMode;
+	public static final field Multi Lme/kozakov/orrery/views/OrrerySelectionMode;
+	public static final field None Lme/kozakov/orrery/views/OrrerySelectionMode;
+	public static final field Range Lme/kozakov/orrery/views/OrrerySelectionMode;
+	public static final field Single Lme/kozakov/orrery/views/OrrerySelectionMode;
+	public static final field Week Lme/kozakov/orrery/views/OrrerySelectionMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lme/kozakov/orrery/views/OrrerySelectionMode;
+	public static fun values ()[Lme/kozakov/orrery/views/OrrerySelectionMode;
+}
+
+public final class me/kozakov/orrery/views/OrreryStylePreset : java/lang/Enum {
+	public static final field BorderedCard Lme/kozakov/orrery/views/OrreryStylePreset;
+	public static final field MaterialCircle Lme/kozakov/orrery/views/OrreryStylePreset;
+	public static final field RoundedSquare Lme/kozakov/orrery/views/OrreryStylePreset;
+	public static final field SegmentedRange Lme/kozakov/orrery/views/OrreryStylePreset;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lme/kozakov/orrery/views/OrreryStylePreset;
+	public static fun values ()[Lme/kozakov/orrery/views/OrreryStylePreset;
+}
+

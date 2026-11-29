@@ -37,11 +37,20 @@ class OrreryCalendarViewRecreateTest {
         idle()
         val month = view.visibleYear to view.visibleMonth
         val outState = Bundle()
-        first.saveInstanceState(outState).pause().stop().destroy()
+        first
+            .saveInstanceState(outState)
+            .pause()
+            .stop()
+            .destroy()
 
         val second = Robolectric.buildActivity(ComponentActivity::class.java).create(outState)
         val restored = second.get().addCalendar()
-        second.start().restoreInstanceState(outState).postCreate(outState).resume().visible()
+        second
+            .start()
+            .restoreInstanceState(outState)
+            .postCreate(outState)
+            .resume()
+            .visible()
         idle()
 
         assertEquals(LocalDate(2026, 7, 8)..LocalDate(2026, 7, 12), restored.selection.range)

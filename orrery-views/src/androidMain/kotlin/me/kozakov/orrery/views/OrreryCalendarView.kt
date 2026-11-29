@@ -414,7 +414,11 @@ public class OrreryCalendarView
                 )
             val composedConfig by rememberUpdatedState(cfg)
             LaunchedEffect(selectionState) {
-                selectionState.selectionChanges().collect { applyResult(it, emptyList()) }
+                // A tap can be delivered after a setter changed the settings but before this
+                // composition caught up: such a stale value from the old state is ignored.
+                selectionState.selectionChanges().collect {
+                    if (config == composedConfig) applyResult(it, emptyList())
+                }
             }
             LaunchedEffect(selectionState) {
                 // Push view-side changes (setters, restore) into the Compose state, but only once

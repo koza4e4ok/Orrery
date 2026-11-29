@@ -10,8 +10,8 @@ import me.kozakov.orrery.core.Selection
  * Writes and reads the parts of an [OrreryCalendarView] that survive a configuration change:
  * the selection (as epoch days) and the visible month. Reading never throws: a malformed,
  * oversized or foreign bundle yields null, and the caller re-validates the result.
+ * Restoring must never crash the host: every failure becomes "nothing saved".
  */
-// Restoring must never crash the host: every failure becomes "nothing saved".
 @Suppress("TooGenericExceptionCaught", "SwallowedException")
 internal object SavedViewState {
     /** More saved days than this is treated as a corrupt bundle (over 27 years of daily picks). */

@@ -2,6 +2,7 @@ package me.kozakov.orrery.views
 
 import android.content.Context
 import android.os.Bundle
+import android.os.Parcel
 import android.os.Parcelable
 import android.util.SparseArray
 import androidx.test.core.app.ApplicationProvider
@@ -180,6 +181,39 @@ class OrreryCalendarViewTest {
     }
 
     @Test
+    fun savedStateSurvivesParcelMarshalling() {
+        val original = OrreryCalendarView(context).apply { id = 5 }
+        original.selectionMode = OrrerySelectionMode.Range
+        original.selectDate(2026, 7, 8)
+        original.selectDate(2026, 7, 12)
+        val saved = SparseArray<Parcelable>()
+        original.saveHierarchyState(saved)
+
+        val parcel = Parcel.obtain()
+        val bytes =
+            try {
+                parcel.writeBundle(saved.get(5) as Bundle)
+                parcel.marshall()
+            } finally {
+                parcel.recycle()
+            }
+        val back = Parcel.obtain()
+        val unmarshalled = SparseArray<Parcelable>()
+        try {
+            back.unmarshall(bytes, 0, bytes.size)
+            back.setDataPosition(0)
+            unmarshalled.put(5, back.readBundle(javaClass.classLoader))
+        } finally {
+            back.recycle()
+        }
+
+        val restored = OrreryCalendarView(context).apply { id = 5 }
+        restored.selectionMode = OrrerySelectionMode.Range
+        restored.restoreHierarchyState(unmarshalled)
+        assertEquals(LocalDate(2026, 7, 8)..LocalDate(2026, 7, 12), restored.selection.range)
+    }
+
+    @Test
     fun restoredSelectionIsRevalidatedAgainstCurrentSettings() {
         val original = OrreryCalendarView(context).apply { id = 7 }
         original.selectDate(2026, 7, 8)
@@ -216,6 +250,13 @@ class OrreryCalendarViewTest {
         badMonth.putInt("orrery:year", 2026)
         badMonth.putInt("orrery:month", 13)
         assertNull(SavedViewState.readVisibleMonth(badMonth))
+
+        val wrongTypes = Bundle()
+        wrongTypes.putString("orrery:single", "2026-07-08")
+        wrongTypes.putString("orrery:multi", "garbage")
+        wrongTypes.putString("orrery:year", "x")
+        SavedViewState.readSelection(wrongTypes)
+        SavedViewState.readVisibleMonth(wrongTypes)
 
         val foreign = Bundle()
         foreign.putString("orrery:super", "not a parcelable")

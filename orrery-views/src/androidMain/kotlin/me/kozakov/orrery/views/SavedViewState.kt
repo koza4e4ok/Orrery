@@ -14,8 +14,8 @@ import me.kozakov.orrery.core.Selection
 // Restoring must never crash the host: every failure becomes "nothing saved".
 @Suppress("TooGenericExceptionCaught", "SwallowedException")
 internal object SavedViewState {
-    /** More saved days than this is treated as a corrupt bundle (ten years of daily picks). */
-    const val MAX_SAVED_DAYS: Int = 3_660
+    /** More saved days than this is treated as a corrupt bundle (over 27 years of daily picks). */
+    const val MAX_SAVED_DAYS: Int = 10_000
 
     private const val KEY_SUPER = "orrery:super"
     private const val KEY_SINGLE = "orrery:single"

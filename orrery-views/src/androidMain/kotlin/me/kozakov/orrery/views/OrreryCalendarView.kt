@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Bundle
 import android.os.Parcelable
 import android.util.AttributeSet
+import android.util.Log
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,12 +12,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
+import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
@@ -323,8 +327,22 @@ public class OrreryCalendarView
         @Composable
         override fun Content() {
             val dark = isSystemInDarkTheme()
-            MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
-                CalendarContent(config)
+            // The view is the only store of saved state (onSaveInstanceState). This registry is never
+            // performSave()d and starts empty, so rememberSaveable inside the calendar neither saves nor
+            // restores a second copy. canBeSaved must accept: rememberSaveable throws on a value it rejects.
+            val noSaving = remember { SaveableStateRegistry(restoredValues = null) { true } }
+            CompositionLocalProvider(LocalSaveableStateRegistry provides noSaving) {
+                MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
+                    CalendarContent(config)
+                }
+            }
+        }
+
+        /** Warns once per attach when the view has no id, because its state would not be saved. */
+        override fun onAttachedToWindow() {
+            super.onAttachedToWindow()
+            if (id == NO_ID && isSaveEnabled) {
+                Log.w(LOG_TAG, "OrreryCalendarView has no android:id: its selection is lost on rotation")
             }
         }
 
@@ -458,6 +476,8 @@ public class OrreryCalendarView
         internal companion object {
             /** Test tag of each day cell, followed by its ISO date. */
             const val DAY_TAG_PREFIX: String = "orrery-day-"
+
+            private const val LOG_TAG = "OrreryCalendarView"
         }
     }
 

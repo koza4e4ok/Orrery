@@ -3,10 +3,12 @@ package me.kozakov.orrery.views
 import android.util.Log
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.datetime.LocalDate
 import me.kozakov.orrery.core.Selection
@@ -109,8 +111,10 @@ class OrreryCalendarViewComposeTest {
         rule.mainClock.autoAdvance = false
         rule.runOnUiThread { view.selectionMode = OrrerySelectionMode.Multi }
         // No frame yet: the single-mode composition still handles this tap. Its single
-        // selection must not reach the view, which is in multi mode now.
-        day("2026-07-08").performClick()
+        // selection must not reach the view, which is in multi mode now. performClick would
+        // advance the clock between down and up and so recompose first; the semantics
+        // action fires the old cell's onClick without a frame.
+        day("2026-07-08").performSemanticsAction(SemanticsActions.OnClick)
         rule.runOnIdle { assertEquals(Selection.Empty, view.selection) }
         rule.mainClock.advanceTimeByFrame()
         rule.mainClock.autoAdvance = true

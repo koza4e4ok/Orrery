@@ -49,6 +49,23 @@ internal data class ViewConfig(
                 (minDate ?: FAR_PAST)..(maxDate ?: FAR_FUTURE)
             }
 
+    /**
+     * The settings the selection rules (mode, bounds, range and count limits) depend on.
+     * Changing any other setting never makes a tap from the previous composition stale.
+     */
+    val selectionRules: SelectionRules
+        get() =
+            SelectionRules(
+                selectionMode,
+                firstDayOfWeek,
+                allowClear,
+                maxSelectedDays,
+                minDate,
+                maxDate,
+                minRangeDays,
+                maxRangeDays,
+            )
+
     val startMonth: YearMonth?
         get() = minDate?.let { YearMonth(it.year, it.month.number) }
 
@@ -94,6 +111,18 @@ internal data class ViewConfig(
             else -> month
         }
     }
+
+    /** See [selectionRules]; compared by value only. */
+    data class SelectionRules(
+        val selectionMode: OrrerySelectionMode,
+        val firstDayOfWeek: OrreryFirstDayOfWeek,
+        val allowClear: Boolean,
+        val maxSelectedDays: Int?,
+        val minDate: LocalDate?,
+        val maxDate: LocalDate?,
+        val minRangeDays: Int,
+        val maxRangeDays: Int?,
+    )
 
     private companion object {
         val FAR_PAST = LocalDate(1, 1, 1)

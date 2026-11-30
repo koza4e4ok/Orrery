@@ -1,5 +1,7 @@
 package me.kozakov.orrery.views
 
+import android.util.Log
+import android.view.ViewGroup
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -10,10 +12,12 @@ import kotlinx.datetime.LocalDate
 import me.kozakov.orrery.core.Selection
 import me.kozakov.orrery.core.SelectionEvent
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.shadows.ShadowLog
 
 /** The view hosted in a real Activity: taps, listeners and programmatic changes reach Compose. */
 @RunWith(AndroidJUnit4::class)
@@ -97,6 +101,103 @@ class OrreryCalendarViewComposeTest {
         day("2026-07-10").performClick()
         rule.waitForIdle()
         assertEquals(setOf(LocalDate(2026, 7, 8), LocalDate(2026, 7, 10)), view.selection.multi)
+    }
+
+    @Test
+    fun aTapBeforeTheModeChangeIsComposedIsDropped() {
+        show { }
+        rule.mainClock.autoAdvance = false
+        rule.runOnUiThread { view.selectionMode = OrrerySelectionMode.Multi }
+        // No frame yet: the single-mode composition still handles this tap. Its single
+        // selection must not reach the view, which is in multi mode now.
+        day("2026-07-08").performClick()
+        rule.runOnIdle { assertEquals(Selection.Empty, view.selection) }
+        rule.mainClock.advanceTimeByFrame()
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+        assertEquals(Selection.Empty, view.selection)
+        day("2026-07-08").performClick()
+        rule.waitForIdle()
+        assertEquals(setOf(LocalDate(2026, 7, 8)), view.selection.multi)
+    }
+
+    @Test
+    fun changingTheDateRangeAfterLayoutMovesTheBounds() {
+        show { }
+        rule.runOnUiThread { view.setDateRange(LocalDate(2026, 7, 10), LocalDate(2026, 7, 31)) }
+        rule.waitForIdle()
+        day("2026-07-08").performClick()
+        rule.waitForIdle()
+        assertEquals(Selection.Empty, view.selection)
+        day("2026-07-12").performClick()
+        rule.waitForIdle()
+        assertEquals(Selection(single = LocalDate(2026, 7, 12)), view.selection)
+
+        rule.runOnUiThread { view.setDateRange(LocalDate(2026, 7, 1), LocalDate(2026, 7, 31)) }
+        rule.waitForIdle()
+        day("2026-07-08").performClick()
+        rule.waitForIdle()
+        assertEquals(Selection(single = LocalDate(2026, 7, 8)), view.selection)
+    }
+
+    @Test
+    fun changingMaxRangeDaysAfterLayoutAppliesToTaps() {
+        val rejections = mutableListOf<SelectionEvent>()
+        show {
+            selectionMode = OrrerySelectionMode.Range
+            onSelectionRejectedListener = OrreryCalendarView.OnSelectionRejectedListener { _, e -> rejections += e }
+        }
+        rule.runOnUiThread { view.maxRangeDays = 3 }
+        rule.waitForIdle()
+        day("2026-07-08").performClick()
+        day("2026-07-20").performClick()
+        rule.waitForIdle()
+        assertTrue(rejections.toString(), rejections.any { it is SelectionEvent.RangeTooLong })
+        assertNull(view.selection.range)
+
+        rule.runOnUiThread {
+            view.maxRangeDays = null
+            view.clearSelection()
+        }
+        rule.waitForIdle()
+        day("2026-07-08").performClick()
+        day("2026-07-20").performClick()
+        rule.waitForIdle()
+        assertEquals(LocalDate(2026, 7, 8)..LocalDate(2026, 7, 20), view.selection.range)
+    }
+
+    @Test
+    fun changingMinRangeDaysAfterLayoutAppliesToTaps() {
+        val rejections = mutableListOf<SelectionEvent>()
+        show {
+            selectionMode = OrrerySelectionMode.Range
+            onSelectionRejectedListener = OrreryCalendarView.OnSelectionRejectedListener { _, e -> rejections += e }
+        }
+        rule.runOnUiThread { view.minRangeDays = 5 }
+        rule.waitForIdle()
+        day("2026-07-08").performClick()
+        day("2026-07-10").performClick()
+        rule.waitForIdle()
+        assertTrue(rejections.toString(), rejections.any { it is SelectionEvent.RangeTooShort })
+        assertNull(view.selection.range)
+        // The start is kept, so a long enough end completes the range.
+        day("2026-07-12").performClick()
+        rule.waitForIdle()
+        assertEquals(LocalDate(2026, 7, 8)..LocalDate(2026, 7, 12), view.selection.range)
+    }
+
+    @Test
+    fun missingIdWarningIsLoggedOncePerView() {
+        ShadowLog.clear()
+        show { }
+        rule.runOnUiThread {
+            val parent = view.parent as ViewGroup
+            parent.removeView(view)
+            parent.addView(view)
+        }
+        rule.waitForIdle()
+        val warnings = ShadowLog.getLogsForTag("OrreryCalendarView").filter { it.type == Log.WARN }
+        assertEquals(warnings.toString(), 1, warnings.size)
     }
 
     @Test

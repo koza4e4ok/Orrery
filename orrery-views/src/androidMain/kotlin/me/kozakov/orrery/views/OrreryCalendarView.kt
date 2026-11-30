@@ -59,6 +59,11 @@ import me.kozakov.orrery.core.SelectionEvent
  * rules reject are reported to [onSelectionRejectedListener]. Give the view an `android:id`
  * to keep the selection and visible month across configuration changes.
  *
+ * A setter that changes the selection rules ([selectionMode], [minDate], [maxDate],
+ * [minRangeDays], [maxRangeDays], [maxSelectedDays], [allowClear], [firstDayOfWeek]) takes
+ * effect for taps from the next frame on: a tap delivered in between still hits the old
+ * rules, so it is dropped rather than applied under the new ones.
+ *
  * Dates are kotlinx-datetime [LocalDate]s; every date setter also has a `(year, month,
  * dayOfMonth)` overload with a 1-based month for Java callers. On API 24 and 25 the app
  * needs core library desugaring, as for any kotlinx-datetime user.
@@ -114,6 +119,7 @@ public class OrreryCalendarView
         private var selectionValue: Selection by mutableStateOf(Selection.Empty)
         private var visibleMonthValue: YearMonth by mutableStateOf(config.clampMonth(currentYearMonth()))
         private var scrollRequest: ScrollRequest? by mutableStateOf(null)
+        private var warnedMissingId = false
 
         /** Notified of every selection change; null (the default) for none. */
         public var onSelectionChangedListener: OnSelectionChangedListener? = null
@@ -338,10 +344,11 @@ public class OrreryCalendarView
             }
         }
 
-        /** Warns once per attach when the view has no id, because its state would not be saved. */
+        /** Warns once per view when it has no id, because its state would not be saved. */
         override fun onAttachedToWindow() {
             super.onAttachedToWindow()
-            if (id == NO_ID && isSaveEnabled) {
+            if (id == NO_ID && isSaveEnabled && !warnedMissingId) {
+                warnedMissingId = true
                 Log.w(LOG_TAG, "OrreryCalendarView has no android:id: its selection is lost on rotation")
             }
         }
@@ -354,8 +361,13 @@ public class OrreryCalendarView
 
         /**
          * Restores what [onSaveInstanceState] saved. The saved selection is re-validated
-         * against the current settings (anything invalid or malformed is dropped) and does
-         * not notify [onSelectionChangedListener].
+         * against the settings in effect at restore time (anything invalid or malformed is
+         * dropped without notifying) and does not notify [onSelectionChangedListener].
+         *
+         * Apply settings from code before the state is restored, e.g. in `Activity.onCreate`:
+         * a later change of the mode or bounds re-validates the restored selection like any
+         * setter and drops it if it no longer fits. A multi selection of more than 10,000
+         * days is treated as corrupt and not restored.
          */
         override fun onRestoreInstanceState(state: Parcelable?) {
             if (state !is Bundle) {
@@ -412,18 +424,18 @@ public class OrreryCalendarView
                     minRangeDays = cfg.minRangeDays,
                     maxRangeDays = cfg.maxRangeDays,
                 )
-            val composedConfig by rememberUpdatedState(cfg)
+            val composedRules by rememberUpdatedState(cfg.selectionRules)
             LaunchedEffect(selectionState) {
-                // A tap can be delivered after a setter changed the settings but before this
+                // A tap can be delivered after a setter changed the selection rules but before this
                 // composition caught up: such a stale value from the old state is ignored.
                 selectionState.selectionChanges().collect {
-                    if (config == composedConfig) applyResult(it, emptyList())
+                    if (config.selectionRules == composedRules) applyResult(it, emptyList())
                 }
             }
             LaunchedEffect(selectionState) {
                 // Push view-side changes (setters, restore) into the Compose state, but only once
-                // this composition shows the current settings: an older state could reject them.
-                snapshotFlow { if (config == composedConfig) selectionValue else null }
+                // this composition uses the current rules: an older state could reject them.
+                snapshotFlow { if (config.selectionRules == composedRules) selectionValue else null }
                     .filterNotNull()
                     .collect { if (selectionState.selection != it) selectionState.set(it) }
             }
@@ -486,20 +498,37 @@ public class OrreryCalendarView
     }
 
 /** Keeps [selection] if it is still valid under [config], otherwise [Selection.Empty]. */
-@Suppress("SwallowedException")
 internal fun revalidate(
     selection: Selection,
     config: ViewConfig,
 ): Selection {
     if (selection == Selection.Empty) return selection
-    return try {
-        val result = config.engine().replace(Selection.Empty, selection)
-        if (result.events.isEmpty()) result.selection else Selection.Empty
-    } catch (e: IllegalArgumentException) {
-        // The shape no longer fits the mode, e.g. a range after switching to single mode.
-        Selection.Empty
-    }
+    // A shape that no longer fits the mode, e.g. a range after switching to single mode, is
+    // dropped here: SelectionEngine.replace would throw for it.
+    if (!selection.fitsShapeOf(config.selectionMode)) return Selection.Empty
+    val result = config.engine().replace(Selection.Empty, selection)
+    return if (result.events.isEmpty()) result.selection else Selection.Empty
 }
+
+/** Whether this non-empty selection has the shape [mode] produces (mirrors SelectionEngine). */
+private fun Selection.fitsShapeOf(mode: OrrerySelectionMode): Boolean =
+    when (mode) {
+        OrrerySelectionMode.None -> {
+            false
+        }
+
+        OrrerySelectionMode.Single -> {
+            single != null && rangeStart == null && multi.isEmpty()
+        }
+
+        OrrerySelectionMode.Range, OrrerySelectionMode.Week, OrrerySelectionMode.Month -> {
+            single == null && rangeStart != null && multi.isEmpty()
+        }
+
+        OrrerySelectionMode.Multi -> {
+            single == null && rangeStart == null && multi.isNotEmpty()
+        }
+    }
 
 @Composable
 private fun ViewConfig.calendarStyle(): CalendarStyle {

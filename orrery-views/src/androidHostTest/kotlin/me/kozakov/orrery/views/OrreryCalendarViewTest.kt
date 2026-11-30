@@ -107,6 +107,28 @@ class OrreryCalendarViewTest {
     }
 
     @Test
+    fun invalidXmlRangeAndCountValuesFailLikeTheSetters() {
+        val invalid =
+            listOf(
+                arrayOf(R.attr.orreryMinRangeDays to "5", R.attr.orreryMaxRangeDays to "3"),
+                arrayOf(R.attr.orreryMinRangeDays to "0"),
+                arrayOf(R.attr.orreryMinRangeDays to "-2"),
+                arrayOf(R.attr.orreryMaxRangeDays to "0"),
+                arrayOf(R.attr.orreryMaxRangeDays to "-1"),
+                arrayOf(R.attr.orreryMaxSelectedDays to "0"),
+                arrayOf(R.attr.orreryMaxSelectedDays to "-3"),
+            )
+        invalid.forEach { attrs ->
+            val label =
+                attrs.joinToString { (id, value) ->
+                    "${context.resources.getResourceEntryName(id)}=$value"
+                }
+            val error = assertThrows(label, IllegalArgumentException::class.java) { view(*attrs) }
+            assertTrue(error.message, error.message!!.startsWith("OrreryCalendarView XML attributes:"))
+        }
+    }
+
+    @Test
     fun programmaticSelectionIsValidatedAndReported() {
         val view = OrreryCalendarView(context)
         view.setDateRange(LocalDate(2026, 7, 1), LocalDate(2026, 7, 31))

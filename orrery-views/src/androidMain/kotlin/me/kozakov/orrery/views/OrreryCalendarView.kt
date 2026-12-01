@@ -69,6 +69,8 @@ import me.kozakov.orrery.core.SelectionEvent
  * needs core library desugaring, as for any kotlinx-datetime user.
  *
  * The calendar uses a Material 3 light or dark color scheme following the system setting.
+ *
+ * All members must be called on the main thread.
  */
 @Suppress("TooManyFunctions")
 public class OrreryCalendarView
@@ -371,7 +373,8 @@ public class OrreryCalendarView
         /**
          * Restores what [onSaveInstanceState] saved. The saved selection is re-validated
          * against the settings in effect at restore time (anything invalid or malformed is
-         * dropped without notifying) and does not notify [onSelectionChangedListener].
+         * dropped without notifying) and does not notify [onSelectionChangedListener]. The
+         * restored visible month does not notify [onMonthChangedListener] either.
          *
          * Apply settings from code before the state is restored, e.g. in `Activity.onCreate`:
          * a later change of the mode or bounds re-validates the restored selection like any

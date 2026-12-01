@@ -12,8 +12,8 @@
   configuration changes. Like `orrery-compose` it needs `minSdk` 24 and `compileSdk` 37.1;
   on API 24 and 25 enable core library desugaring (kotlinx-datetime). The header has a Today
   button, on by default and configurable via `showTodayButton` / `app:orreryShowTodayButton`;
-  it shows while another month is visible and today is within the date range. Marks and theming
-  attributes follow in later pull requests.
+  it shows while another month is visible and today is within the date range. The view hosts
+  Compose, so a View-only app that adds it also pulls in the Compose runtime (ADR 0010).
 
 ## [1.0.0-rc.1] - 2026-11-26
 

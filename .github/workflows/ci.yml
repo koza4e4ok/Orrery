@@ -71,6 +71,11 @@ jobs:
             :orrery-holidays:publishToMavenLocal :orrery-compose:publishToMavenLocal :orrery-widget:publishToMavenLocal \
             :orrery-views:publishToMavenLocal
           ls ~/.m2/repository/me/kozakov/orrery/
+          # TEMP (PR #175 QA item 3, reverted in the next commit): show orrery-views metadata.
+          for f in ~/.m2/repository/me/kozakov/orrery/orrery-views*/*/*.pom ~/.m2/repository/me/kozakov/orrery/orrery-views*/*/*.module \
+            ~/.m2/repository/me/kozakov/orrery/orrery-compose-android/*/*.pom ~/.m2/repository/me/kozakov/orrery/orrery-compose-android/*/*.module; do
+            echo "=== $f"; cat "$f"
+          done
       # Scans what the Maven Local step above published: add a new published module there too.
       - name: Check orrery-widget pins the exact orrery-* version and no published artifact mentions Glance
         run: |

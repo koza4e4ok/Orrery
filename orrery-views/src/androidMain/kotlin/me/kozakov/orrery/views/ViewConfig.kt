@@ -23,6 +23,7 @@ internal data class ViewConfig(
     // null keeps the style preset's own density (BorderedCard is Expanded, the others Comfortable).
     val density: OrreryDensity? = null,
     val showHeader: Boolean = true,
+    val showTodayButton: Boolean = true,
     val showWeekNumbers: Boolean = false,
     val showOutDates: Boolean = true,
     val scrollEnabled: Boolean = true,

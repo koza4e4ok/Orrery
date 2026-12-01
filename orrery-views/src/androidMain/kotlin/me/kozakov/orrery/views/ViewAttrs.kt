@@ -38,6 +38,8 @@ internal fun readViewConfig(
                         ?: defaults.stylePreset,
                 density = a.enumAttr<OrreryDensity>(R.styleable.OrreryCalendarView_orreryDensity, "orreryDensity"),
                 showHeader = a.getBoolean(R.styleable.OrreryCalendarView_orreryShowHeader, defaults.showHeader),
+                showTodayButton =
+                    a.getBoolean(R.styleable.OrreryCalendarView_orreryShowTodayButton, defaults.showTodayButton),
                 showWeekNumbers =
                     a.getBoolean(R.styleable.OrreryCalendarView_orreryShowWeekNumbers, defaults.showWeekNumbers),
                 showOutDates =

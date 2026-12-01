@@ -22,6 +22,7 @@ public final class me/kozakov/orrery/views/OrreryCalendarView : androidx/compose
 	public final fun getSelectionMode ()Lme/kozakov/orrery/views/OrrerySelectionMode;
 	public final fun getShowHeader ()Z
 	public final fun getShowOutDates ()Z
+	public final fun getShowTodayButton ()Z
 	public final fun getShowWeekNumbers ()Z
 	public final fun getStylePreset ()Lme/kozakov/orrery/views/OrreryStylePreset;
 	public final fun getVisibleMonth ()I
@@ -50,6 +51,7 @@ public final class me/kozakov/orrery/views/OrreryCalendarView : androidx/compose
 	public final fun setSelectionMode (Lme/kozakov/orrery/views/OrrerySelectionMode;)V
 	public final fun setShowHeader (Z)V
 	public final fun setShowOutDates (Z)V
+	public final fun setShowTodayButton (Z)V
 	public final fun setShowWeekNumbers (Z)V
 	public final fun setStylePreset (Lme/kozakov/orrery/views/OrreryStylePreset;)V
 }

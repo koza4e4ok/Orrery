@@ -220,6 +220,15 @@ public class OrreryCalendarView
             get() = config.showHeader
             set(value) = updateConfig(config.copy(showHeader = value))
 
+        /**
+         * Whether the header shows a Today button that scrolls back to the current month; XML
+         * `orreryShowTodayButton`, default true. It appears only while another month is visible
+         * and today lies within [minDate]..[maxDate], and never when [showHeader] is false.
+         */
+        public var showTodayButton: Boolean
+            get() = config.showTodayButton
+            set(value) = updateConfig(config.copy(showTodayButton = value))
+
         /** Whether a week number column is shown; XML `orreryShowWeekNumbers`, default false. */
         public var showWeekNumbers: Boolean
             get() = config.showWeekNumbers
@@ -442,7 +451,9 @@ public class OrreryCalendarView
 
             val style = cfg.calendarStyle()
             Column(Modifier.fillMaxWidth()) {
-                if (cfg.showHeader) CalendarNavHeader(state = calendarState)
+                if (cfg.showHeader) {
+                    CalendarNavHeader(state = calendarState, showTodayButton = cfg.showTodayButton)
+                }
                 HorizontalCalendar(
                     state = calendarState,
                     userScrollEnabled = cfg.scrollEnabled,

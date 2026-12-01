@@ -10,7 +10,9 @@
   properties, offers single, range, multi, week and month selection, Java-friendly listeners
   and `(year, month, dayOfMonth)` overloads, and keeps its selection and visible month across
   configuration changes. Like `orrery-compose` it needs `minSdk` 24 and `compileSdk` 37.1;
-  on API 24 and 25 enable core library desugaring (kotlinx-datetime). Marks and theming
+  on API 24 and 25 enable core library desugaring (kotlinx-datetime). The header has a Today
+  button, on by default and configurable via `showTodayButton` / `app:orreryShowTodayButton`;
+  it shows while another month is visible and today is within the date range. Marks and theming
   attributes follow in later pull requests.
 
 ## [1.0.0-rc.1] - 2026-11-26

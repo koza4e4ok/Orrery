@@ -42,6 +42,7 @@ class OrreryCalendarViewTest {
         assertEquals(1, view.minRangeDays)
         assertNull(view.maxRangeDays)
         assertTrue(view.showHeader)
+        assertTrue(view.showTodayButton)
         assertFalse(view.showWeekNumbers)
         assertTrue(view.showOutDates)
         assertTrue(view.scrollEnabled)
@@ -61,6 +62,7 @@ class OrreryCalendarViewTest {
                 R.attr.orreryStylePreset to "borderedCard",
                 R.attr.orreryDensity to "compact",
                 R.attr.orreryShowHeader to "false",
+                R.attr.orreryShowTodayButton to "false",
                 R.attr.orreryShowWeekNumbers to "true",
                 R.attr.orreryShowOutDates to "false",
                 R.attr.orreryScrollEnabled to "false",
@@ -75,10 +77,19 @@ class OrreryCalendarViewTest {
         assertEquals(OrreryStylePreset.BorderedCard, view.stylePreset)
         assertEquals(OrreryDensity.Compact, view.density)
         assertFalse(view.showHeader)
+        assertFalse(view.showTodayButton)
         assertTrue(view.showWeekNumbers)
         assertFalse(view.showOutDates)
         assertFalse(view.scrollEnabled)
         assertTrue(view.allowClear)
+    }
+
+    @Test
+    fun todayButtonXmlAttributeAloneTurnsItOff() {
+        val view = view(R.attr.orreryShowTodayButton to "false")
+        assertFalse(view.showTodayButton)
+        assertTrue(view.showHeader)
+        assertTrue(view(R.attr.orreryShowTodayButton to "true").showTodayButton)
     }
 
     @Test

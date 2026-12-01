@@ -50,6 +50,9 @@
         </attr>
         <!-- Month title with previous and next buttons above the grid. -->
         <attr name="orreryShowHeader" format="boolean" />
+        <!-- Today button in the header, shown while another month is visible and today is in
+             the date range; needs orreryShowHeader. -->
+        <attr name="orreryShowTodayButton" format="boolean" />
         <!-- Week number column. -->
         <attr name="orreryShowWeekNumbers" format="boolean" />
         <!-- Days of the neighbouring months in partial week rows. -->

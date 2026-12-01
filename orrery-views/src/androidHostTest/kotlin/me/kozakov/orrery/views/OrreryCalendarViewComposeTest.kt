@@ -4,13 +4,19 @@ import android.util.Log
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.and
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.number
+import me.kozakov.orrery.compose.currentYearMonth
 import me.kozakov.orrery.core.Selection
 import me.kozakov.orrery.core.SelectionEvent
 import org.junit.Assert.assertEquals
@@ -42,6 +48,20 @@ class OrreryCalendarViewComposeTest {
     }
 
     private fun day(iso: String) = rule.onNodeWithTag(OrreryCalendarView.DAY_TAG_PREFIX + iso)
+
+    private fun todayButton() = rule.onNode(hasText("Today") and hasClickAction())
+
+    /** Shows a range of three years around today, then pages to the same month a year earlier. */
+    private fun showAwayFromToday(configure: OrreryCalendarView.() -> Unit = {}) {
+        val today = currentYearMonth()
+        show {
+            setDateRange(LocalDate(today.year - 1, 1, 1), LocalDate(today.year + 1, 12, 31))
+            configure()
+        }
+        rule.runOnUiThread { view.scrollToMonth(today.year - 1, today.month.number) }
+        rule.waitForIdle()
+        assertEquals(today.year - 1, view.visibleYear)
+    }
 
     @Test
     fun tapSelectsTheDayAndNotifies() {
@@ -202,6 +222,45 @@ class OrreryCalendarViewComposeTest {
         rule.waitForIdle()
         val warnings = ShadowLog.getLogsForTag("OrreryCalendarView").filter { it.type == Log.WARN }
         assertEquals(warnings.toString(), 1, warnings.size)
+    }
+
+    @Test
+    fun todayButtonScrollsBackToTheCurrentMonth() {
+        val today = currentYearMonth()
+        show { setDateRange(LocalDate(today.year - 1, 1, 1), LocalDate(today.year + 1, 12, 31)) }
+        // The view opens on the current month, where the button has nothing to do.
+        todayButton().assertDoesNotExist()
+
+        rule.runOnUiThread { view.scrollToMonth(today.year - 1, today.month.number) }
+        rule.waitForIdle()
+        todayButton().assertIsDisplayed()
+        todayButton().performClick()
+        rule.waitForIdle()
+        assertEquals(today.year, view.visibleYear)
+        assertEquals(today.month.number, view.visibleMonth)
+        todayButton().assertDoesNotExist()
+    }
+
+    @Test
+    fun todayButtonIsHiddenWhenTurnedOff() {
+        showAwayFromToday { showTodayButton = false }
+        todayButton().assertDoesNotExist()
+        rule.runOnUiThread { view.showTodayButton = true }
+        rule.waitForIdle()
+        todayButton().assertIsDisplayed()
+    }
+
+    @Test
+    fun todayButtonIsHiddenWithoutTheHeader() {
+        showAwayFromToday { showHeader = false }
+        todayButton().assertDoesNotExist()
+    }
+
+    @Test
+    fun todayButtonIsHiddenWhenTodayIsOutsideTheRange() {
+        // show() limits the range to July 2026, a month that is not the current one.
+        show { }
+        todayButton().assertDoesNotExist()
     }
 
     @Test

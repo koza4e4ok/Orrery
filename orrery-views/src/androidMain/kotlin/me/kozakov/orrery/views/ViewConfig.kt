@@ -74,12 +74,26 @@ internal data class ViewConfig(
         get() = maxDate?.let { YearMonth(it.year, it.month.number) }
 
     fun resolvedFirstDayOfWeek(locale: Locale = Locale.getDefault()): DayOfWeek =
-        if (firstDayOfWeek == OrreryFirstDayOfWeek.Locale) {
-            // java.util.Calendar: SUNDAY = 1 .. SATURDAY = 7; ISO: MONDAY = 1 .. SUNDAY = 7.
-            val first = Calendar.getInstance(locale).firstDayOfWeek
-            DayOfWeek(if (first == Calendar.SUNDAY) 7 else first - 1)
-        } else {
-            DayOfWeek(firstDayOfWeek.ordinal)
+        when (firstDayOfWeek) {
+            OrreryFirstDayOfWeek.Locale -> {
+                // java.util.Calendar: SUNDAY = 1 .. SATURDAY = 7; ISO: MONDAY = 1 .. SUNDAY = 7.
+                val first = Calendar.getInstance(locale).firstDayOfWeek
+                DayOfWeek(if (first == Calendar.SUNDAY) 7 else first - 1)
+            }
+
+            OrreryFirstDayOfWeek.Monday -> DayOfWeek.MONDAY
+
+            OrreryFirstDayOfWeek.Tuesday -> DayOfWeek.TUESDAY
+
+            OrreryFirstDayOfWeek.Wednesday -> DayOfWeek.WEDNESDAY
+
+            OrreryFirstDayOfWeek.Thursday -> DayOfWeek.THURSDAY
+
+            OrreryFirstDayOfWeek.Friday -> DayOfWeek.FRIDAY
+
+            OrreryFirstDayOfWeek.Saturday -> DayOfWeek.SATURDAY
+
+            OrreryFirstDayOfWeek.Sunday -> DayOfWeek.SUNDAY
         }
 
     fun resolvedMode(): SelectionMode {

@@ -18,15 +18,17 @@ internal fun readViewConfig(
         val config =
             defaults.copy(
                 selectionMode =
-                    a.enumAttr<OrrerySelectionMode>(
+                    a.enumAttr(
                         R.styleable.OrreryCalendarView_orrerySelectionMode,
                         "orrerySelectionMode",
-                    ) ?: defaults.selectionMode,
+                        OrrerySelectionMode.entries,
+                    ) { it.xmlValue } ?: defaults.selectionMode,
                 firstDayOfWeek =
-                    a.enumAttr<OrreryFirstDayOfWeek>(
+                    a.enumAttr(
                         R.styleable.OrreryCalendarView_orreryFirstDayOfWeek,
                         "orreryFirstDayOfWeek",
-                    ) ?: defaults.firstDayOfWeek,
+                        OrreryFirstDayOfWeek.entries,
+                    ) { it.xmlValue } ?: defaults.firstDayOfWeek,
                 minDate = a.dateAttr(R.styleable.OrreryCalendarView_orreryMinDate, "orreryMinDate"),
                 maxDate = a.dateAttr(R.styleable.OrreryCalendarView_orreryMaxDate, "orreryMaxDate"),
                 minRangeDays = a.intAttr(R.styleable.OrreryCalendarView_orreryMinRangeDays) ?: 1,
@@ -34,9 +36,17 @@ internal fun readViewConfig(
                 maxSelectedDays = a.intAttr(R.styleable.OrreryCalendarView_orreryMaxSelectedDays),
                 allowClear = a.getBoolean(R.styleable.OrreryCalendarView_orreryAllowClear, defaults.allowClear),
                 stylePreset =
-                    a.enumAttr<OrreryStylePreset>(R.styleable.OrreryCalendarView_orreryStylePreset, "orreryStylePreset")
-                        ?: defaults.stylePreset,
-                density = a.enumAttr<OrreryDensity>(R.styleable.OrreryCalendarView_orreryDensity, "orreryDensity"),
+                    a.enumAttr(
+                        R.styleable.OrreryCalendarView_orreryStylePreset,
+                        "orreryStylePreset",
+                        OrreryStylePreset.entries,
+                    ) { it.xmlValue } ?: defaults.stylePreset,
+                density =
+                    a.enumAttr(
+                        R.styleable.OrreryCalendarView_orreryDensity,
+                        "orreryDensity",
+                        OrreryDensity.entries,
+                    ) { it.xmlValue },
                 showHeader = a.getBoolean(R.styleable.OrreryCalendarView_orreryShowHeader, defaults.showHeader),
                 showTodayButton =
                     a.getBoolean(R.styleable.OrreryCalendarView_orreryShowTodayButton, defaults.showTodayButton),
@@ -74,13 +84,14 @@ private fun TypedArray.dateAttr(
 
 private fun TypedArray.intAttr(index: Int): Int? = if (hasValue(index)) getInt(index, 0) else null
 
-private inline fun <reified E : Enum<E>> TypedArray.enumAttr(
+/** Maps an XML enum value through each entry's explicit [xmlValue], never its ordinal. */
+private inline fun <E : Enum<E>> TypedArray.enumAttr(
     index: Int,
     attribute: String,
+    entries: List<E>,
+    xmlValue: (E) -> Int,
 ): E? {
     if (!hasValue(index)) return null
-    val ordinal = getInt(index, 0)
-    val values = enumValues<E>()
-    require(ordinal in values.indices) { "$attribute: unknown value $ordinal" }
-    return values[ordinal]
+    val value = getInt(index, 0)
+    return requireNotNull(entries.firstOrNull { xmlValue(it) == value }) { "$attribute: unknown value $value" }
 }

@@ -21,9 +21,11 @@ import me.kozakov.orrery.core.SelectionEvent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLog
 
 /** The view hosted in a real Activity: taps, listeners and programmatic changes reach Compose. */
@@ -57,6 +59,8 @@ class OrreryCalendarViewComposeTest {
             setDateRange(LocalDate(today.year - 1, 1, 1), LocalDate(today.year + 1, 12, 31))
             configure()
         }
+        // The view read the real clock: skip rather than fail if the month just rolled over.
+        assumeTrue(currentYearMonth() == today)
         rule.runOnUiThread { view.scrollToMonth(today.year - 1, today.month.number) }
         rule.waitForIdle()
         assertEquals(today.year - 1, view.visibleYear)
@@ -224,9 +228,11 @@ class OrreryCalendarViewComposeTest {
     }
 
     @Test
+    @Config(qualifiers = "en")
     fun todayButtonScrollsBackToTheCurrentMonth() {
         val today = currentYearMonth()
         show { setDateRange(LocalDate(today.year - 1, 1, 1), LocalDate(today.year + 1, 12, 31)) }
+        assumeTrue(currentYearMonth() == today)
         // The view opens on the current month, where the button has nothing to do.
         todayButton().assertDoesNotExist()
 
@@ -241,6 +247,7 @@ class OrreryCalendarViewComposeTest {
     }
 
     @Test
+    @Config(qualifiers = "en")
     fun todayButtonIsHiddenWhenTurnedOff() {
         showAwayFromToday { showTodayButton = false }
         todayButton().assertDoesNotExist()
@@ -250,15 +257,19 @@ class OrreryCalendarViewComposeTest {
     }
 
     @Test
+    @Config(qualifiers = "en")
     fun todayButtonIsHiddenWithoutTheHeader() {
         showAwayFromToday { showHeader = false }
         todayButton().assertDoesNotExist()
     }
 
     @Test
+    @Config(qualifiers = "en")
     fun todayButtonIsHiddenWhenTodayIsOutsideTheRange() {
-        // show() limits the range to July 2026, a month that is not the current one.
-        show { }
+        // A one-month range two years back, so today can never be inside it.
+        val today = currentYearMonth()
+        show { setDateRange(LocalDate(today.year - 2, 1, 1), LocalDate(today.year - 2, 1, 31)) }
+        assumeTrue(currentYearMonth() == today)
         todayButton().assertDoesNotExist()
     }
 

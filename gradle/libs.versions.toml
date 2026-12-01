@@ -3,7 +3,7 @@ kotlin = "2.4.21"
 kotlinx-datetime = "0.8.0"
 # Test only (orrery-widget runTest); the published modules get coroutines through Compose.
 kotlinx-coroutines = "1.11.0"
-agp = "9.5.2"
+agp = "9.5.3"
 compose-bom = "2026.11.01"
 # Compose Multiplatform for orrery-compose (#20). On Android these resolve to the
 # androidx artifacts the BOM pins (foundation 1.13.x, material3 1.5.0); the separate

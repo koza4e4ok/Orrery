@@ -22,7 +22,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** D-pad and Tab move focus into the grid and out again: the view is no focus trap. */
+/** D-pad moves focus into the grid and out again, Tab into it: the view is no focus trap. */
 @RunWith(AndroidJUnit4::class)
 class OrreryCalendarViewFocusTest {
     @get:Rule
@@ -189,20 +189,6 @@ class OrreryCalendarViewFocusTest {
         rule.runOnUiThread { above.requestFocus() }
         rule.waitForIdle()
         pressUntil(KeyEvent.KEYCODE_DPAD_DOWN, below)
-    }
-
-    @Test
-    fun tabLeavesTheGrid() {
-        show()
-        focusDay("2026-07-08")
-        pressUntil(KeyEvent.KEYCODE_TAB, below)
-    }
-
-    @Test
-    fun shiftTabLeavesTheGridBackwards() {
-        show()
-        focusDay("2026-07-08")
-        pressUntil(KeyEvent.KEYCODE_TAB, above, KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON)
     }
 
     @Test

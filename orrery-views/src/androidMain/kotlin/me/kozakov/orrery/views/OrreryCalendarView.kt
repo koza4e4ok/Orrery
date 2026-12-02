@@ -5,12 +5,10 @@ import android.os.Bundle
 import android.os.Parcelable
 import android.util.AttributeSet
 import android.util.Log
-import androidx.compose.foundation.isSystemInDarkTheme
+import android.view.View
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -25,16 +23,35 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.AbstractComposeView
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
+import kotlinx.datetime.minus
 import kotlinx.datetime.number
+import kotlinx.datetime.plus
 import me.kozakov.orrery.compose.CalendarDefaults
 import me.kozakov.orrery.compose.CalendarDensity
 import me.kozakov.orrery.compose.CalendarNavHeader
 import me.kozakov.orrery.compose.CalendarStyle
+import me.kozakov.orrery.compose.DayDecorators
 import me.kozakov.orrery.compose.DefaultDay
 import me.kozakov.orrery.compose.HorizontalCalendar
 import me.kozakov.orrery.compose.currentYearMonth
@@ -42,6 +59,7 @@ import me.kozakov.orrery.compose.rememberCalendarSelectionState
 import me.kozakov.orrery.compose.rememberCalendarState
 import me.kozakov.orrery.compose.selectionChanges
 import me.kozakov.orrery.compose.visibleMonthChanges
+import me.kozakov.orrery.core.DayInfo
 import me.kozakov.orrery.core.Selection
 import me.kozakov.orrery.core.SelectionEvent
 
@@ -68,7 +86,13 @@ import me.kozakov.orrery.core.SelectionEvent
  * dayOfMonth)` overload with a 1-based month for Java callers. On API 24 and 25 the app
  * needs core library desugaring, as for any kotlinx-datetime user.
  *
- * The calendar uses a Material 3 light or dark color scheme following the system setting.
+ * Colors follow the context's theme: each Material Components color attribute the theme sets
+ * (`colorPrimary`, `colorOnSurface`, `colorSurfaceContainer` and the other Material 3 roles,
+ * including those of a `ThemeOverlay` applied to the view) replaces the same role of the Material
+ * 3 baseline scheme, which is dark when the theme is not a light theme. The app needs no
+ * Material Components dependency for this; without it the baseline scheme is used.
+ *
+ * Mark dates with dots and short labels through [marks].
  *
  * All members must be called on the main thread.
  */
@@ -121,6 +145,7 @@ public class OrreryCalendarView
         private var selectionValue: Selection by mutableStateOf(Selection.Empty)
         private var visibleMonthValue: YearMonth by mutableStateOf(config.clampMonth(currentYearMonth()))
         private var scrollRequest: ScrollRequest? by mutableStateOf(null)
+        private var marksValue: List<DayMark> by mutableStateOf(emptyList())
         private var warnedMissingId = false
 
         /** Notified of every selection change; null (the default) for none. */
@@ -264,6 +289,27 @@ public class OrreryCalendarView
                 applyResult(result.selection, result.events)
             }
 
+        /**
+         * The marked dates, empty (the default) for none; the counterpart of CalendarView's scheme
+         * dates. Each [DayMark] draws a dot in its colour below the day number, up to three dots a
+         * day, and the first mark of a day with a label shows that label in its colour. Marks
+         * outside [minDate]..[maxDate] are kept but not shown.
+         *
+         * TalkBack announces the number of marks of a day as events, followed by the label shown.
+         * Marks are app data, so they are not part of the saved state: set them again after a
+         * configuration change, e.g. in `Activity.onCreate`.
+         */
+        public var marks: List<DayMark>
+            get() = marksValue
+            set(value) {
+                marksValue = value.toList()
+            }
+
+        /** Removes all [marks]. */
+        public fun clearMarks() {
+            marksValue = emptyList()
+        }
+
         /** The year of the month currently shown. */
         public val visibleYear: Int
             get() = visibleMonthValue.year
@@ -343,13 +389,14 @@ public class OrreryCalendarView
         /** Renders the calendar; called by [AbstractComposeView], not by apps. */
         @Composable
         override fun Content() {
-            val dark = isSystemInDarkTheme()
+            val configuration = LocalConfiguration.current
+            val colorScheme = remember(configuration) { themeColorScheme(context) }
             // The view is the only store of saved state (onSaveInstanceState). This registry is never
             // performSave()d and starts empty, so rememberSaveable inside the calendar neither saves nor
             // restores a second copy. canBeSaved must accept: rememberSaveable throws on a value it rejects.
             val noSaving = remember { SaveableStateRegistry(restoredValues = null) { true } }
             CompositionLocalProvider(LocalSaveableStateRegistry provides noSaving) {
-                MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
+                MaterialTheme(colorScheme = colorScheme) {
                     CalendarContent(config)
                 }
             }
@@ -453,7 +500,25 @@ public class OrreryCalendarView
             }
 
             val style = cfg.calendarStyle()
-            Column(Modifier.fillMaxWidth()) {
+            val marksByDate = remember(marksValue) { marksValue.groupBy { it.date } }
+            val markDots =
+                remember(marksByDate) {
+                    listOf(DayDecorators.eventDots { date -> marksByDate[date].orEmpty().map { Color(it.colorArgb) } })
+                }
+            var focusedDate: LocalDate? by remember { mutableStateOf(null) }
+            val focusManager = LocalFocusManager.current
+            val leaveGrid =
+                Modifier.onPreviewKeyEvent { event ->
+                    val date = focusedDate
+                    val direction =
+                        if (event.type == KeyEventType.KeyDown && date != null && !event.hasModifiers) {
+                            verticalExit(event.key, date, calendarState.visibleDateRange)
+                        } else {
+                            null
+                        }
+                    direction != null && (focusManager.moveFocus(direction) || exitFocus(direction))
+                }
+            Column(Modifier.fillMaxWidth().then(leaveGrid)) {
                 if (cfg.showHeader) {
                     CalendarNavHeader(state = calendarState, showTodayButton = cfg.showTodayButton)
                 }
@@ -466,13 +531,28 @@ public class OrreryCalendarView
                         DefaultDay(
                             day = day,
                             style = style,
-                            modifier = Modifier.testTag(DAY_TAG_PREFIX + day.date),
+                            modifier =
+                                Modifier.testTag(DAY_TAG_PREFIX + day.date).onFocusChanged {
+                                    if (it.hasFocus) {
+                                        focusedDate = day.date
+                                    } else if (focusedDate == day.date) {
+                                        focusedDate = null
+                                    }
+                                },
                             selectionState = selectionState,
                             showOutDates = cfg.showOutDates,
+                            info = marksByDate[day.date]?.dayInfo(),
+                            decorators = markDots,
                         )
                     },
                 )
             }
+        }
+
+        /** Moves focus to the next view in [direction] outside this one; false when there is none. */
+        private fun exitFocus(direction: FocusDirection): Boolean {
+            val viewDirection = if (direction == FocusDirection.Up) View.FOCUS_UP else View.FOCUS_DOWN
+            return focusSearch(viewDirection)?.requestFocus(viewDirection) == true
         }
 
         private fun updateConfig(next: ViewConfig) {
@@ -523,6 +603,31 @@ internal fun revalidate(
     val result = config.engine().replace(Selection.Empty, selection)
     return if (result.events.isEmpty()) result.selection else Selection.Empty
 }
+
+/**
+ * Up or Down when an arrow key on [date] would leave the [visible] grid, null otherwise. The
+ * calendar pages to the next month there, which would keep D-pad focus inside the view for
+ * ever; the view moves focus out of the grid instead and leaves paging to PageUp/PageDown.
+ */
+private fun verticalExit(
+    key: Key,
+    date: LocalDate,
+    visible: ClosedRange<LocalDate>,
+): FocusDirection? =
+    when (key) {
+        Key.DirectionUp -> FocusDirection.Up.takeIf { date.minus(1, DateTimeUnit.WEEK) < visible.start }
+        Key.DirectionDown -> FocusDirection.Down.takeIf { date.plus(1, DateTimeUnit.WEEK) > visible.endInclusive }
+        else -> null
+    }
+
+private val KeyEvent.hasModifiers: Boolean
+    get() = isShiftPressed || isCtrlPressed || isAltPressed || isMetaPressed
+
+/** The label and its colour of a day with these marks; null when none has a label. */
+private fun List<DayMark>.dayInfo(): DayInfo? =
+    firstOrNull { it.label != null }?.let {
+        DayInfo(label = it.label, colorArgb = it.colorArgb.toLong() and 0xFFFFFFFFL)
+    }
 
 /** Whether this non-empty selection has the shape [mode] produces (mirrors SelectionEngine). */
 private fun Selection.fitsShapeOf(mode: OrrerySelectionMode): Boolean =

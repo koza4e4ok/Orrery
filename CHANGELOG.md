@@ -14,6 +14,17 @@
   button, on by default and configurable via `showTodayButton` / `app:orreryShowTodayButton`;
   it shows while another month is visible and today is within the date range. The view hosts
   Compose, so a View-only app that adds it also pulls in the Compose runtime (ADR 0010).
+- `OrreryCalendarView` takes its colours from the context's theme: every Material Components
+  colour attribute the theme or a `ThemeOverlay` sets (`colorPrimary`, `colorSurface`,
+  `colorOnSurface` and the other Material 3 roles) replaces that role of the Material 3
+  baseline, which follows the theme's `isLightTheme` or else night mode. No Material
+  Components dependency is needed (#141).
+- `DayMark` and `OrreryCalendarView.marks` / `clearMarks()`, the counterpart of CalendarView's
+  scheme dates: a coloured dot per mark and an optional short label, announced by TalkBack
+  (#141).
+- D-pad Up and Down on the first or last row of `OrreryCalendarView` move focus to the
+  neighbouring view instead of paging to another month, so the grid is no focus trap;
+  PageUp/PageDown still page (#141).
 
 ## [1.0.0-rc.1] - 2026-11-26
 

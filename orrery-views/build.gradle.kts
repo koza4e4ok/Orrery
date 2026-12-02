@@ -9,6 +9,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
     id("orrery.lint")
     id("orrery.publish")
+    alias(libs.plugins.roborazzi)
 }
 
 kotlin {
@@ -64,7 +65,25 @@ kotlin {
             implementation(libs.compose.ui.test.junit4)
             implementation(libs.compose.ui.test.manifest)
             implementation(libs.activity.compose)
+            implementation(libs.roborazzi)
+            implementation(libs.roborazzi.compose)
         }
+    }
+}
+
+roborazzi {
+    outputDir.set(file("src/androidHostTest/snapshots"))
+}
+
+// Same as orrery-widget: CI's testAndroidHostTest run also verifies the goldens, so a missing
+// or changed golden fails it. Record and compare runs keep their own mode.
+val roborazziModeRequested =
+    gradle.startParameter.taskNames.any { name ->
+        listOf("recordRoborazzi", "compareRoborazzi", "verifyAndRecordRoborazzi").any { it in name }
+    }
+if (!roborazziModeRequested) {
+    tasks.named { it == "testAndroidHostTest" }.configureEach {
+        finalizedBy("verifyRoborazziAndroidHostTest")
     }
 }
 

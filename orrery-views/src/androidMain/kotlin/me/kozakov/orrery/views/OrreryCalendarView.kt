@@ -8,6 +8,7 @@ import android.util.Log
 import android.view.View
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -397,7 +398,10 @@ public class OrreryCalendarView
             val noSaving = remember { SaveableStateRegistry(restoredValues = null) { true } }
             CompositionLocalProvider(LocalSaveableStateRegistry provides noSaving) {
                 MaterialTheme(colorScheme = colorScheme) {
-                    CalendarContent(config)
+                    // What a Surface would provide, without its background: the view stays transparent.
+                    CompositionLocalProvider(LocalContentColor provides colorScheme.onSurface) {
+                        CalendarContent(config)
+                    }
                 }
             }
         }

@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.pm.ApplicationInfo.FLAG_SUPPORTS_RTL
 import android.util.TypedValue
 import android.view.ContextThemeWrapper
+import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
@@ -35,13 +36,15 @@ class OrreryCalendarViewSnapshotTest {
         rtlSupport: Boolean = false,
     ) {
         rule.runOnUiThread {
-            // Apps opt in with android:supportsRtl; the test manifest has no such flag.
+            // Apps opt in with android:supportsRtl; the test manifest has no such flag, and the
+            // activity's own views resolved LTR before it was set, so the view does not inherit.
             if (rtlSupport) rule.activity.applicationInfo.apply { flags = flags or FLAG_SUPPORTS_RTL }
             val context = ContextThemeWrapper(rule.activity, android.R.style.Theme_DeviceDefault_DayNight)
             val builder = Robolectric.buildAttributeSet()
             (BASE_ATTRS + attrs).forEach { (id, value) -> builder.addAttribute(id, value) }
             val view = OrreryCalendarView(context, builder.build())
             view.setBackgroundColor(context.backgroundColor())
+            if (rtlSupport) view.layoutDirection = View.LAYOUT_DIRECTION_LOCALE
             view.selection = Selection(rangeStart = LocalDate(2026, 7, 8), rangeEnd = LocalDate(2026, 7, 14))
             view.marks =
                 listOf(

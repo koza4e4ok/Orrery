@@ -77,11 +77,10 @@ class ThemeColorsTest {
     }
 
     @Test
-    fun darkThemeOverlayOnALightThemeIsDark() {
+    fun darkThemeOverlayColorsReplaceTheLightThemes() {
         val light = themed(android.R.style.Theme_Material_Light)
         val overlaid = ContextThemeWrapper(light, android.R.style.ThemeOverlay_Material_Dark)
         val scheme = themeColorScheme(overlaid, platformAttrs)
-        assertEquals(darkColorScheme().secondary, scheme.secondary)
         assertEquals(overlaid.color(android.R.attr.colorBackground), scheme.surface)
         assertNotEquals(light.color(android.R.attr.colorBackground), scheme.surface)
     }

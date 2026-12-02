@@ -1,5 +1,9 @@
 package me.kozakov.orrery.views
 
+import android.content.Context
+import android.content.pm.ApplicationInfo.FLAG_SUPPORTS_RTL
+import android.util.TypedValue
+import android.view.ContextThemeWrapper
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
@@ -16,8 +20,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Golden images of the view built from XML attributes, as a layout inflates it. July 2026
- * only, so the real clock never shows a today indicator or the Today button.
+ * Golden images of the view built from XML attributes, as a layout inflates it, in a DayNight
+ * theme. July 2026 only, so the real clock never shows a today indicator or the Today button.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -26,11 +30,18 @@ class OrreryCalendarViewSnapshotTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
-    private fun capture(vararg attrs: Pair<Int, String>) {
+    private fun capture(
+        vararg attrs: Pair<Int, String>,
+        rtlSupport: Boolean = false,
+    ) {
         rule.runOnUiThread {
+            // Apps opt in with android:supportsRtl; the test manifest has no such flag.
+            if (rtlSupport) rule.activity.applicationInfo.apply { flags = flags or FLAG_SUPPORTS_RTL }
+            val context = ContextThemeWrapper(rule.activity, android.R.style.Theme_DeviceDefault_DayNight)
             val builder = Robolectric.buildAttributeSet()
             (BASE_ATTRS + attrs).forEach { (id, value) -> builder.addAttribute(id, value) }
-            val view = OrreryCalendarView(rule.activity, builder.build())
+            val view = OrreryCalendarView(context, builder.build())
+            view.setBackgroundColor(context.backgroundColor())
             view.selection = Selection(rangeStart = LocalDate(2026, 7, 8), rangeEnd = LocalDate(2026, 7, 14))
             view.marks =
                 listOf(
@@ -71,7 +82,13 @@ class OrreryCalendarViewSnapshotTest {
 
     @Test
     @Config(qualifiers = "+ar-rEG-ldrtl")
-    fun rtl() = capture()
+    fun rtl() = capture(rtlSupport = true)
+
+    private fun Context.backgroundColor(): Int {
+        val value = TypedValue()
+        theme.resolveAttribute(android.R.attr.colorBackground, value, true)
+        return value.data
+    }
 
     private companion object {
         const val RED = 0xFFC62828.toInt()

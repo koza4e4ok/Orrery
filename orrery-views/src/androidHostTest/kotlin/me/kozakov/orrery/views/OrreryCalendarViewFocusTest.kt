@@ -1,5 +1,6 @@
 package me.kozakov.orrery.views
 
+import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.View
 import android.widget.Button
@@ -66,11 +67,37 @@ class OrreryCalendarViewFocusTest {
     ) {
         rule.runOnUiThread {
             val root = rule.activity.window.decorView
-            val time = android.os.SystemClock.uptimeMillis()
-            root.dispatchKeyEvent(KeyEvent(time, time, KeyEvent.ACTION_DOWN, keyCode, 0, metaState))
+            val time = SystemClock.uptimeMillis()
+            if (!root.dispatchKeyEvent(KeyEvent(time, time, KeyEvent.ACTION_DOWN, keyCode, 0, metaState))) {
+                navigate(root, keyCode, metaState)
+            }
             root.dispatchKeyEvent(KeyEvent(time, time, KeyEvent.ACTION_UP, keyCode, 0, metaState))
         }
         rule.waitForIdle()
+    }
+
+    // A key sent to the decor view skips ViewRootImpl, so this does its focus navigation for an
+    // unhandled key: the focused view's focusSearch in the key's direction.
+    private fun navigate(
+        root: View,
+        keyCode: Int,
+        metaState: Int,
+    ) {
+        val direction =
+            when (keyCode) {
+                KeyEvent.KEYCODE_DPAD_UP -> View.FOCUS_UP
+                KeyEvent.KEYCODE_DPAD_DOWN -> View.FOCUS_DOWN
+                KeyEvent.KEYCODE_DPAD_LEFT -> View.FOCUS_LEFT
+                KeyEvent.KEYCODE_DPAD_RIGHT -> View.FOCUS_RIGHT
+                KeyEvent.KEYCODE_TAB ->
+                    if (KeyEvent.metaStateHasModifiers(metaState, KeyEvent.META_SHIFT_ON)) {
+                        View.FOCUS_BACKWARD
+                    } else {
+                        View.FOCUS_FORWARD
+                    }
+                else -> return
+            }
+        root.findFocus()?.focusSearch(direction)?.requestFocus(direction)
     }
 
     private fun pressUntil(

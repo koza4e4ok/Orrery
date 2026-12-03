@@ -23,7 +23,7 @@
   a `res/raw` keep file so resource shrinking keeps these attributes and their names (#141).
 - `DayMark` and `OrreryCalendarView.marks` / `clearMarks()`, the counterpart of CalendarView's
   scheme dates: a coloured dot per mark and an optional short label, announced by TalkBack.
-  Colours are drawn as given; colour-only marks are announced only as "N events", so give
+  Colours are drawn as given, except on a selected day's filled circle; colour-only marks are announced only as "N events", so give
   meaningful marks a label. Labels are ellipsized when they do not fit, e.g. at 200% font on a
   narrow screen (#178). `marks` returns an unmodifiable copy and rejects null elements (#141).
 - D-pad Up and Down on the first or last row of `OrreryCalendarView` move focus to the

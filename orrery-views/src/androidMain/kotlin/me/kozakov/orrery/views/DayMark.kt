@@ -13,9 +13,9 @@ import kotlinx.datetime.LocalDate
  * accessibility announcement, so keep it short and do not put sensitive text in it. Labels are
  * hidden at [OrreryDensity.Compact].
  *
- * [colorArgb] is drawn exactly as given, also on a selected day's fill and in dark themes:
- * choosing colours with enough contrast against the calendar's background and selection is up
- * to the app.
+ * [colorArgb] is drawn exactly as given, also in dark themes: choosing colours with enough
+ * contrast against the calendar's background is up to the app. On a selected day's filled
+ * circle, dots and label take the selection's content colour instead, so they stay readable.
  */
 public class DayMark
     @JvmOverloads

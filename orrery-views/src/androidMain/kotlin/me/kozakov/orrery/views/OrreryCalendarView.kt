@@ -310,7 +310,8 @@ public class OrreryCalendarView
          *
          * TalkBack announces the number of marks of a day as events, followed by the label shown,
          * so give marks that carry meaning a [DayMark.label]: colour alone is only announced as
-         * "N events". Mark colours are drawn as given; their contrast is up to the app.
+         * "N events". Mark colours are drawn as given (except on a selected day's filled circle,
+         * which uses the selection's content colour); their contrast is up to the app.
          * Marks are app data, so they are not part of the saved state: set them again after a
          * configuration change, e.g. in `Activity.onCreate`.
          *

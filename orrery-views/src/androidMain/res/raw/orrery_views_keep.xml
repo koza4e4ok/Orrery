@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    OrreryCalendarView reads these Material Components theme attributes by name
+    (Resources.getIdentifier in ThemeColors.kt), so the library needs no Material Components
+    dependency. Nothing else references them by id, so an app that shrinks resources would
+    otherwise be free to drop them. tools:keep keeps them and their names. Keep this list equal
+    to THEME_ATTR_NAMES; ThemeColorsTest checks it. Attributes the app does not define are ignored.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@attr/isLightTheme,@attr/colorPrimary,@attr/colorOnPrimary,@attr/colorPrimaryContainer,@attr/colorOnPrimaryContainer,@attr/colorPrimaryInverse,@attr/colorSecondary,@attr/colorOnSecondary,@attr/colorSecondaryContainer,@attr/colorOnSecondaryContainer,@attr/colorTertiary,@attr/colorOnTertiary,@attr/colorTertiaryContainer,@attr/colorOnTertiaryContainer,@attr/colorOnBackground,@attr/colorSurface,@attr/colorOnSurface,@attr/colorSurfaceVariant,@attr/colorOnSurfaceVariant,@attr/colorSurfaceInverse,@attr/colorOnSurfaceInverse,@attr/colorSurfaceBright,@attr/colorSurfaceDim,@attr/colorSurfaceContainerLowest,@attr/colorSurfaceContainerLow,@attr/colorSurfaceContainer,@attr/colorSurfaceContainerHigh,@attr/colorSurfaceContainerHighest,@attr/colorError,@attr/colorOnError,@attr/colorErrorContainer,@attr/colorOnErrorContainer,@attr/colorOutline,@attr/colorOutlineVariant" />

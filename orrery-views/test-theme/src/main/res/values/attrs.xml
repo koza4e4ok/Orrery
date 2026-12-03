@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A subset of the Material Components theme attributes, declared the way that library does,
+     without depending on it. OrreryCalendarView looks them up by name. -->
+<resources>
+    <attr name="isLightTheme" format="boolean" />
+    <attr name="colorPrimary" format="color" />
+    <attr name="colorOnPrimary" format="color" />
+    <attr name="colorSecondary" format="color" />
+    <attr name="colorSurface" format="color" />
+    <attr name="colorOnSurface" format="color" />
+</resources>

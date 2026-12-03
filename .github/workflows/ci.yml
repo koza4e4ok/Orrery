@@ -134,6 +134,7 @@ jobs:
           path: |
             orrery-compose/build/outputs/roborazzi/
             orrery-widget/build/outputs/roborazzi/
+            orrery-views/build/outputs/roborazzi/
           if-no-files-found: ignore
 
   ios:

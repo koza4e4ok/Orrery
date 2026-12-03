@@ -8,13 +8,13 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import me.kozakov.orrery.views.testtheme.R as TestR
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import java.io.File
+import me.kozakov.orrery.views.testtheme.R as TestR
 
 /**
  * The scheme a theme maps to. The test app declares some Material Components attributes itself

@@ -17,7 +17,6 @@ import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.datetime.LocalDate
 import me.kozakov.orrery.core.Selection
-import me.kozakov.orrery.views.testtheme.R as TestR
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -27,6 +26,7 @@ import org.robolectric.Robolectric
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.math.abs
+import me.kozakov.orrery.views.testtheme.R as TestR
 
 /**
  * Golden images of the view built from XML attributes, as a layout inflates it, in a DayNight

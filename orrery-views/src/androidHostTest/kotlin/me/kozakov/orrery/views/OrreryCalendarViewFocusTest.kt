@@ -145,7 +145,6 @@ class OrreryCalendarViewFocusTest {
         rule.runOnIdle { assertTrue(view.hasFocus()) }
     }
 
-
     @Test
     fun dpadDownEntersTheGrid() {
         show()

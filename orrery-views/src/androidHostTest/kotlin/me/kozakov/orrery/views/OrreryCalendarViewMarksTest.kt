@@ -11,6 +11,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -81,6 +83,32 @@ class OrreryCalendarViewMarksTest {
         show { marks = list }
         list.clear()
         assertEquals(1, view.marks.size)
+    }
+
+    @Test
+    fun marksCannotBeChangedThroughTheGetter() {
+        show { marks = listOf(DayMark(LocalDate(2026, 7, 10), RED)) }
+        @Suppress("UNCHECKED_CAST")
+        val mutable = view.marks as MutableList<DayMark>
+        assertThrows(UnsupportedOperationException::class.java) { mutable.clear() }
+        assertEquals(1, view.marks.size)
+    }
+
+    @Test
+    fun nullMarkIsRejected() {
+        show { }
+        // Possible from Java, whose List<DayMark> may hold null.
+        @Suppress("UNCHECKED_CAST")
+        val withNull = listOf(DayMark(LocalDate(2026, 7, 10), RED), null) as List<DayMark>
+        val error = assertThrows(IllegalArgumentException::class.java) { view.marks = withNull }
+        assertTrue(error.message, error.message.orEmpty().contains("marks[1] is null"))
+        assertEquals(emptyList<DayMark>(), view.marks)
+    }
+
+    @Test
+    fun javaConstructorRejectsAnInvalidDate() {
+        assertThrows(IllegalArgumentException::class.java) { DayMark(2026, 2, 30, RED) }
+        assertThrows(IllegalArgumentException::class.java) { DayMark(2026, 13, 1, RED) }
     }
 
     private companion object {

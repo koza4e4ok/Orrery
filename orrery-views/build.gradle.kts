@@ -67,6 +67,7 @@ kotlin {
             implementation(libs.activity.compose)
             implementation(libs.roborazzi)
             implementation(libs.roborazzi.compose)
+            implementation(project(":orrery-views:test-theme"))
         }
     }
 }

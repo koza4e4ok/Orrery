@@ -18,7 +18,13 @@ import androidx.compose.ui.graphics.Color
  * `isLightTheme` (AppCompat's, else the platform's on API 29+) is false, or without either
  * attribute when [context] is in night mode.
  *
- * [attrId] maps an attribute name to its id, 0 when the app has none; tests replace it.
+ * A Material Components 2 or AppCompat theme defines only some of these attributes (e.g.
+ * `colorPrimary`, `colorSecondary`, `colorSurface`), so only those roles change; the others
+ * keep the baseline's values.
+ *
+ * [attrId] maps an attribute name to its id, 0 when the app has none; tests replace it. The
+ * names are kept through resource shrinking by `res/raw/orrery_views_keep.xml`, which must list
+ * every name of [THEME_ATTR_NAMES].
  */
 internal fun themeColorScheme(
     context: Context,
@@ -75,6 +81,9 @@ private val COLOR_ROLES: List<Pair<String, ColorScheme.(Color) -> ColorScheme>> 
         "colorOutlineVariant" to { copy(outlineVariant = it) },
     )
 
+/** Every theme attribute [themeColorScheme] looks up by name. */
+internal val THEME_ATTR_NAMES: List<String> = listOf(IS_LIGHT_THEME) + COLOR_ROLES.map { it.first }
+
 /** The colour the theme sets for the attribute [id], or null when it has none. */
 private fun Context.themeColor(id: Int): Color? {
     val value = resolveAttribute(id) ?: return null
@@ -110,6 +119,8 @@ private fun Context.resolveAttribute(id: Int): TypedValue? {
 }
 
 // The names are the fixed constants above. Looking them up by name keeps Material Components
-// an optional dependency of the app instead of a required one of this library.
+// an optional dependency of the app instead of a required one of this library. The library's
+// res/raw/orrery_views_keep.xml keeps these attributes and their names when the app shrinks
+// resources.
 @SuppressLint("DiscouragedApi")
 private fun Context.appAttrId(name: String): Int = resources.getIdentifier(name, "attr", packageName)

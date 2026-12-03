@@ -18,13 +18,18 @@
   colour attribute the theme or a `ThemeOverlay` sets (`colorPrimary`, `colorSurface`,
   `colorOnSurface` and the other Material 3 roles) replaces that role of the Material 3
   baseline, which follows the theme's `isLightTheme` or else night mode. No Material
-  Components dependency is needed (#141).
+  Components dependency is needed; a Material Components 2 or AppCompat theme changes only the
+  roles it defines. The theme is read again only on a configuration change. The library ships
+  a `res/raw` keep file so resource shrinking keeps these attributes and their names (#141).
 - `DayMark` and `OrreryCalendarView.marks` / `clearMarks()`, the counterpart of CalendarView's
-  scheme dates: a coloured dot per mark and an optional short label, announced by TalkBack
-  (#141).
+  scheme dates: a coloured dot per mark and an optional short label, announced by TalkBack.
+  Colours are drawn as given; colour-only marks are announced only as "N events", so give
+  meaningful marks a label. Labels are ellipsized when they do not fit, e.g. at 200% font on a
+  narrow screen (#178). `marks` returns an unmodifiable copy and rejects null elements (#141).
 - D-pad Up and Down on the first or last row of `OrreryCalendarView` move focus to the
-  neighbouring view instead of paging to another month, so the grid is no focus trap;
-  PageUp/PageDown still page (#141).
+  neighbouring control (the header buttons or the next view) instead of paging to another
+  month, so the grid is no focus trap. With nothing focusable below, Down on the last row still
+  pages, as do Left/Right at the ends of a row, PageUp/PageDown and Shift+arrows (#141).
 
 ## [1.0.0-rc.1] - 2026-11-26
 

@@ -63,6 +63,8 @@ import me.kozakov.orrery.compose.visibleMonthChanges
 import me.kozakov.orrery.core.DayInfo
 import me.kozakov.orrery.core.Selection
 import me.kozakov.orrery.core.SelectionEvent
+import java.util.Collections
+import java.util.Objects
 
 /**
  * A month calendar for View-based (XML) layouts: the Orrery Compose calendar
@@ -91,9 +93,19 @@ import me.kozakov.orrery.core.SelectionEvent
  * (`colorPrimary`, `colorOnSurface`, `colorSurfaceContainer` and the other Material 3 roles,
  * including those of a `ThemeOverlay` applied to the view) replaces the same role of the Material
  * 3 baseline scheme, which is dark when the theme is not a light theme. The app needs no
- * Material Components dependency for this; without it the baseline scheme is used.
+ * Material Components dependency for this; without it the baseline scheme is used. A Material
+ * Components 2 or AppCompat theme defines only some of these roles (e.g. `colorPrimary`,
+ * `colorSecondary`, `colorSurface`): those change, the rest keep the baseline's values. The
+ * theme is read when the view is first shown and again only on a configuration change, so
+ * changing the context's theme at run time has no effect until then.
  *
  * Mark dates with dots and short labels through [marks].
+ *
+ * Keyboard and D-pad: arrows move between days; Up on the first week row and Down on the last
+ * move focus to the neighbouring control (the header buttons, or the view above or below)
+ * instead of paging. When there is nothing focusable in that direction, the arrow pages to the
+ * previous or next month as in `HorizontalCalendar`. Left and Right page at the ends of a row,
+ * PageUp/PageDown page by month and Shift+arrows extend a range in range mode.
  *
  * All members must be called on the main thread.
  */
@@ -296,14 +308,24 @@ public class OrreryCalendarView
          * day, and the first mark of a day with a label shows that label in its colour. Marks
          * outside [minDate]..[maxDate] are kept but not shown.
          *
-         * TalkBack announces the number of marks of a day as events, followed by the label shown.
+         * TalkBack announces the number of marks of a day as events, followed by the label shown,
+         * so give marks that carry meaning a [DayMark.label]: colour alone is only announced as
+         * "N events". Mark colours are drawn as given; their contrast is up to the app.
          * Marks are app data, so they are not part of the saved state: set them again after a
          * configuration change, e.g. in `Activity.onCreate`.
+         *
+         * The setter copies the list, so later changes to it have no effect; the getter returns
+         * an unmodifiable list.
+         *
+         * @throws IllegalArgumentException if the list contains null (possible from Java).
          */
         public var marks: List<DayMark>
             get() = marksValue
             set(value) {
-                marksValue = value.toList()
+                val copy = value.toList()
+                val nullAt = copy.indexOfFirst(Objects::isNull)
+                require(nullAt < 0) { "marks[$nullAt] is null: every element must be a DayMark" }
+                marksValue = Collections.unmodifiableList(copy)
             }
 
         /** Removes all [marks]. */
@@ -612,6 +634,7 @@ internal fun revalidate(
  * Up or Down when an arrow key on [date] would leave the [visible] grid, null otherwise. The
  * calendar pages to the next month there, which would keep D-pad focus inside the view for
  * ever; the view moves focus out of the grid instead and leaves paging to PageUp/PageDown.
+ * With nothing focusable in that direction the key stays with the calendar, which pages.
  */
 private fun verticalExit(
     key: Key,

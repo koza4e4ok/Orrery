@@ -55,6 +55,8 @@ include(":orrery-holidays")
 include(":orrery-compose")
 include(":orrery-widget")
 include(":orrery-views")
+// Test-only resources for orrery-views host tests; never published.
+include(":orrery-views:test-theme")
 include(":sample")
 include(":demo")
 include(":baselineprofile")

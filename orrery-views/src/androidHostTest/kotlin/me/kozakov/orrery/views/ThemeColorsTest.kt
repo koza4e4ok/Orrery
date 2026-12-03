@@ -8,15 +8,19 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import me.kozakov.orrery.views.testtheme.R as TestR
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import java.io.File
 
 /**
- * The scheme a theme maps to. The test app has no Material Components attributes, so the
- * platform's `android:colorPrimary` and `android:colorBackground` stand in for them.
+ * The scheme a theme maps to. The test app declares some Material Components attributes itself
+ * (module `:orrery-views:test-theme`, no Material Components dependency), so the lookup by name
+ * runs as in an app; for the others, the platform's `android:colorPrimary` and
+ * `android:colorBackground` stand in through an injected lookup.
  */
 @RunWith(AndroidJUnit4::class)
 class ThemeColorsTest {
@@ -86,8 +90,57 @@ class ThemeColorsTest {
     }
 
     @Test
-    fun appWithoutMaterialComponentsGetsTheBaseline() {
+    fun themeWithoutMaterialComponentsAttributesGetsTheBaseline() {
         val scheme = themeColorScheme(themed(android.R.style.Theme_Material_Light))
         assertEquals(lightColorScheme().primary, scheme.primary)
+    }
+
+    @Test
+    fun appAttributesAreFoundByName() {
+        listOf(IS_LIGHT_THEME, "colorPrimary", "colorSurface").forEach { name ->
+            assertNotEquals(name, 0, app.resources.getIdentifier(name, "attr", app.packageName))
+        }
+    }
+
+    @Test
+    fun appThemeColorsReplaceTheirRolesByName() {
+        // A dark platform parent, made light by the app's isLightTheme.
+        val scheme = themeColorScheme(themed(TestR.style.Theme_OrreryTest_Mdc))
+        assertEquals(TEAL, scheme.primary)
+        assertEquals(CREAM, scheme.surface)
+        assertEquals(CREAM, scheme.background)
+        assertEquals(lightColorScheme().secondary, scheme.secondary)
+        assertEquals(lightColorScheme().onPrimary, scheme.onPrimary)
+    }
+
+    @Test
+    fun themeOverlayChangesOnlyThePrimary() {
+        val base = themed(android.R.style.Theme_Material_Light)
+        val scheme = themeColorScheme(ContextThemeWrapper(base, TestR.style.ThemeOverlay_OrreryTest_TealPrimary))
+        assertEquals(TEAL, scheme.primary)
+        assertNotEquals(lightColorScheme().primary, scheme.primary)
+        assertEquals(lightColorScheme().secondary, scheme.secondary)
+        assertEquals(lightColorScheme().surface, scheme.surface)
+    }
+
+    // Gradle runs the host tests in the module directory.
+    @Test
+    fun keepFileListsEveryAttributeLookedUpByName() {
+        val xml = File("src/androidMain/res/raw/orrery_views_keep.xml").readText()
+        val kept =
+            Regex("""tools:keep="([^"]*)"""")
+                .find(xml)
+                ?.groupValues
+                ?.get(1)
+                .orEmpty()
+                .split(',')
+                .map { it.trim().removePrefix("@attr/") }
+        assertEquals(THEME_ATTR_NAMES.sorted(), kept.sorted())
+    }
+
+    private companion object {
+        // The colours of the test-theme module's themes.
+        val TEAL = Color(0xFF00796B)
+        val CREAM = Color(0xFFFFF8E1)
     }
 }

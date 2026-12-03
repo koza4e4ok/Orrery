@@ -8,8 +8,14 @@ import kotlinx.datetime.LocalDate
  * dates: a dot in [colorArgb] below the day number and an optional short [label] in the same
  * colour. Set marks with [OrreryCalendarView.marks].
  *
- * The label is part of the day's accessibility announcement, so keep it short and do not put
- * sensitive text in it. Labels are hidden at [OrreryDensity.Compact].
+ * Give a mark a [label] when it carries meaning: colour alone is not accessible, and a day with
+ * colour-only marks is announced by TalkBack only as "N events". The label is part of the day's
+ * accessibility announcement, so keep it short and do not put sensitive text in it. Labels are
+ * hidden at [OrreryDensity.Compact].
+ *
+ * [colorArgb] is drawn exactly as given, also on a selected day's fill and in dark themes:
+ * choosing colours with enough contrast against the calendar's background and selection is up
+ * to the app.
  */
 public class DayMark
     @JvmOverloads
@@ -18,10 +24,19 @@ public class DayMark
         public val date: LocalDate,
         /** The ARGB colour of the dot and the label, e.g. from `ContextCompat.getColor`. */
         @ColorInt public val colorArgb: Int,
-        /** A short text below the day number; null (the default) for a dot only. */
+        /**
+         * A short text below the day number; null (the default) for a dot only. It gets one line
+         * of the cell's width and is ellipsized when it does not fit, which at large font scales
+         * on narrow screens can leave only its first letter (#178); TalkBack still reads it whole.
+         */
         public val label: String? = null,
     ) {
-        /** A mark on [year]-[month]-[dayOfMonth] (month 1..12) for Java callers. */
+        /**
+         * A mark on [year]-[month]-[dayOfMonth] (month 1..12) for Java callers.
+         *
+         * @throws IllegalArgumentException if the values are no valid date, e.g. month 13 or
+         *   February 30.
+         */
         @JvmOverloads
         public constructor(
             year: Int,

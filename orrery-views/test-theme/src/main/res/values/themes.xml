@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="orrery_test_teal">#FF00796B</color>
+
+    <!-- Light by the app's isLightTheme, although the platform parent is dark. -->
+    <style name="Theme.OrreryTest.Mdc" parent="android:Theme.Material">
+        <item name="isLightTheme">true</item>
+        <item name="colorPrimary">@color/orrery_test_teal</item>
+        <item name="colorSurface">#FFFFF8E1</item>
+    </style>
+
+    <!-- Changes only the primary colour of the theme it is applied to. -->
+    <style name="ThemeOverlay.OrreryTest.TealPrimary" parent="">
+        <item name="colorPrimary">@color/orrery_test_teal</item>
+    </style>
+</resources>

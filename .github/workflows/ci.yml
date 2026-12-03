@@ -137,6 +137,69 @@ jobs:
             orrery-views/build/outputs/roborazzi/
           if-no-files-found: ignore
 
+  # TEMPORARY (PR #177, reverted in the next commit): a release build of :sample with
+  # orrery-views, Material Components and shrinkResources, to check that
+  # orrery-views/src/androidMain/res/raw/orrery_views_keep.xml keeps the theme attributes
+  # ThemeColors looks up by name, with their names.
+  shrink-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - name: Release build of :sample with orrery-views, Material Components and shrinkResources
+        run: |
+          cat >> sample/build.gradle.kts <<'EOF'
+
+          android {
+              buildTypes {
+                  release {
+                      isMinifyEnabled = true
+                      isShrinkResources = true
+                      proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+                  }
+              }
+          }
+
+          dependencies {
+              implementation(project(":orrery-views"))
+              implementation("com.google.android.material:material:1.12.0")
+          }
+          EOF
+          ./gradlew :sample:assembleRelease
+      - name: Check the shrunk APK still has the attributes, by name
+        run: |
+          apk=$(ls sample/build/outputs/apk/release/*.apk | head -1)
+          echo "APK: $apk"
+          aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          echo "aapt2: $aapt2"
+          "$aapt2" dump resources "$apk" > "$RUNNER_TEMP/resources.txt"
+          echo "attr entries in the shrunk APK: $(grep -cE ' attr/' "$RUNNER_TEMP/resources.txt")"
+          missing=0
+          for name in isLightTheme colorPrimary colorOnPrimary colorPrimaryContainer colorOnPrimaryContainer colorPrimaryInverse colorSecondary colorOnSecondary colorSecondaryContainer colorOnSecondaryContainer colorTertiary colorOnTertiary colorTertiaryContainer colorOnTertiaryContainer colorOnBackground colorSurface colorOnSurface colorSurfaceVariant colorOnSurfaceVariant colorSurfaceInverse colorOnSurfaceInverse colorSurfaceBright colorSurfaceDim colorSurfaceContainerLowest colorSurfaceContainerLow colorSurfaceContainer colorSurfaceContainerHigh colorSurfaceContainerHighest colorError colorOnError colorErrorContainer colorOnErrorContainer colorOutline colorOutlineVariant; do
+            line=$(grep -E "^ *resource 0x[0-9a-f]+ attr/$name\$" "$RUNNER_TEMP/resources.txt" | head -1)
+            if [ -n "$line" ]; then echo "kept    $line"; else echo "MISSING attr/$name"; missing=$((missing+1)); fi
+          done
+          # Control: Material Components attributes not in the keep file, to show shrinking ran.
+          for name in colorPrimaryVariant colorSecondaryVariant materialCalendarStyle; do
+            if grep -qE "^ *resource 0x[0-9a-f]+ attr/$name\$" "$RUNNER_TEMP/resources.txt"; then
+              echo "control kept     attr/$name"
+            else
+              echo "control removed  attr/$name"
+            fi
+          done
+          apkanalyzer=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/apkanalyzer 2>/dev/null | head -1)
+          if [ -n "$apkanalyzer" ]; then
+            echo "apkanalyzer resources names --type attr (filtered to the keep list):"
+            "$apkanalyzer" resources names --type attr "$apk" | grep -xE "$(echo isLightTheme colorPrimary colorOnPrimary colorPrimaryContainer colorOnPrimaryContainer colorPrimaryInverse colorSecondary colorOnSecondary colorSecondaryContainer colorOnSecondaryContainer colorTertiary colorOnTertiary colorTertiaryContainer colorOnTertiaryContainer colorOnBackground colorSurface colorOnSurface colorSurfaceVariant colorOnSurfaceVariant colorSurfaceInverse colorOnSurfaceInverse colorSurfaceBright colorSurfaceDim colorSurfaceContainerLowest colorSurfaceContainerLow colorSurfaceContainer colorSurfaceContainerHigh colorSurfaceContainerHighest colorError colorOnError colorErrorContainer colorOnErrorContainer colorOutline colorOutlineVariant | tr ' ' '|')" | sort | tr '\n' ' '
+            echo
+          fi
+          echo "missing: $missing"
+          test "$missing" -eq 0
+
   ios:
     # Kotlin/Native iOS test binaries can only be linked and run on a macOS host.
     runs-on: macos-latest

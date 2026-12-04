@@ -142,6 +142,7 @@ class NarrowFontMonthGridSnapshotTest {
         content()
         assertLabelHidden("Pay day")
         assertLabelHidden("Defenders Day")
+        assertLabelHidden("初一")
     }
 
     @Test
@@ -150,6 +151,7 @@ class NarrowFontMonthGridSnapshotTest {
         content()
         rule.onNodeWithText("Pay day", useUnmergedTree = true).assertIsDisplayed()
         rule.onNodeWithText("Defenders Day", useUnmergedTree = true).assertIsDisplayed()
+        rule.onNodeWithText("初一", useUnmergedTree = true).assertIsDisplayed()
         rule.onNode(hasContentDescription("Pay day", substring = true)).assertExists()
         for (day in weekdays) {
             val short = PlatformDateFormat.weekdayName(day, narrow = false)

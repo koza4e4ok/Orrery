@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Teal Material 3 tonal roles for Theme.OrrerySample.Views (light). -->
+    <color name="views_primary">#FF006A6A</color>
+    <color name="views_on_primary">#FFFFFFFF</color>
+    <color name="views_primary_container">#FF9CF1F0</color>
+    <color name="views_on_primary_container">#FF002020</color>
+</resources>

@@ -11,6 +11,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Views (XML) screens (#141): OrreryCalendarView in a Material Components theme. -->
+        <activity
+            android:name=".ViewsDemoActivity"
+            android:exported="false"
+            android:label="@string/views_title_kotlin"
+            android:theme="@style/Theme.OrrerySample.Views" />
+        <activity
+            android:name=".JavaViewsDemoActivity"
+            android:exported="false"
+            android:label="@string/views_title_java"
+            android:theme="@style/Theme.OrrerySample.Views" />
         <!-- Home-screen widgets: an orrery-widget snapshot shown by Glance. -->
         <receiver
             android:name=".widget.OrreryMonthWidgetReceiver"

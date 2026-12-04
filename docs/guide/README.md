@@ -20,4 +20,5 @@ Not covered here yet: the 0.8.0 and 0.9.0 additions (two-week and work-week mode
 windows and `CalendarStyle` presets). See the [API reference](https://koza4e4ok.github.io/Orrery/)
 and the [CHANGELOG](../../CHANGELOG.md) for those.
 
-Coming from CalendarView? See the [migration guide](../migration/from-calendarview.md).
+Coming from CalendarView? See the [migration guide](../migration/from-calendarview.md), or
+[the one for XML layouts](../migration/from-calendarview-views.md) if you stay with Views.

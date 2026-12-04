@@ -42,6 +42,9 @@ internal actual object PlatformDateFormat {
         return symbols[dayOfWeek.isoDayNumber % 7] as String
     }
 
+    actual fun weekdayFullName(dayOfWeek: DayOfWeek): String =
+        formatter().standaloneWeekdaySymbols[dayOfWeek.isoDayNumber % 7] as String
+
     actual fun monthName(
         month: Month,
         short: Boolean,

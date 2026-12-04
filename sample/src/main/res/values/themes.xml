@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Material Components theme for the Views (XML) screens only (#141). OrreryCalendarView
+         reads these colours by attribute name; colorPrimary here recolours the selection.
+         Material Components is a :sample-only dependency, never published. -->
+    <style name="Theme.OrrerySample.Views" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/views_primary</item>
+        <item name="colorOnPrimary">@color/views_on_primary</item>
+        <item name="colorPrimaryContainer">@color/views_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/views_on_primary_container</item>
+    </style>
+</resources>

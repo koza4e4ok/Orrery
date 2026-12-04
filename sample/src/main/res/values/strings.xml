@@ -4,4 +4,19 @@
     <string name="widget_month_description">This month with today and event days marked</string>
     <string name="widget_agenda_label">Orrery agenda</string>
     <string name="widget_agenda_description">Events of the next seven days</string>
+    <!-- Views (XML) screen (#141) -->
+    <string name="views_title_kotlin">Views (XML), Kotlin</string>
+    <string name="views_title_java">Views (XML), Java</string>
+    <string name="views_status_initial">Tap a day</string>
+    <string name="views_status_nothing">Nothing selected</string>
+    <string name="views_status_single">Selected %1$s</string>
+    <string name="views_status_range_start">Range from %1$s, tap the last day</string>
+    <string name="views_status_range">Range %1$s to %2$s</string>
+    <string name="views_status_multi">%1$d days selected</string>
+    <string name="views_status_rejected">Rejected %1$s: %2$s</string>
+    <string name="views_status_month">Showing %1$d-%2$02d</string>
+    <string name="views_mode_single">Single</string>
+    <string name="views_mode_range">Range</string>
+    <string name="views_mode_multi">Multi</string>
+    <string name="views_open_java">Open the Java version</string>
 </resources>

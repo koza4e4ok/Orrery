@@ -40,6 +40,9 @@ android {
     buildFeatures {
         compose = true
     }
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 kotlin {
@@ -52,6 +55,7 @@ dependencies {
     implementation(project(":orrery-calendars"))
     implementation(project(":orrery-holidays"))
     implementation(project(":orrery-widget"))
+    implementation(project(":orrery-views"))
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.material3)
     implementation(libs.compose.material.icons.core)
@@ -59,4 +63,13 @@ dependencies {
     implementation(libs.androidx.profileinstaller)
     // The home-screen widget glue. Glance stays in :sample, which is never published.
     implementation(libs.glance.appwidget)
+    // The Views (XML) screen's Material3 XML theme. Sample-only: orrery-views reads the theme
+    // colours by attribute name and does not depend on Material Components.
+    implementation(libs.material.components)
+
+    testImplementation(libs.junit4)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.ext.junit)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.test.junit4)
 }

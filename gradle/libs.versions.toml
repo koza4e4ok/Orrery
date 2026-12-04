@@ -40,6 +40,9 @@ uiautomator = "2.4.1"
 profileinstaller = "1.4.1"
 # :sample only (the home-screen widget, #89). Never a dependency of a published module.
 glance = "1.2.0"
+# :sample only (the Views (XML) screen's Material3 XML theme, #141). orrery-views reads the
+# theme colours by attribute name and never depends on Material Components.
+material-components = "1.14.0"
 
 [libraries]
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
@@ -64,6 +67,7 @@ androidx-benchmark-macro-junit4 = { module = "androidx.benchmark:benchmark-macro
 androidx-test-uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "uiautomator" }
 androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "profileinstaller" }
 glance-appwidget = { module = "androidx.glance:glance-appwidget", version.ref = "glance" }
+material-components = { module = "com.google.android.material:material", version.ref = "material-components" }
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

@@ -30,6 +30,11 @@
   neighbouring control (the header buttons or the next view) instead of paging to another
   month, so the grid is no focus trap. With nothing focusable below, Down on the last row still
   pages, as do Left/Right at the ends of a row, PageUp/PageDown and Shift+arrows (#141).
+- [Migrating from CalendarView to orrery-views](docs/migration/from-calendarview-views.md):
+  CalendarView's XML attributes, listeners and methods mapped to `OrreryCalendarView`
+  (checked against CalendarView 3.7.1), behaviour differences, the release-APK footprint and
+  troubleshooting. The sample app has a "Views (XML)" screen in Kotlin and in Java with a
+  Material 3 XML theme (#141).
 
 ## [1.0.0-rc.1] - 2026-11-26
 

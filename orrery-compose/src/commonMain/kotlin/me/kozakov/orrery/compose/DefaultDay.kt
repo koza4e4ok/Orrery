@@ -56,6 +56,7 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -64,6 +65,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -622,10 +624,23 @@ private fun DefaultDayContent(
                         colorArgb = info.colorArgb,
                         isHoliday = info.isHoliday,
                     )
+                val labelStyle = MaterialTheme.typography.labelSmall
+                val labelPadding = 2.dp
+                // Only the one width below is needed; the remembered result is the cache.
+                val textMeasurer = rememberTextMeasurer(cacheSize = 0)
+                val labelPaddingPx = with(LocalDensity.current) { labelPadding.roundToPx() }
+                // The narrowest useful label: its first three characters and an ellipsis.
+                val minLabelWidth =
+                    remember(label, labelStyle, textMeasurer, labelPaddingPx) {
+                        val prefix = minimumVisibleLabel(label)
+                        textMeasurer.measure(prefix, labelStyle, maxLines = 1, softWrap = false).size.width +
+                            2 * labelPaddingPx
+                    }
                 Text(
                     text = label,
-                    modifier = Modifier.padding(horizontal = 2.dp),
-                    style = MaterialTheme.typography.labelSmall,
+                    // A cell too narrow for that hides the label; the day's description still says it.
+                    modifier = Modifier.hideWhenNarrowerThan(minLabelWidth).padding(horizontal = labelPadding),
+                    style = labelStyle,
                     color = resolvedLabelColor,
                     textAlign = TextAlign.Center,
                     overflow = TextOverflow.Ellipsis,
@@ -696,6 +711,38 @@ private fun DefaultDayContent(
         }
     }
 }
+
+/** The visible character count below which a clipped day label is hidden instead. */
+private const val MIN_VISIBLE_LABEL_CHARS = 3
+
+/**
+ * The shortest prefix of [label] worth drawing: the whole label when it has at most
+ * [MIN_VISIBLE_LABEL_CHARS] characters, otherwise that many characters and an ellipsis.
+ * A surrogate pair counts as one character and is never split.
+ */
+internal fun minimumVisibleLabel(label: String): String {
+    var end = 0
+    var chars = 0
+    while (end < label.length && chars < MIN_VISIBLE_LABEL_CHARS) {
+        end += if (label[end].isHighSurrogate() && end + 1 < label.length) 2 else 1
+        chars++
+    }
+    return if (end >= label.length) label else label.substring(0, end) + "\u2026"
+}
+
+/**
+ * Measures and places the content unchanged, or takes no space and places nothing when
+ * the incoming maximum width is below [minWidth] pixels.
+ */
+private fun Modifier.hideWhenNarrowerThan(minWidth: Int): Modifier =
+    layout { measurable, constraints ->
+        if (constraints.hasBoundedWidth && constraints.maxWidth < minWidth) {
+            layout(0, 0) {}
+        } else {
+            val placeable = measurable.measure(constraints)
+            layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+        }
+    }
 
 /** Forwards only [PressInteraction]s from [source]. */
 private class PressOnlyInteractionSource(

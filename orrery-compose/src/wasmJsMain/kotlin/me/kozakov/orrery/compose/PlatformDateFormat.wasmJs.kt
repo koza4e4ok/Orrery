@@ -31,6 +31,9 @@ internal actual object PlatformDateFormat {
         return intlFormat(2024, 1, dayOfWeek.isoDayNumber, options)
     }
 
+    actual fun weekdayFullName(dayOfWeek: DayOfWeek): String =
+        intlFormat(2024, 1, dayOfWeek.isoDayNumber, """{"weekday":"long"}""")
+
     actual fun monthName(
         month: Month,
         short: Boolean,

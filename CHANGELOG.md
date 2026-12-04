@@ -8,7 +8,7 @@
   weekday header of `CalendarDefaults.WeekHeader` stays on one line and switches the whole
   row to the narrow names ("M") when a short name does not fit its column; a narrow name keeps
   the full weekday name in its semantics. A `DefaultDay` label that cannot show at least
-  three characters and an ellipsis is hidden instead of clipped to "P…"; its colour dot or
+  three characters (two CJK ideographs) and an ellipsis is hidden instead of clipped to "P…"; its colour dot or
   other decorators stay, and the day's description still includes the label for screen
   readers. Normal widths and font scales render as before.
 

@@ -153,7 +153,7 @@ jobs:
         run: |
           set -euo pipefail
           echo 'include(":footprint")' >> settings.gradle.kts
-          mkdir -p footprint/src/main/java/fp footprint/src/main/res/layout footprint/src/main/res/values
+          mkdir -p footprint/src/main/java/me/fp footprint/src/main/res/layout footprint/src/main/res/values
           cat > footprint/build.gradle.kts <<'EOF'
           plugins {
               alias(libs.plugins.android.application)
@@ -162,7 +162,7 @@ jobs:
           val withViews = providers.gradleProperty("withViews").map { it.toBoolean() }.getOrElse(false)
 
           android {
-              namespace = "fp"
+              namespace = "me.fp"
               compileSdk {
                   version =
                       release(libs.versions.compile.sdk.asProvider().get().toInt()) {
@@ -170,7 +170,7 @@ jobs:
                       }
               }
               defaultConfig {
-                  applicationId = "fp"
+                  applicationId = "me.fp"
                   minSdk = 24
                   targetSdk = libs.versions.compile.sdk.asProvider().get().toInt()
                   versionCode = 1
@@ -210,8 +210,8 @@ jobs:
               </application>
           </manifest>
           EOF
-          cat > footprint/src/main/java/fp/MainActivity.java <<'EOF'
-          package fp;
+          cat > footprint/src/main/java/me/fp/MainActivity.java <<'EOF'
+          package me.fp;
 
           import android.os.Bundle;
           import androidx.appcompat.app.AppCompatActivity;

@@ -26,7 +26,11 @@ class ViewsDemoActivityTest {
 
     private val calendar get() = rule.activity.findViewById<OrreryCalendarView>(R.id.calendar)
 
-    private val status get() = rule.activity.findViewById<TextView>(R.id.status).text.toString()
+    private val status get() =
+        rule.activity
+            .findViewById<TextView>(R.id.status)
+            .text
+            .toString()
 
     private fun day(iso: String) = rule.onNodeWithTag(DAY_TAG_PREFIX + iso)
 

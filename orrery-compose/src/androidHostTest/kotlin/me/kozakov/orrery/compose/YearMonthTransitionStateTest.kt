@@ -240,19 +240,23 @@ class YearMonthTransitionStateTest {
     fun reducedMotionOpensAndClosesInTheSameFrame() {
         val seen = mutableListOf<Float>()
         val (state, scope) = setUp(policy = ReducedMotionPolicy.Always, onProgress = { seen += it })
+        // Nothing animates, so letting the clock run free would expose any intermediate frame.
+        rule.mainClock.autoAdvance = true
         rule.runOnIdle {
             scope.launch(start = CoroutineStart.UNDISPATCHED) { state.openMonth(july) }
             assertEquals(1f, state.progress)
             assertEquals(YearMonthLevel.Month, state.level)
             assertFalse(state.isAnimating)
         }
-        repeat(5) { rule.mainClock.advanceTimeByFrame() }
+        rule.waitForIdle()
+        assertEquals(1f, seen.last())
         rule.runOnIdle {
             scope.launch(start = CoroutineStart.UNDISPATCHED) { state.closeMonth() }
             assertEquals(0f, state.progress)
             assertEquals(YearMonthLevel.Year, state.level)
         }
-        repeat(5) { rule.mainClock.advanceTimeByFrame() }
+        rule.waitForIdle()
+        assertEquals(0f, seen.last())
         assertTrue("intermediate frames: $seen", seen.all { it == 0f || it == 1f })
         assertTrue("month frame never composed: $seen", 1f in seen)
     }

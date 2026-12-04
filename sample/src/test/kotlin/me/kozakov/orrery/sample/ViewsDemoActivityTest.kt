@@ -72,10 +72,35 @@ class ViewsDemoActivityTest {
     @Test
     fun rejectedRangeUpdatesTheStatus() {
         showJuly2026()
+        day("2026-07-08").performClick()
+        rule.waitForIdle()
+        // A one-day range is shorter than orreryMinRangeDays="2": rejected, the start stays.
+        day("2026-07-08").performClick()
+        rule.waitForIdle()
+        assertEquals("Rejected 2026-07-08: shorter than 2 days", status)
+        assertEquals(LocalDate(2026, 7, 8), calendar.selection.rangeStart)
+    }
+
+    @Test
+    fun tooLongRangeRestartsAtTheTappedDay() {
+        val rejected = mutableListOf<String>()
+        rule.runOnUiThread {
+            val shown = calendar.onSelectionRejectedListener
+            calendar.onSelectionRejectedListener =
+                OrreryCalendarView.OnSelectionRejectedListener { view, event ->
+                    rejected += event.toString()
+                    shown?.onSelectionRejected(view, event)
+                }
+        }
+        showJuly2026()
         day("2026-07-01").performClick()
+        rule.waitForIdle()
         day("2026-07-20").performClick()
         rule.waitForIdle()
-        assertEquals("Rejected 2026-07-20: longer than 14 days", status)
+        // Unlike CalendarView, a range longer than orreryMaxRangeDays restarts at the tapped day:
+        // the rejection is reported first, then the new start.
+        assertEquals(1, rejected.size)
+        assertEquals("Range from 2026-07-20, tap the last day", status)
     }
 
     @Test

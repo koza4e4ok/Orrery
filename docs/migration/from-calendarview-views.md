@@ -41,7 +41,11 @@ Not in 1.1.0 (each may come later as an addition):
 - typography from Material text appearances.
 
 **Footprint.** `OrreryCalendarView` hosts the Compose calendar, so adding it to a View-only
-app also adds the Compose runtime, UI and Material 3. FOOTPRINT_PLACEHOLDER
+app also adds the Compose runtime, UI and Material 3. In a minimal View-only app (AppCompat
+and Material Components, R8 with resource shrinking, minSdk 24, core library desugaring) the
+release APK grew from 1.24 MiB to 2.31 MiB (+1.07 MiB: dex +1.74 MiB uncompressed,
+`resources.arsc` +96 KiB), and the estimated download size from 653 KiB to 1,585 KiB
+(+931 KiB), measured with Orrery 1.1.0 development builds and Compose BOM 2026.11.01.
 If your app already uses Compose, the extra size is only Orrery's own code.
 
 ## 2. Gradle
@@ -190,6 +194,11 @@ switch on it. In Kotlin:
   state.
 - **Changing the selection mode clears the selection.** Changing the date range or the range
   or count limits re-validates it.
+- **A range that is too long restarts at the tapped day.** CalendarView keeps the start and
+  only calls `onSelectOutOfRange`. `OrreryCalendarView` reports `SelectionEvent.RangeTooLong`
+  to the `OnSelectionRejectedListener` and then makes the tapped day the new start, which the
+  `OnSelectionChangedListener` receives. A range that is too short keeps the start, as in
+  CalendarView.
 - **Setters are validated like taps.** `setSelection` and `selectDate` apply the same rules as
   a tap; a rejected value leaves the selection unchanged and goes to the
   `OnSelectionRejectedListener`.

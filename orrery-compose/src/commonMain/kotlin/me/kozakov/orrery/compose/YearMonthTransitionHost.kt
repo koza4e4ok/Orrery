@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.toSize
 import kotlinx.coroutines.launch
 import kotlinx.datetime.YearMonth
 import me.kozakov.orrery.ExperimentalOrreryApi
+import me.kozakov.orrery.compose.internal.DefaultYearMonthCell
 
 /**
  * A [YearCalendar] that zooms into a month when a mini-month cell is tapped, and back out
@@ -66,7 +67,7 @@ public fun YearMonthTransitionHost(
     reducedMotionPolicy: ReducedMotionPolicy = ReducedMotionPolicy.FollowSystem,
     animationSpec: AnimationSpec<Float> = YearMonthTransitionDefaults.openSpec,
     closeAnimationSpec: AnimationSpec<Float> = YearMonthTransitionDefaults.closeSpec,
-    yearMonthContent: @Composable BoxScope.(YearMonth) -> Unit = { CalendarDefaults.MiniMonth(it) },
+    yearMonthContent: @Composable BoxScope.(YearMonth) -> Unit = DefaultYearMonthCell,
     monthContent: @Composable (month: YearMonth, onBack: () -> Unit) -> Unit,
 ) {
     state.BindTransitionMotion(reducedMotionPolicy, animationSpec, closeAnimationSpec)

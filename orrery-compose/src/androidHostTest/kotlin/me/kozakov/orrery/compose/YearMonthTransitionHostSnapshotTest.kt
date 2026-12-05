@@ -14,6 +14,7 @@ import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.datetime.YearMonth
 import me.kozakov.orrery.ExperimentalOrreryApi
 import org.junit.Rule
 import org.junit.Test
@@ -21,7 +22,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Mid-frames of the year-to-month zoom into July 2026, under a linear 1 s spec. */
+/** Mid-frames of the year-to-month zoom into a month (July 2026 by default), under a linear 1 s spec. */
 @OptIn(ExperimentalOrreryApi::class)
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -35,20 +36,21 @@ class YearMonthTransitionHostSnapshotTest {
     private fun frame(
         atMillis: Long,
         layoutDirection: LayoutDirection = LayoutDirection.Ltr,
+        month: YearMonth = July2026,
     ) {
         rule.setContent {
             CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
                 MaterialTheme(colorScheme = lightColorScheme()) {
                     Surface {
                         scope = rememberCoroutineScope()
-                        state = rememberYearMonthTransitionState(initialMonth = July2026)
+                        state = rememberYearMonthTransitionState(initialMonth = month)
                         TestTransitionHost(state)
                     }
                 }
             }
         }
         rule.mainClock.autoAdvance = false
-        scope.launch { state.openMonth(July2026) }
+        scope.launch { state.openMonth(month) }
         rule.mainClock.advanceTimeBy(atMillis)
         rule.onRoot().captureRoboImage()
     }
@@ -65,7 +67,8 @@ class YearMonthTransitionHostSnapshotTest {
     @Test
     fun halfRtl() = frame(atMillis = 500, layoutDirection = LayoutDirection.Rtl)
 
+    // Two columns at 2x font push July below the fold; March stays on screen.
     @Test
     @Config(qualifiers = RobolectricDeviceQualifiers.Pixel5, fontScale = 2f)
-    fun halfFontScale2() = frame(atMillis = 500)
+    fun halfFontScale2() = frame(atMillis = 500, month = March2026)
 }

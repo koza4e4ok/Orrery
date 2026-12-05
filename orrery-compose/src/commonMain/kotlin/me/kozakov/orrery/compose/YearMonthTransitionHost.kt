@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -27,7 +28,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.toSize
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.datetime.YearMonth
 import me.kozakov.orrery.ExperimentalOrreryApi
@@ -43,6 +46,10 @@ import me.kozakov.orrery.compose.internal.DefaultYearMonthCell
  * the tapped cell's bounds with layer transforms only, so a running transition recomposes
  * and re-lays out nothing per frame. Hoist [state] to open or close a month from elsewhere;
  * a request while a transition runs reverses or retargets it from where it is.
+ *
+ * `onBack` zooms back into the cell of [YearMonthTransitionState.month], the month last
+ * opened. If the month layer pages to another month, close with
+ * [YearMonthTransitionState.closeMonth] and that month instead, so the zoom ends on its cell.
  *
  * With reduced motion ([reducedMotionPolicy]) the layers swap at once, with no frames in
  * between.
@@ -76,7 +83,13 @@ public fun YearMonthTransitionHost(
     // A tap captures its cell before its request; this covers requests made through the
     // state, and every close. Each level and month is captured once.
     LaunchedEffect(state, geometry) {
-        snapshotFlow { state.level to state.month }.collect { (level, month) -> geometry.capture(level, month) }
+        snapshotFlow { state.level to state.month }.collectLatest { (level, month) ->
+            geometry.capture(level, month)
+            // A close from the settled month places the year layer again in the next layout;
+            // its cells only have live bounds after that, so read the cell again then.
+            while (level == YearMonthLevel.Year && !geometry.yearPlaced) withFrameNanos { }
+            geometry.recapture(level, month)
+        }
     }
     val onMonthClick =
         remember<(YearMonth) -> Unit>(state, geometry, scope) {
@@ -107,7 +120,7 @@ public fun YearMonthTransitionHost(
         Box(
             Modifier
                 .fillMaxSize()
-                .placedUnless(yearHidden)
+                .placedUnless(yearHidden, geometry)
                 .graphicsLayer {
                     val progress = state.progress
                     val scale = 1f + YEAR_SCALE_GAIN * progress
@@ -166,6 +179,10 @@ public fun YearMonthTransitionHost(
 /**
  * Where the zoom starts: the cell's bounds in the year layer, captured once per request and
  * clamped to the layer. Only the layer phase reads [source].
+ *
+ * A close reads the cell once the year layer is placed again, so the zoom ends where the cell
+ * is now, after a resize too. Until then, and when the cell is not composed, it keeps the
+ * bounds from the open if it closes into the same month at the same layer size.
  */
 @Stable
 internal class YearMonthTransitionGeometry {
@@ -175,27 +192,50 @@ internal class YearMonthTransitionGeometry {
     /** The placed mini-month cells of the composed year pages. */
     val cells: MutableMap<YearMonth, LayoutCoordinates> = HashMap()
 
+    /** Whether the last layout placed the year layer; unplaced, its cells keep stale bounds. */
+    var yearPlaced: Boolean = false
+
+    /** The year layer's size in the last measure, placed or not. */
+    var layerSize: IntSize = IntSize.Zero
+
     /** The zoom's source rect in year-layer pixels; null zooms from the centre instead. */
     var source: Rect? by mutableStateOf(null)
         private set
 
     private var capturedLevel: YearMonthLevel? = null
     private var capturedMonth: YearMonth? = null
+    private var capturedSize: IntSize = IntSize.Zero
 
+    /** Captures the cell of a new request; a repeat of the last request keeps its bounds. */
     fun capture(
         level: YearMonthLevel,
         month: YearMonth,
     ) {
         if (level == capturedLevel && month == capturedMonth) return
-        // Closing starts while the year layer is still unplaced, so the cell may be missing
-        // then; the zoom returns to the cell it opened from.
-        val reopened = if (month == capturedMonth) source else null
+        val fallback = sameCellSource(month)
         capturedLevel = level
         capturedMonth = month
-        source = cellBounds(month) ?: reopened
+        capturedSize = layerSize
+        source = cellBounds(month) ?: fallback
     }
 
+    /** Reads the current request's cell again, now that the year layer is placed. */
+    fun recapture(
+        level: YearMonthLevel,
+        month: YearMonth,
+    ) {
+        if (level != capturedLevel || month != capturedMonth) return
+        val live = cellBounds(month)
+        source = live ?: sameCellSource(month)
+        if (live != null) capturedSize = layerSize
+    }
+
+    /** The current bounds if they are for [month]'s cell at the current layer size. */
+    private fun sameCellSource(month: YearMonth): Rect? =
+        source.takeIf { month == capturedMonth && layerSize == capturedSize }
+
     private fun cellBounds(month: YearMonth): Rect? {
+        if (!yearPlaced) return null
         val layer = yearLayer?.takeIf { it.isAttached } ?: return null
         val cell = cells[month]?.takeIf { it.isAttached } ?: return null
         // Both coordinates are inside the year layer's transform, so its scale does not skew this.
@@ -207,11 +247,21 @@ internal class YearMonthTransitionGeometry {
     }
 }
 
-/** Places the content unless [hidden]; unplaced, it is neither drawn, hit nor read out. */
-private fun Modifier.placedUnless(hidden: Boolean): Modifier =
+/**
+ * Places the year layer unless [hidden]; unplaced, it is neither drawn, hit nor read out.
+ * Records its size and placement in [geometry].
+ */
+private fun Modifier.placedUnless(
+    hidden: Boolean,
+    geometry: YearMonthTransitionGeometry,
+): Modifier =
     layout { measurable, constraints ->
         val placeable = measurable.measure(constraints)
-        layout(placeable.width, placeable.height) { if (!hidden) placeable.place(0, 0) }
+        geometry.layerSize = IntSize(placeable.width, placeable.height)
+        layout(placeable.width, placeable.height) {
+            geometry.yearPlaced = !hidden
+            if (!hidden) placeable.place(0, 0)
+        }
     }
 
 private fun lerpPx(

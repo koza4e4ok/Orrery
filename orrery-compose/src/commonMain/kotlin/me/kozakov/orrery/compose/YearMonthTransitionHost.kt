@@ -1,0 +1,280 @@
+@file:OptIn(ExperimentalOrreryApi::class)
+
+package me.kozakov.orrery.compose
+
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.toSize
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+import kotlinx.datetime.YearMonth
+import me.kozakov.orrery.ExperimentalOrreryApi
+import me.kozakov.orrery.compose.internal.DefaultYearMonthCell
+
+/**
+ * A [YearCalendar] that zooms into a month when a mini-month cell is tapped, and back out
+ * to the year on [YearMonthTransitionState.closeMonth] or the `onBack` of [monthContent].
+ *
+ * [monthContent] is the month layer: put a [HorizontalCalendar] (or any month composable)
+ * with your own [CalendarState] in it and scroll that state to the given month, for example
+ * in a `LaunchedEffect(month)`. It is laid out once at the host's full size and zoomed from
+ * the tapped cell's bounds with layer transforms only, so a running transition recomposes
+ * and re-lays out nothing per frame. Hoist [state] to open or close a month from elsewhere;
+ * a request while a transition runs reverses or retargets it from where it is.
+ *
+ * `onBack` zooms back into the cell of [YearMonthTransitionState.month], the month last
+ * opened. If the month layer pages to another month, close with
+ * [YearMonthTransitionState.closeMonth] and that month instead, so the zoom ends on its cell.
+ *
+ * With reduced motion ([reducedMotionPolicy]) the layers swap at once, with no frames in
+ * between.
+ *
+ * @param state the level, month and progress of the transition.
+ * @param yearState the state of the year overview, passed to [YearCalendar].
+ * @param modifier applied to the host; both layers fill it.
+ * @param columns the month columns of the year overview, as in [YearCalendar].
+ * @param reducedMotionPolicy whether the platform's reduce-motion setting applies.
+ * @param animationSpec the zoom from the year into a month.
+ * @param closeAnimationSpec the zoom from a month back to the year.
+ * @param yearMonthContent a mini-month cell of the year overview, as in [YearCalendar].
+ * @param monthContent the month layer for a month; calling `onBack` zooms back to the year.
+ */
+@ExperimentalOrreryApi
+@Composable
+public fun YearMonthTransitionHost(
+    state: YearMonthTransitionState = rememberYearMonthTransitionState(),
+    yearState: YearCalendarState = rememberYearCalendarState(),
+    modifier: Modifier = Modifier,
+    columns: Int = 3,
+    reducedMotionPolicy: ReducedMotionPolicy = ReducedMotionPolicy.FollowSystem,
+    animationSpec: AnimationSpec<Float> = YearMonthTransitionDefaults.openSpec,
+    closeAnimationSpec: AnimationSpec<Float> = YearMonthTransitionDefaults.closeSpec,
+    yearMonthContent: @Composable BoxScope.(YearMonth) -> Unit = DefaultYearMonthCell,
+    monthContent: @Composable (month: YearMonth, onBack: () -> Unit) -> Unit,
+) {
+    state.BindTransitionMotion(reducedMotionPolicy, animationSpec, closeAnimationSpec)
+    val scope = rememberCoroutineScope()
+    val geometry = remember { YearMonthTransitionGeometry() }
+    // A tap captures its cell before its request; this covers requests made through the
+    // state, and every close. Each level and month is captured once.
+    LaunchedEffect(state, geometry) {
+        snapshotFlow { state.level to state.month }.collectLatest { (level, month) ->
+            geometry.capture(level, month)
+            // A close from the settled month places the year layer again in the next layout;
+            // its cells only have live bounds after that, so read the cell again then.
+            while (level == YearMonthLevel.Year && !geometry.yearPlaced) withFrameNanos { }
+            geometry.recapture(level, month)
+        }
+    }
+    val onMonthClick =
+        remember<(YearMonth) -> Unit>(state, geometry, scope) {
+            { month ->
+                // The month layer blocks taps while shown; this also ignores keyboard clicks then.
+                if (state.level == YearMonthLevel.Year) {
+                    geometry.capture(YearMonthLevel.Month, month)
+                    scope.launch { state.openMonth(month) }
+                }
+            }
+        }
+    val onBack = remember<() -> Unit>(state, scope) { { scope.launch { state.closeMonth() } } }
+    val cellContent: @Composable BoxScope.(YearMonth) -> Unit = { month ->
+        yearMonthContent(month)
+        // Measured after the content at the cell's size, so it never changes the cell.
+        Spacer(Modifier.matchParentSize().onPlaced { geometry.cells[month] = it })
+        DisposableEffect(geometry, month) { onDispose { geometry.cells.remove(month) } }
+    }
+    // Each flips once per transition: the host recomposes at its start and end only.
+    val yearHidden by remember(state) {
+        derivedStateOf { state.level == YearMonthLevel.Month && state.progress >= 1f }
+    }
+    val monthShown by remember(state) {
+        derivedStateOf { state.level == YearMonthLevel.Month || state.progress > 0f }
+    }
+
+    Box(modifier) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .placedUnless(yearHidden, geometry)
+                .graphicsLayer {
+                    val progress = state.progress
+                    val scale = 1f + YEAR_SCALE_GAIN * progress
+                    scaleX = scale
+                    scaleY = scale
+                    alpha = 1f - progress
+                    val source = geometry.source
+                    transformOrigin =
+                        if (source != null && size.width > 0f && size.height > 0f) {
+                            TransformOrigin(source.center.x / size.width, source.center.y / size.height)
+                        } else {
+                            TransformOrigin.Center
+                        }
+                }.onPlaced { geometry.yearLayer = it },
+        ) {
+            YearCalendar(
+                state = yearState,
+                modifier = Modifier.fillMaxSize(),
+                columns = columns,
+                onMonthClick = onMonthClick,
+                monthContent = cellContent,
+            )
+        }
+        if (monthShown) {
+            Box(
+                Modifier
+                    .matchParentSize()
+                    // Before the layer transform, so it blocks the whole year layer mid-zoom too.
+                    .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
+                    .graphicsLayer {
+                        val width = size.width
+                        val height = size.height
+                        if (width > 0f && height > 0f) {
+                            val progress = state.progress
+                            val source = geometry.source
+                            val inset = (1f - FALLBACK_SCALE) / 2f
+                            val left = lerpPx(source?.left ?: (width * inset), 0f, progress)
+                            val top = lerpPx(source?.top ?: (height * inset), 0f, progress)
+                            val right = lerpPx(source?.right ?: (width - width * inset), width, progress)
+                            val bottom = lerpPx(source?.bottom ?: (height - height * inset), height, progress)
+                            transformOrigin = TransformOrigin(0f, 0f)
+                            scaleX = (right - left) / width
+                            scaleY = (bottom - top) / height
+                            translationX = left
+                            translationY = top
+                            alpha = (progress / MONTH_FADE_END).coerceIn(0f, 1f)
+                        }
+                    },
+            ) {
+                monthContent(state.month, onBack)
+            }
+        }
+    }
+}
+
+/**
+ * Where the zoom starts: the cell's bounds in the year layer, captured once per request and
+ * clamped to the layer. Only the layer phase reads [source].
+ *
+ * A close reads the cell once the year layer is placed again, so the zoom ends where the cell
+ * is now, after a resize too. Until then, and when the cell is not composed, it keeps the
+ * bounds from the open if it closes into the same month at the same layer size.
+ */
+@Stable
+internal class YearMonthTransitionGeometry {
+    /** The year layer inside its own transform. */
+    var yearLayer: LayoutCoordinates? = null
+
+    /** The placed mini-month cells of the composed year pages. */
+    val cells: MutableMap<YearMonth, LayoutCoordinates> = HashMap()
+
+    /** Whether the last layout placed the year layer; unplaced, its cells keep stale bounds. */
+    var yearPlaced: Boolean = false
+
+    /** The year layer's size in the last measure, placed or not. */
+    var layerSize: IntSize = IntSize.Zero
+
+    /** The zoom's source rect in year-layer pixels; null zooms from the centre instead. */
+    var source: Rect? by mutableStateOf(null)
+        private set
+
+    private var capturedLevel: YearMonthLevel? = null
+    private var capturedMonth: YearMonth? = null
+    private var capturedSize: IntSize = IntSize.Zero
+
+    /** Captures the cell of a new request; a repeat of the last request keeps its bounds. */
+    fun capture(
+        level: YearMonthLevel,
+        month: YearMonth,
+    ) {
+        if (level == capturedLevel && month == capturedMonth) return
+        val fallback = sameCellSource(month)
+        capturedLevel = level
+        capturedMonth = month
+        capturedSize = layerSize
+        source = cellBounds(month) ?: fallback
+    }
+
+    /** Reads the current request's cell again, now that the year layer is placed. */
+    fun recapture(
+        level: YearMonthLevel,
+        month: YearMonth,
+    ) {
+        if (level != capturedLevel || month != capturedMonth) return
+        val live = cellBounds(month)
+        source = live ?: sameCellSource(month)
+        if (live != null) capturedSize = layerSize
+    }
+
+    /** The current bounds if they are for [month]'s cell at the current layer size. */
+    private fun sameCellSource(month: YearMonth): Rect? =
+        source.takeIf { month == capturedMonth && layerSize == capturedSize }
+
+    private fun cellBounds(month: YearMonth): Rect? {
+        if (!yearPlaced) return null
+        val layer = yearLayer?.takeIf { it.isAttached } ?: return null
+        val cell = cells[month]?.takeIf { it.isAttached } ?: return null
+        // Both coordinates are inside the year layer's transform, so its scale does not skew this.
+        val bounds =
+            layer
+                .localBoundingBoxOf(cell, clipBounds = true)
+                .intersect(Rect(Offset.Zero, layer.size.toSize()))
+        return bounds.takeIf { it.width > 0f && it.height > 0f }
+    }
+}
+
+/**
+ * Places the year layer unless [hidden]; unplaced, it is neither drawn, hit nor read out.
+ * Records its size and placement in [geometry].
+ */
+private fun Modifier.placedUnless(
+    hidden: Boolean,
+    geometry: YearMonthTransitionGeometry,
+): Modifier =
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        geometry.layerSize = IntSize(placeable.width, placeable.height)
+        layout(placeable.width, placeable.height) {
+            geometry.yearPlaced = !hidden
+            if (!hidden) placeable.place(0, 0)
+        }
+    }
+
+private fun lerpPx(
+    start: Float,
+    stop: Float,
+    fraction: Float,
+): Float = start + (stop - start) * fraction
+
+/** The year layer grows by this fraction while it fades out behind the month. */
+private const val YEAR_SCALE_GAIN = 0.05f
+
+/** The month layer is opaque from this progress on. */
+private const val MONTH_FADE_END = 0.4f
+
+/** Without a source cell, the month zooms from this fraction of the host, centred. */
+private const val FALLBACK_SCALE = 0.6f

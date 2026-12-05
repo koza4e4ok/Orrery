@@ -48,7 +48,12 @@ public class YearMonthTransitionState internal constructor(
     public var level: YearMonthLevel by mutableStateOf(initialLevel)
         private set
 
-    /** The month shown, or being zoomed into or out of. Snapshot-observable. */
+    /**
+     * The month shown, or being zoomed into or out of. Snapshot-observable.
+     *
+     * Set by [openMonth], and by [closeMonth] only when it is given a month: otherwise it
+     * stays pinned to the opened month, even if the month view has paged to another one.
+     */
     public var month: YearMonth by mutableStateOf(initialMonth)
         private set
 
@@ -76,8 +81,15 @@ public class YearMonthTransitionState internal constructor(
         settleAt(YearMonthLevel.Month.settledProgress, openSpec)
     }
 
-    /** Zooms back to the year view. Returns and throws like [openMonth]. */
-    public suspend fun closeMonth() {
+    /**
+     * Zooms back to the year view, into [month]'s cell. Returns and throws like [openMonth].
+     *
+     * @param month the month to close into, which becomes [YearMonthTransitionState.month];
+     *   by default the month last opened. Pass the month the month view has paged to, so the
+     *   zoom ends on that month's cell.
+     */
+    public suspend fun closeMonth(month: YearMonth = this.month) {
+        this.month = month
         level = YearMonthLevel.Year
         settleAt(YearMonthLevel.Year.settledProgress, closeSpec)
     }

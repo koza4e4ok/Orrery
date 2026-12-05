@@ -3,6 +3,7 @@ package me.kozakov.orrery.compose
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -45,7 +46,8 @@ class YearMonthTransitionHostTest {
         assertEquals(YearMonthLevel.Month, state.level)
         assertEquals(1f, state.progress)
         rule.onNodeWithTag("month-2026-03").assertIsDisplayed()
-        rule.onNodeWithTag("m-2026-03", useUnmergedTree = true).assertDoesNotExist()
+        // The year layer stays composed but unplaced under the settled month.
+        rule.onNodeWithTag("m-2026-03", useUnmergedTree = true).assertIsNotDisplayed()
 
         scope.launch { state.closeMonth() }
         rule.waitForIdle()
@@ -60,7 +62,7 @@ class YearMonthTransitionHostTest {
         var monthLayers = 0
         host(onYearCell = { yearCells++ }, onMonthLayer = { monthLayers++ })
         rule.mainClock.autoAdvance = false
-        rule.onNodeWithTag("m-2026-07", useUnmergedTree = true).performClick()
+        scope.launch { state.openMonth(March2026) }
         // Starts the transition: the month layer enters once.
         rule.mainClock.advanceTimeBy(100)
         val start = state.progress
@@ -82,7 +84,7 @@ class YearMonthTransitionHostTest {
             SideEffect { frames += state.progress }
         }
         rule.mainClock.autoAdvance = false
-        rule.onNodeWithTag("m-2026-07", useUnmergedTree = true).performClick()
+        scope.launch { state.openMonth(March2026) }
         repeat(10) {
             rule.mainClock.advanceTimeByFrame()
             frames += state.progress
@@ -90,15 +92,15 @@ class YearMonthTransitionHostTest {
         assertTrue("frames: $frames", frames.all { it == 0f || it == 1f })
         assertEquals(1f, state.progress)
         rule.mainClock.autoAdvance = true
-        rule.onNodeWithTag("month-2026-07").assertIsDisplayed()
-        rule.onNodeWithTag("m-2026-07", useUnmergedTree = true).assertDoesNotExist()
+        rule.onNodeWithTag("month-2026-03").assertIsDisplayed()
+        rule.onNodeWithTag("m-2026-03", useUnmergedTree = true).assertIsNotDisplayed()
     }
 
     @Test
     fun closeMidOpenReversesFromWhereItIs() {
         host()
         rule.mainClock.autoAdvance = false
-        rule.onNodeWithTag("m-2026-07", useUnmergedTree = true).performClick()
+        scope.launch { state.openMonth(March2026) }
         rule.mainClock.advanceTimeBy(500)
         val reversedAt = state.progress
         assertTrue("mid-open: $reversedAt", reversedAt > 0.3f && reversedAt < 0.7f)
@@ -108,20 +110,20 @@ class YearMonthTransitionHostTest {
         assertEquals(YearMonthLevel.Year, state.level)
         assertTrue("closing from $reversedAt: ${state.progress}", state.progress < reversedAt && state.progress > 0f)
         // Both layers are on screen mid-transition.
-        rule.onNodeWithTag("month-2026-07").assertExists()
-        rule.onNodeWithTag("m-2026-07", useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag("month-2026-03").assertExists()
+        rule.onNodeWithTag("m-2026-03", useUnmergedTree = true).assertExists()
 
         rule.mainClock.autoAdvance = true
         rule.waitForIdle()
         assertEquals(0f, state.progress)
-        rule.onNodeWithTag("month-2026-07").assertDoesNotExist()
-        rule.onNodeWithTag("m-2026-07", useUnmergedTree = true).assertIsDisplayed()
+        rule.onNodeWithTag("month-2026-03").assertDoesNotExist()
+        rule.onNodeWithTag("m-2026-03", useUnmergedTree = true).assertIsDisplayed()
     }
 
     @Test
     fun retargetMidCloseOpensAnotherMonth() {
         host()
-        rule.onNodeWithTag("m-2026-07", useUnmergedTree = true).performClick()
+        rule.onNodeWithTag("m-2026-03", useUnmergedTree = true).performClick()
         rule.waitForIdle()
         rule.mainClock.autoAdvance = false
         scope.launch { state.closeMonth() }
@@ -134,8 +136,11 @@ class YearMonthTransitionHostTest {
         assertEquals(YearMonthLevel.Month, state.level)
         assertEquals(1f, state.progress)
         rule.onNodeWithTag("month-$YearMonthTransitionHostTestMonth").assertIsDisplayed()
-        rule.onNodeWithTag("month-2026-07").assertDoesNotExist()
+        rule.onNodeWithTag("month-2026-03").assertDoesNotExist()
     }
 }
+
+// In the first row of the year page, so on screen at the default test size.
+private val March2026 = YearMonth(2026, 3)
 
 private val YearMonthTransitionHostTestMonth = YearMonth(2026, 11)

@@ -4,15 +4,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import me.kozakov.orrery.ExperimentalOrreryApi
 import org.junit.Rule
 import org.junit.Test
@@ -20,13 +21,16 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Mid-frames of the year-to-month zoom, tapped on July 2026, under a linear 1 s spec. */
+/** Mid-frames of the year-to-month zoom into July 2026, under a linear 1 s spec. */
 @OptIn(ExperimentalOrreryApi::class)
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = RobolectricDeviceQualifiers.Pixel5)
 class YearMonthTransitionHostSnapshotTest {
     @get:Rule val rule = createComposeRule()
+
+    private lateinit var state: YearMonthTransitionState
+    private lateinit var scope: CoroutineScope
 
     private fun frame(
         atMillis: Long,
@@ -36,13 +40,15 @@ class YearMonthTransitionHostSnapshotTest {
             CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
                 MaterialTheme(colorScheme = lightColorScheme()) {
                     Surface {
-                        TestTransitionHost(rememberYearMonthTransitionState(initialMonth = July2026))
+                        scope = rememberCoroutineScope()
+                        state = rememberYearMonthTransitionState(initialMonth = July2026)
+                        TestTransitionHost(state)
                     }
                 }
             }
         }
         rule.mainClock.autoAdvance = false
-        rule.onNodeWithTag("m-2026-07", useUnmergedTree = true).performClick()
+        scope.launch { state.openMonth(July2026) }
         rule.mainClock.advanceTimeBy(atMillis)
         rule.onRoot().captureRoboImage()
     }

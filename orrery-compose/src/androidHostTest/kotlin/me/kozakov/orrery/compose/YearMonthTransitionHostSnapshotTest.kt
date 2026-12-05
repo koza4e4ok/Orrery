@@ -1,0 +1,65 @@
+package me.kozakov.orrery.compose
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
+import com.github.takahirom.roborazzi.captureRoboImage
+import me.kozakov.orrery.ExperimentalOrreryApi
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** Mid-frames of the year-to-month zoom, tapped on July 2026, under a linear 1 s spec. */
+@OptIn(ExperimentalOrreryApi::class)
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = RobolectricDeviceQualifiers.Pixel5)
+class YearMonthTransitionHostSnapshotTest {
+    @get:Rule val rule = createComposeRule()
+
+    private fun frame(
+        atMillis: Long,
+        layoutDirection: LayoutDirection = LayoutDirection.Ltr,
+    ) {
+        rule.setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
+                MaterialTheme(colorScheme = lightColorScheme()) {
+                    Surface {
+                        TestTransitionHost(rememberYearMonthTransitionState(initialMonth = July2026))
+                    }
+                }
+            }
+        }
+        rule.mainClock.autoAdvance = false
+        rule.onNodeWithTag("m-2026-07", useUnmergedTree = true).performClick()
+        rule.mainClock.advanceTimeBy(atMillis)
+        rule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun quarter() = frame(atMillis = 250)
+
+    @Test
+    fun half() = frame(atMillis = 500)
+
+    @Test
+    fun threeQuarters() = frame(atMillis = 750)
+
+    @Test
+    fun halfRtl() = frame(atMillis = 500, layoutDirection = LayoutDirection.Rtl)
+
+    @Test
+    @Config(qualifiers = RobolectricDeviceQualifiers.Pixel5, fontScale = 2f)
+    fun halfFontScale2() = frame(atMillis = 500)
+}

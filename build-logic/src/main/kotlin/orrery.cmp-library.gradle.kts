@@ -114,6 +114,8 @@ kotlin {
                 // The experimental year/month transition (#142) shares the stable compose
                 // package, so only its synthetic $stableprop declarations are excluded by name.
                 byNames.add("me.kozakov.orrery.compose.me_kozakov_orrery_compose_YearMonthTransition*")
+                // ...and the JVM holder of its default composable lambda.
+                byNames.add("me.kozakov.orrery.compose.ComposableSingletons*YearMonthTransitionHostKt")
             }
         }
     }

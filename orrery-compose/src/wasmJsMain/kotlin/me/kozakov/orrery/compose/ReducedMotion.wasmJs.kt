@@ -15,8 +15,8 @@ import androidx.compose.runtime.setValue
 internal actual fun systemReducedMotion(): Boolean {
     var reduced by remember { mutableStateOf(jsPrefersReducedMotion()) }
     DisposableEffect(Unit) {
-        val listener = jsObserveReducedMotion { reduced = it }
-        onDispose { jsStopObservingReducedMotion(listener) }
+        val unsubscribe = jsObserveReducedMotion { reduced = it }
+        onDispose { jsStopObservingReducedMotion(unsubscribe) }
     }
     return reduced
 }
@@ -29,20 +29,25 @@ private fun jsPrefersReducedMotion(): Boolean =
 }""",
     )
 
-/** Adds a change listener and returns it, or null when matchMedia is unavailable. */
+/**
+ * Adds a change listener and returns a function that removes it, or null when matchMedia is
+ * unavailable. matchMedia returns a new MediaQueryList on every call, so the listener must be
+ * removed from the same list it was added to.
+ */
 private fun jsObserveReducedMotion(onChange: (Boolean) -> Unit): JsAny? =
     js(
         """{
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return null;
+    const mql = window.matchMedia('(prefers-reduced-motion: reduce)');
     const listener = (event) => onChange(event.matches);
-    window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', listener);
-    return listener;
+    mql.addEventListener('change', listener);
+    return () => mql.removeEventListener('change', listener);
 }""",
     )
 
-private fun jsStopObservingReducedMotion(listener: JsAny?): Unit =
+private fun jsStopObservingReducedMotion(unsubscribe: JsAny?): Unit =
     js(
         """{
-    if (listener) window.matchMedia('(prefers-reduced-motion: reduce)').removeEventListener('change', listener);
+    if (typeof unsubscribe === 'function') unsubscribe();
 }""",
     )

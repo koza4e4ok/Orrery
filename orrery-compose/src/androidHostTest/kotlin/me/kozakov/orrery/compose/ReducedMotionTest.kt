@@ -8,6 +8,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import me.kozakov.orrery.ExperimentalOrreryApi
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -42,6 +43,31 @@ class ReducedMotionTest {
     fun followSystemIsOnWhenAnimationsAreRemoved() {
         setAnimatorScale(0f)
         assertTrue(resolve(ReducedMotionPolicy.FollowSystem))
+    }
+
+    @Test
+    fun followSystemTracksTheSettingWhileComposed() {
+        setAnimatorScale(1f)
+        var reduced: Boolean? = null
+        rule.setContent { reduced = ReducedMotionPolicy.FollowSystem.isReducedMotion() }
+        rule.runOnIdle { assertEquals(false, reduced) }
+
+        changeAnimatorScale(0f)
+        rule.runOnIdle { assertEquals(true, reduced) }
+
+        changeAnimatorScale(1f)
+        rule.runOnIdle { assertEquals(false, reduced) }
+    }
+
+    /** Writes the setting and notifies observers, as the system does (Robolectric does not). */
+    private fun changeAnimatorScale(scale: Float) {
+        rule.runOnUiThread {
+            setAnimatorScale(scale)
+            ApplicationProvider
+                .getApplicationContext<Context>()
+                .contentResolver
+                .notifyChange(Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE), null)
+        }
     }
 
     @Test

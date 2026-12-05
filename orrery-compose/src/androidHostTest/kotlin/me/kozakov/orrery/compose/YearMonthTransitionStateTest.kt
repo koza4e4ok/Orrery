@@ -273,15 +273,20 @@ class YearMonthTransitionStateTest {
         }
         rule.waitForIdle()
         rule.mainClock.autoAdvance = false
-        scope.request { state.openMonth(july) }
+        val open = scope.request { state.openMonth(july) }
         rule.mainClock.advanceTimeBy(100)
-        assertTrue(state.progress < 1f)
+        assertTrue("mid-open progress ${state.progress}", state.progress > 0f && state.progress < 1f)
+        // No new request: the policy change alone must finish the running transition.
         policy = ReducedMotionPolicy.Always
         rule.mainClock.advanceTimeByFrame()
+        rule.mainClock.advanceTimeByFrame()
         rule.runOnIdle {
-            scope.launch(start = CoroutineStart.UNDISPATCHED) { state.closeMonth() }
-            assertEquals(0f, state.progress)
+            assertEquals(1f, state.progress)
+            assertEquals(YearMonthLevel.Month, state.level)
             assertFalse(state.isAnimating)
+            assertTrue("open request still running", open.isCompleted)
         }
+        rule.mainClock.advanceTimeBy(300)
+        assertEquals(1f, state.progress)
     }
 }

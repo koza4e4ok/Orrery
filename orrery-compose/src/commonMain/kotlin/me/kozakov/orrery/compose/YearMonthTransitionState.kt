@@ -5,6 +5,7 @@ import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -92,6 +93,15 @@ public class YearMonthTransitionState internal constructor(
         }
     }
 
+    /**
+     * Jumps [progress] to the settled value of [level], cancelling a running transition (its
+     * caller gets a CancellationException). Used when reduced motion turns on mid-transition.
+     */
+    internal suspend fun snapToLevel() {
+        val target = level.settledProgress
+        if (animatable.isRunning || animatable.value != target) animatable.snapTo(target)
+    }
+
     /** Holds [Saver]. */
     @ExperimentalOrreryApi
     public companion object {
@@ -136,7 +146,10 @@ public fun rememberYearMonthTransitionState(
         YearMonthTransitionState(initialLevel, initialMonth)
     }
 
-/** Applies [policy] and the animation specs to this state's later requests. */
+/**
+ * Applies [policy] and the animation specs to this state's later requests. When reduced
+ * motion turns on while a transition runs, the transition jumps to its target at once.
+ */
 @OptIn(ExperimentalOrreryApi::class)
 @Composable
 internal fun YearMonthTransitionState.BindTransitionMotion(
@@ -149,6 +162,9 @@ internal fun YearMonthTransitionState.BindTransitionMotion(
         reduceMotion = reduced
         this.openSpec = openSpec
         this.closeSpec = closeSpec
+    }
+    LaunchedEffect(this, reduced) {
+        if (reduced) snapToLevel()
     }
 }
 

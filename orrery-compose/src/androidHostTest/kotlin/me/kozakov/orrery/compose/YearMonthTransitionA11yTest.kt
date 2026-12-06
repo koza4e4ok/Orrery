@@ -1,6 +1,7 @@
 package me.kozakov.orrery.compose
 
 import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -27,6 +28,7 @@ import androidx.compose.ui.test.requestFocus
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.datetime.YearMonth
 import me.kozakov.orrery.ExperimentalOrreryApi
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -44,13 +46,18 @@ class YearMonthTransitionA11yTest {
     private lateinit var state: YearMonthTransitionState
     private lateinit var scope: CoroutineScope
     private lateinit var inputModeManager: InputModeManager
+    private lateinit var yearState: YearCalendarState
 
-    private fun host(policy: ReducedMotionPolicy = ReducedMotionPolicy.Never) {
+    private fun host(
+        policy: ReducedMotionPolicy = ReducedMotionPolicy.Never,
+        years: IntRange = 2026..2026,
+    ) {
         rule.setContent {
             inputModeManager = LocalInputModeManager.current
             state = rememberYearMonthTransitionState(initialMonth = July2026)
             scope = rememberCoroutineScope()
-            TestTransitionHost(state, policy, Modifier.fillMaxSize())
+            yearState = rememberYearCalendarState(years.first, years.last, firstVisibleYear = 2026)
+            TestTransitionHost(state, policy, Modifier.fillMaxSize(), yearState = yearState)
         }
     }
 
@@ -154,6 +161,121 @@ class YearMonthTransitionA11yTest {
         cell("2026-03").press(Key.Escape)
         assertEquals(YearMonthLevel.Year, state.level)
         cell("2026-03").assertIsFocused()
+    }
+
+    /** Opens March 2026 from its focused cell with the keyboard. */
+    private fun openMarchWithTheKeyboard() {
+        keyboardMode()
+        cell("2026-03").requestFocus()
+        rule.waitForIdle()
+        cell("2026-03").assertIsFocused().press(Key.Enter)
+        assertEquals(YearMonthLevel.Month, state.level)
+        monthLayer().assertIsFocused()
+    }
+
+    @Test
+    fun closeIntoAnotherYearScrollsToItAndFocusesTheCell() {
+        host(years = 2025..2027)
+        openMarchWithTheKeyboard()
+        // The month view paged on into the next year.
+        val target = YearMonth(2027, 3)
+        scope.launch { state.closeMonth(target) }
+        rule.waitForIdle()
+        assertEquals(YearMonthLevel.Year, state.level)
+        assertEquals(2027, yearState.firstVisibleYear)
+        cell("2027-03").assertIsFocused()
+    }
+
+    @Test
+    fun closeAfterTheYearScrolledAwayFocusesTheCell() {
+        host(years = 2025..2027)
+        openMarchWithTheKeyboard()
+        // The hidden year overview scrolls away from the open month's year.
+        scope.launch { yearState.scrollToYear(2025) }
+        rule.waitForIdle()
+        assertEquals(2025, yearState.firstVisibleYear)
+        monthLayer().press(Key.Escape)
+        assertEquals(YearMonthLevel.Year, state.level)
+        assertEquals(2026, yearState.firstVisibleYear)
+        cell("2026-03").assertIsFocused()
+    }
+
+    @Test
+    fun cellsLeavingTheCompositionDropTheirFocusRequesters() {
+        val focus = YearMonthTransitionFocus()
+        rule.setContent {
+            yearState = rememberYearCalendarState(startYear = 2020, endYear = 2030, firstVisibleYear = 2020)
+            scope = rememberCoroutineScope()
+            YearCalendarPages(
+                state = yearState,
+                modifier = Modifier.fillMaxSize(),
+                userScrollEnabled = true,
+                columns = 3,
+                onMonthClick = {},
+                cellFocus = { focus.cell(it) },
+                monthContent = { CalendarDefaults.MiniMonth(it) },
+            )
+        }
+        rule.runOnIdle { assertTrue(focus.cellMonths.toString(), YearMonth(2020, 3) in focus.cellMonths) }
+        for (year in 2021..2030) {
+            rule.runOnIdle { scope.launch { yearState.scrollToYear(year) } }
+            rule.waitForIdle()
+        }
+        rule.runOnIdle {
+            val years = focus.cellMonths.map { it.year }.toSet()
+            assertTrue("composed: $years", YearMonth(2030, 3) in focus.cellMonths)
+            // Only the shown page and at most a neighbour or two are composed.
+            assertTrue("composed: $years", years.all { it >= 2028 })
+        }
+    }
+
+    @Test
+    fun escapeHeldWhileTheMonthClosesAnotherWayClosesNothingLater() {
+        host()
+        openMarchWithTheKeyboard()
+        monthLayer().performKeyInput { keyDown(Key.Escape) }
+        rule.waitForIdle()
+        // System back closes the month while Escape is still held.
+        rule.runOnIdle { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        rule.waitForIdle()
+        assertEquals(YearMonthLevel.Year, state.level)
+        cell("2026-03").assertIsFocused()
+        // Reopened before the key-up: a stale press must not close it again.
+        scope.launch { state.openMonth(March2026) }
+        rule.waitForIdle()
+        assertEquals(YearMonthLevel.Month, state.level)
+        monthLayer().assertIsFocused().performKeyInput { keyUp(Key.Escape) }
+        rule.waitForIdle()
+        assertEquals(YearMonthLevel.Month, state.level)
+        assertEquals(1f, state.progress)
+    }
+
+    @Test
+    fun systemBackAtTheYearIsNotIntercepted() {
+        var outerBacks = 0
+        rule.runOnUiThread {
+            rule.activity.onBackPressedDispatcher.addCallback(
+                object : OnBackPressedCallback(true) {
+                    override fun handleOnBackPressed() {
+                        outerBacks++
+                    }
+                },
+            )
+        }
+        host()
+        val back = { rule.runOnIdle { rule.activity.onBackPressedDispatcher.onBackPressed() } }
+        back()
+        assertEquals("at the year before any month", 1, outerBacks)
+        rule.onNodeWithTag("m-2026-03", useUnmergedTree = true).performClick()
+        rule.waitForIdle()
+        back()
+        rule.waitForIdle()
+        assertEquals(YearMonthLevel.Year, state.level)
+        assertEquals("the host took the back of the open month", 1, outerBacks)
+        back()
+        rule.waitForIdle()
+        assertEquals("back at the year after a close", 2, outerBacks)
+        assertEquals(YearMonthLevel.Year, state.level)
     }
 
     @Test

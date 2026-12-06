@@ -197,7 +197,8 @@ public fun YearCalendar(
 
 /**
  * The body of [YearCalendar]. [cellFocus], when set, gives the focus requester of each
- * mini-month cell's clickable, so a caller can move keyboard focus back to a cell.
+ * mini-month cell's clickable, so a caller can move keyboard focus back to a cell. It is
+ * called in the cell's composition, so it can drop the requester when the cell leaves it.
  */
 @Suppress("LongParameterList")
 @Composable
@@ -207,7 +208,7 @@ internal fun YearCalendarPages(
     userScrollEnabled: Boolean,
     columns: Int,
     onMonthClick: (YearMonth) -> Unit,
-    cellFocus: ((YearMonth) -> FocusRequester)?,
+    cellFocus: (@Composable (YearMonth) -> FocusRequester)?,
     monthContent: @Composable BoxScope.(YearMonth) -> Unit,
 ) {
     val caches = rememberMiniMonthCaches()

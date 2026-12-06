@@ -111,6 +111,9 @@ kotlin {
                 )
                 byNames.add("me.kozakov.orrery.compose.internal.**")
                 byNames.add("me.kozakov.orrery.widget.**")
+                // The experimental year/month transition (#142) shares the stable compose
+                // package, so only its synthetic $stableprop declarations are excluded by name.
+                byNames.add("me.kozakov.orrery.compose.me_kozakov_orrery_compose_YearMonthTransition*")
             }
         }
     }

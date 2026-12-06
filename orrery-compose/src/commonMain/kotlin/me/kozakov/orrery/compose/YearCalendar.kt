@@ -33,6 +33,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasurePolicy
@@ -190,6 +192,24 @@ public fun YearCalendar(
     onMonthClick: (YearMonth) -> Unit,
     monthContent: @Composable BoxScope.(YearMonth) -> Unit = { CalendarDefaults.MiniMonth(it) },
 ) {
+    YearCalendarPages(state, modifier, userScrollEnabled, columns, onMonthClick, null, monthContent)
+}
+
+/**
+ * The body of [YearCalendar]. [cellFocus], when set, gives the focus requester of each
+ * mini-month cell's clickable, so a caller can move keyboard focus back to a cell.
+ */
+@Suppress("LongParameterList")
+@Composable
+internal fun YearCalendarPages(
+    state: YearCalendarState,
+    modifier: Modifier,
+    userScrollEnabled: Boolean,
+    columns: Int,
+    onMonthClick: (YearMonth) -> Unit,
+    cellFocus: ((YearMonth) -> FocusRequester)?,
+    monthContent: @Composable BoxScope.(YearMonth) -> Unit,
+) {
     val caches = rememberMiniMonthCaches()
     // Measured from text, not from monthContent: custom content may not support intrinsic
     // measurement (a SubcomposeLayout throws).
@@ -215,7 +235,7 @@ public fun YearCalendar(
                                 val interactionSource = remember { MutableInteractionSource() }
                                 val isFocused by interactionSource.collectIsFocusedAsState()
                                 Box(
-                                    Modifier
+                                    (if (cellFocus != null) Modifier.focusRequester(cellFocus(ym)) else Modifier)
                                         .focusRing(
                                             focused = isFocused,
                                             color = MaterialTheme.colorScheme.primary,

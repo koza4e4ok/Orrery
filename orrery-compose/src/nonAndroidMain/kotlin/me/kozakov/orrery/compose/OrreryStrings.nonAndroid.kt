@@ -85,6 +85,8 @@ private val english: Map<OrreryString, String> =
         OrreryString.MonthPickerTitle to "Select month",
         OrreryString.MonthPickerHeadlinePlaceholder to "Month",
         OrreryString.Today to "Today",
+        OrreryString.YearMonthOpened to "Showing %1\$s",
+        OrreryString.YearMonthClosed to "Showing year %1\$d",
     )
 
 private val german: Map<OrreryString, String> =
@@ -151,6 +153,8 @@ private val german: Map<OrreryString, String> =
         OrreryString.MonthPickerTitle to "Monat auswählen",
         OrreryString.MonthPickerHeadlinePlaceholder to "Monat",
         OrreryString.Today to "Heute",
+        OrreryString.YearMonthOpened to "%1\$s wird angezeigt",
+        OrreryString.YearMonthClosed to "Jahr %1\$d wird angezeigt",
     )
 
 private val spanish: Map<OrreryString, String> =
@@ -217,6 +221,8 @@ private val spanish: Map<OrreryString, String> =
         OrreryString.MonthPickerTitle to "Seleccionar mes",
         OrreryString.MonthPickerHeadlinePlaceholder to "Mes",
         OrreryString.Today to "Hoy",
+        OrreryString.YearMonthOpened to "Mostrando %1\$s",
+        OrreryString.YearMonthClosed to "Mostrando el año %1\$d",
     )
 
 private val japanese: Map<OrreryString, String> =
@@ -283,6 +289,8 @@ private val japanese: Map<OrreryString, String> =
         OrreryString.MonthPickerTitle to "月を選択",
         OrreryString.MonthPickerHeadlinePlaceholder to "月",
         OrreryString.Today to "今日",
+        OrreryString.YearMonthOpened to "%1\$sを表示中",
+        OrreryString.YearMonthClosed to "%1\$d年を表示中",
     )
 
 private val ukrainian: Map<OrreryString, String> =
@@ -349,6 +357,8 @@ private val ukrainian: Map<OrreryString, String> =
         OrreryString.MonthPickerTitle to "Виберіть місяць",
         OrreryString.MonthPickerHeadlinePlaceholder to "Місяць",
         OrreryString.Today to "Сьогодні",
+        OrreryString.YearMonthOpened to "Показано %1\$s",
+        OrreryString.YearMonthClosed to "Показано %1\$d рік",
     )
 
 private val simplifiedChinese: Map<OrreryString, String> =
@@ -415,4 +425,6 @@ private val simplifiedChinese: Map<OrreryString, String> =
         OrreryString.MonthPickerTitle to "选择月份",
         OrreryString.MonthPickerHeadlinePlaceholder to "月份",
         OrreryString.Today to "今天",
+        OrreryString.YearMonthOpened to "正在显示%1\$s",
+        OrreryString.YearMonthClosed to "正在显示%1\$d年",
     )

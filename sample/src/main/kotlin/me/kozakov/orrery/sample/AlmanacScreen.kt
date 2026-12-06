@@ -758,24 +758,8 @@ private fun YearOverviewSection(
     provider: DayInfoProvider,
     onMonthClick: (YearMonth) -> Unit,
 ) {
-    val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            TextButton(onClick = { scope.launch { yearState.animateScrollToYear(yearState.firstVisibleYear - 1) } }) {
-                Text("← ${yearState.firstVisibleYear - 1}")
-            }
-            Text(
-                text = yearState.firstVisibleYear.toString(),
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-            )
-            TextButton(onClick = { scope.launch { yearState.animateScrollToYear(yearState.firstVisibleYear + 1) } }) {
-                Text("${yearState.firstVisibleYear + 1} →")
-            }
-        }
+        YearNavRow(yearState)
         YearCalendar(
             state = yearState,
             modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp).testTag("almanac_year_calendar"),
@@ -792,8 +776,40 @@ private fun YearOverviewSection(
     }
 }
 
+/** Previous year, the shown year and next year, over a [YearCalendar]; shared with [YearZoomScreen]. */
 @Composable
-private fun RichMiniMonth(
+internal fun YearNavRow(
+    yearState: YearCalendarState,
+    enabled: Boolean = true,
+) {
+    val scope = rememberCoroutineScope()
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        TextButton(
+            onClick = { scope.launch { yearState.animateScrollToYear(yearState.firstVisibleYear - 1) } },
+            enabled = enabled,
+        ) {
+            Text("← ${yearState.firstVisibleYear - 1}")
+        }
+        Text(
+            text = yearState.firstVisibleYear.toString(),
+            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+        )
+        TextButton(
+            onClick = { scope.launch { yearState.animateScrollToYear(yearState.firstVisibleYear + 1) } },
+            enabled = enabled,
+        ) {
+            Text("${yearState.firstVisibleYear + 1} →")
+        }
+    }
+}
+
+/** A mini-month of the year overview with today and holidays marked; shared with [YearZoomScreen]. */
+@Composable
+internal fun RichMiniMonth(
     yearMonth: YearMonth,
     today: LocalDate,
     firstDayOfWeek: DayOfWeek,

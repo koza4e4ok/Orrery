@@ -27,10 +27,11 @@ internal fun TestTransitionHost(
     modifier: Modifier = Modifier,
     onYearCell: () -> Unit = {},
     onMonthLayer: () -> Unit = {},
+    yearState: YearCalendarState = rememberYearCalendarState(startYear = 2026, endYear = 2026, firstVisibleYear = 2026),
 ) {
     YearMonthTransitionHost(
         state = state,
-        yearState = rememberYearCalendarState(startYear = 2026, endYear = 2026, firstVisibleYear = 2026),
+        yearState = yearState,
         modifier = modifier,
         reducedMotionPolicy = reducedMotionPolicy,
         animationSpec = LinearTestSpec,

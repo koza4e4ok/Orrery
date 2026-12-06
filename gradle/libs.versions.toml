@@ -53,6 +53,9 @@ compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
 compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 compose-material-icons-core = { module = "androidx.compose.material:material-icons-core", version = "1.7.8" }
 activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-compose" }
+# orrery-compose Android back (#142). Compose UI already depends on activity-ktx 1.7.0 at
+# runtime; this only puts androidx.activity on the compile classpath at that same floor.
+androidx-activity = { module = "androidx.activity:activity", version = "1.7.0" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
 roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "roborazzi" }

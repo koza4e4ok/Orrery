@@ -3,6 +3,7 @@
 package me.kozakov.orrery.compose
 
 import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Spacer
@@ -20,17 +21,29 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.toSize
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.datetime.YearMonth
 import me.kozakov.orrery.ExperimentalOrreryApi
@@ -53,6 +66,14 @@ import me.kozakov.orrery.compose.internal.DefaultYearMonthCell
  *
  * With reduced motion ([reducedMotionPolicy]) the layers swap at once, with no frames in
  * between.
+ *
+ * Accessibility: only the layer being opened or returned to is visible to accessibility
+ * services, from the start of its transition on; the other one is hidden from them. Each change
+ * of level is announced as a pane title ("Showing July 2026", "Showing year 2026"). If
+ * keyboard focus was inside the host, it moves to the month layer on open and back to the
+ * month's cell on close. Closing into a month of a year the overview does not show scrolls
+ * [yearState] to that year first, so the month's cell is there to return to. The Escape key
+ * and, on Android, the system back zoom back to the year while a month is open.
  *
  * @param state the level, month and progress of the transition.
  * @param yearState the state of the year overview, passed to [YearCalendar].
@@ -102,6 +123,29 @@ public fun YearMonthTransitionHost(
             }
         }
     val onBack = remember<() -> Unit>(state, scope) { { scope.launch { state.closeMonth() } } }
+    val focus = remember { YearMonthTransitionFocus() }
+    // Set once a month was opened, so the year is only announced when the host returns to it.
+    var yearAnnounced by remember { mutableStateOf(false) }
+    LaunchedEffect(state, focus, yearState, geometry) {
+        snapshotFlow { state.level to state.month }.drop(1).collectLatest { (level, month) ->
+            if (level == YearMonthLevel.Month) yearAnnounced = true
+            // Read now: closing removes the focused month layer at the end of the zoom.
+            val hadFocus = focus.inside
+            if (level == YearMonthLevel.Month) {
+                // The month layer is composed and placed in the next frame.
+                withFrameNanos { }
+            } else {
+                // The month view may have paged to another year, or the overview was scrolled
+                // away under it: bring the month's year back, so its cell is composed.
+                val year = month.year
+                if (year in yearState.startYear..yearState.endYear && yearState.firstVisibleYear != year) {
+                    yearState.scrollToYear(year)
+                }
+                geometry.awaitPlacedCell(month)
+            }
+            if (hadFocus) focus.moveTo(level, month)
+        }
+    }
     val cellContent: @Composable BoxScope.(YearMonth) -> Unit = { month ->
         yearMonthContent(month)
         // Measured after the content at the cell's size, so it never changes the cell.
@@ -115,12 +159,32 @@ public fun YearMonthTransitionHost(
     val monthShown by remember(state) {
         derivedStateOf { state.level == YearMonthLevel.Month || state.progress > 0f }
     }
+    // Each layer is hidden from accessibility as soon as the transition away from it starts.
+    // Not cleared: its nodes keep their bounds for tests and stay out of screen readers.
+    val monthOpen by remember(state) { derivedStateOf { state.level == YearMonthLevel.Month } }
+    PlatformBackHandler(enabled = monthOpen, onBack = onBack)
+    val escape = remember { EscapeKey() }
+    // A press held while the month closes another way must not close a month opened later.
+    LaunchedEffect(escape, monthOpen) { if (!monthOpen) escape.disarm() }
+    val monthPane =
+        orreryString(OrreryString.YearMonthOpened).formatTemplate(PlatformDateFormat.yearMonthTitle(state.month))
+    val yearPane = orreryString(OrreryString.YearMonthClosed).formatTemplate(state.month.year)
 
-    Box(modifier) {
+    Box(
+        modifier
+            .onFocusChanged { focus.inside = it.hasFocus }
+            .onKeyEvent { escape.handle(it.key == Key.Escape, it.type, monthOpen, onBack) },
+    ) {
         Box(
             Modifier
                 .fillMaxSize()
-                .placedUnless(yearHidden, geometry)
+                .then(
+                    when {
+                        monthOpen -> Modifier.semantics { hideFromAccessibility() }
+                        yearAnnounced -> Modifier.semantics { paneTitle = yearPane }
+                        else -> Modifier
+                    },
+                ).placedUnless(yearHidden, geometry)
                 .graphicsLayer {
                     val progress = state.progress
                     val scale = 1f + YEAR_SCALE_GAIN * progress
@@ -136,11 +200,13 @@ public fun YearMonthTransitionHost(
                         }
                 }.onPlaced { geometry.yearLayer = it },
         ) {
-            YearCalendar(
+            YearCalendarPages(
                 state = yearState,
                 modifier = Modifier.fillMaxSize(),
+                userScrollEnabled = true,
                 columns = columns,
                 onMonthClick = onMonthClick,
+                cellFocus = { focus.cell(it) },
                 monthContent = cellContent,
             )
         }
@@ -150,6 +216,16 @@ public fun YearMonthTransitionHost(
                     .matchParentSize()
                     // Before the layer transform, so it blocks the whole year layer mid-zoom too.
                     .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
+                    .then(
+                        if (monthOpen) {
+                            Modifier.semantics { paneTitle = monthPane }
+                        } else {
+                            Modifier.semantics { hideFromAccessibility() }
+                        },
+                    )
+                    // Keyboard focus lands on the layer itself; Tab moves on into its content.
+                    .focusRequester(focus.month)
+                    .focusable()
                     .graphicsLayer {
                         val width = size.width
                         val height = size.height
@@ -171,6 +247,90 @@ public fun YearMonthTransitionHost(
                     },
             ) {
                 monthContent(state.month, onBack)
+            }
+        }
+    }
+}
+
+/** Where keyboard focus goes when the level changes; see [moveTo]. */
+internal class YearMonthTransitionFocus {
+    /** The month layer. */
+    val month: FocusRequester = FocusRequester()
+
+    /** Whether focus is inside the host; only then does a level change move it. */
+    var inside: Boolean = false
+
+    /** Only the composed cells: a cell drops its entry when it leaves the composition. */
+    private val cells = HashMap<YearMonth, FocusRequester>()
+
+    /** The months whose cells are composed and hold a requester. */
+    val cellMonths: Set<YearMonth>
+        get() = cells.keys
+
+    /** The requester of [month]'s cell in the year overview, held while the cell is composed. */
+    @Composable
+    fun cell(month: YearMonth): FocusRequester {
+        val requester = remember(month) { FocusRequester() }
+        DisposableEffect(month, requester) {
+            cells[month] = requester
+            onDispose { if (cells[month] === requester) cells.remove(month) }
+        }
+        return requester
+    }
+
+    /** Focuses the month layer, or [month]'s cell when back at the year. */
+    fun moveTo(
+        level: YearMonthLevel,
+        month: YearMonth,
+    ) {
+        val target = if (level == YearMonthLevel.Month) this.month else cells[month] ?: return
+        // A cell scrolled out of composition, or not focusable in touch mode, keeps focus where it is.
+        runCatching { target.requestFocus() }
+    }
+}
+
+/**
+ * Escape zooms back to the year. The key-down is consumed and the close runs on the key-up,
+ * so a dialog or window around the host never sees a key-up it did not get the key-down for.
+ * If the month closes another way while Escape is held, the key-up is still consumed but
+ * closes nothing.
+ */
+private class EscapeKey {
+    /** The key-down was consumed, so its key-up is too. */
+    private var pressed = false
+
+    /** The key-up closes the month; cleared by [disarm] when the month closes another way. */
+    private var armed = false
+
+    fun disarm() {
+        armed = false
+    }
+
+    fun handle(
+        isEscape: Boolean,
+        type: KeyEventType,
+        monthOpen: Boolean,
+        onBack: () -> Unit,
+    ): Boolean {
+        if (!isEscape) return false
+        return when (type) {
+            KeyEventType.KeyDown -> {
+                pressed = monthOpen
+                armed = monthOpen
+                monthOpen
+            }
+
+            KeyEventType.KeyUp -> {
+                val consumed = pressed
+                val close = armed && monthOpen
+                pressed = false
+                armed = false
+                if (close) onBack()
+                consumed
+            }
+
+            else -> {
+                false
             }
         }
     }
@@ -230,6 +390,17 @@ internal class YearMonthTransitionGeometry {
         if (live != null) capturedSize = layerSize
     }
 
+    /**
+     * Waits for the next frame, then until the year layer and [month]'s cell are placed, for
+     * at most [CELL_WAIT_FRAMES] frames: a month outside the year range never gets a cell.
+     */
+    suspend fun awaitPlacedCell(month: YearMonth) {
+        repeat(CELL_WAIT_FRAMES) {
+            withFrameNanos { }
+            if (yearPlaced && cells[month]?.isAttached == true) return
+        }
+    }
+
     /** The current bounds if they are for [month]'s cell at the current layer size. */
     private fun sameCellSource(month: YearMonth): Rect? =
         source.takeIf { month == capturedMonth && layerSize == capturedSize }
@@ -269,6 +440,9 @@ private fun lerpPx(
     stop: Float,
     fraction: Float,
 ): Float = start + (stop - start) * fraction
+
+/** How many frames a close waits for the year layer to place the month's cell. */
+private const val CELL_WAIT_FRAMES = 10
 
 /** The year layer grows by this fraction while it fades out behind the month. */
 private const val YEAR_SCALE_GAIN = 0.05f

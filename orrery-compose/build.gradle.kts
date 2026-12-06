@@ -25,6 +25,8 @@ kotlin {
             implementation(project.dependencies.platform(libs.compose.bom))
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)
+            // OnBackPressedDispatcher for the year/month transition's back (#142).
+            implementation(libs.androidx.activity)
         }
         getByName("androidHostTest").dependencies {
             implementation(libs.junit4)

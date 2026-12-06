@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- XML attributes of OrreryCalendarView (#141, design section 3.2). Public contract from
+     1.1.0: renaming an attribute or an enum value is a breaking change. -->
+<resources>
+    <declare-styleable name="OrreryCalendarView">
+        <!-- First column of each week row; "locale" follows the default locale. -->
+        <attr name="orreryFirstDayOfWeek" format="enum">
+            <enum name="locale" value="0" />
+            <enum name="monday" value="1" />
+            <enum name="tuesday" value="2" />
+            <enum name="wednesday" value="3" />
+            <enum name="thursday" value="4" />
+            <enum name="friday" value="5" />
+            <enum name="saturday" value="6" />
+            <enum name="sunday" value="7" />
+        </attr>
+        <!-- How taps select dates. -->
+        <attr name="orrerySelectionMode" format="enum">
+            <enum name="none" value="0" />
+            <enum name="single" value="1" />
+            <enum name="range" value="2" />
+            <enum name="multi" value="3" />
+            <enum name="week" value="4" />
+            <enum name="month" value="5" />
+        </attr>
+        <!-- Shortest allowed range in days (range mode). -->
+        <attr name="orreryMinRangeDays" format="integer" />
+        <!-- Longest allowed range in days (range mode). -->
+        <attr name="orreryMaxRangeDays" format="integer" />
+        <!-- Most dates selectable at once (multi mode). -->
+        <attr name="orreryMaxSelectedDays" format="integer" />
+        <!-- Whether tapping the selection again clears it (single, week and month modes). -->
+        <attr name="orreryAllowClear" format="boolean" />
+        <!-- Earliest selectable date, ISO yyyy-MM-dd. -->
+        <attr name="orreryMinDate" format="string" />
+        <!-- Latest selectable date, ISO yyyy-MM-dd. -->
+        <attr name="orreryMaxDate" format="string" />
+        <!-- Built-in day cell look. -->
+        <attr name="orreryStylePreset" format="enum">
+            <enum name="materialCircle" value="0" />
+            <enum name="roundedSquare" value="1" />
+            <enum name="segmentedRange" value="2" />
+            <enum name="borderedCard" value="3" />
+        </attr>
+        <!-- Day cell height; unset keeps the style preset's own density. -->
+        <attr name="orreryDensity" format="enum">
+            <enum name="compact" value="0" />
+            <enum name="comfortable" value="1" />
+            <enum name="expanded" value="2" />
+        </attr>
+        <!-- Month title with previous and next buttons above the grid. -->
+        <attr name="orreryShowHeader" format="boolean" />
+        <!-- Today button in the header, shown while another month is visible and today is in
+             the date range; needs orreryShowHeader. -->
+        <attr name="orreryShowTodayButton" format="boolean" />
+        <!-- Week number column. -->
+        <attr name="orreryShowWeekNumbers" format="boolean" />
+        <!-- Days of the neighbouring months in partial week rows. -->
+        <attr name="orreryShowOutDates" format="boolean" />
+        <!-- Whether the user can swipe between months. -->
+        <attr name="orreryScrollEnabled" format="boolean" />
+    </declare-styleable>
+</resources>

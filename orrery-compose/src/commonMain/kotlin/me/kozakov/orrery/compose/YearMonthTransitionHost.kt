@@ -73,7 +73,26 @@ import me.kozakov.orrery.compose.internal.DefaultYearMonthCell
  * keyboard focus was inside the host, it moves to the month layer on open and back to the
  * month's cell on close. Closing into a month of a year the overview does not show scrolls
  * [yearState] to that year first, so the month's cell is there to return to. The Escape key
- * and, on Android, the system back zoom back to the year while a month is open.
+ * and, on Android, the system back zoom back to the year while a month is open. iOS has no
+ * system back: show a visible control in [monthContent] that calls `onBack`.
+ *
+ * ```
+ * val zoom = rememberYearMonthTransitionState()
+ * YearMonthTransitionHost(state = zoom, modifier = Modifier.fillMaxSize()) { month, onBack ->
+ *     // Your own month state, created at the opened month.
+ *     val calendarState = rememberCalendarState(firstVisibleMonth = month)
+ *     LaunchedEffect(month) {
+ *         if (calendarState.firstVisibleMonth != month) calendarState.scrollToMonth(month)
+ *     }
+ *     // Opaque, so the fading year overview does not show through.
+ *     Surface(Modifier.fillMaxSize()) {
+ *         Column {
+ *             TextButton(onClick = onBack) { Text("Year") }
+ *             HorizontalCalendar(state = calendarState) { day -> DefaultDay(day) }
+ *         }
+ *     }
+ * }
+ * ```
  *
  * @param state the level, month and progress of the transition.
  * @param yearState the state of the year overview, passed to [YearCalendar].

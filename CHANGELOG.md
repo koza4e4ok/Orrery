@@ -4,6 +4,21 @@
 
 ### Added
 
+- Sample: a Zoom tab in the Android sample and the web demo shows the year ↔ month zoom, with a
+  visible "Year" back control; the `:baselineprofile` module adds the zoom to the baseline
+  profile journeys and a `YearMonthZoomBenchmark` macrobenchmark (`FrameTimingMetric`),
+  run by hand on a device and not in CI (#142).
+- Docs: new guide [Year ↔ month zoom](docs/guide/year-month-zoom.md), KDoc examples for the new
+  API, and the experimental #142 API listed in [`docs/API-STABILITY.md`](docs/API-STABILITY.md) (#142).
+
+### Experimental
+
+- Compose: year ↔ month zoom (#142). `YearMonthTransitionHost` shows a `YearCalendar`
+  overview and zooms a tapped month cell into your own month layer and back, with layer
+  transforms only. `YearMonthTransitionState` / `rememberYearMonthTransitionState` hoist and
+  save the level and month, `YearMonthLevel`, `YearMonthTransitionDefaults` hold the
+  default specs, and `ReducedMotionPolicy` follows the platform's reduce-motion setting
+  (override-only on desktop). All `@ExperimentalOrreryApi`; the ABI dumps are unchanged.
 - Compose: `YearMonthTransitionHost` (experimental) hides the inactive layer from screen readers,
   announces the open month or year as a pane title, moves keyboard focus into the month and back
   to its cell, and closes the month on Escape and on the Android system back (#142).

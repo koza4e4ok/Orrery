@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalOrreryApi::class)
+
 package me.kozakov.orrery.demo
 
 import androidx.compose.foundation.background
@@ -39,6 +41,7 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
+import me.kozakov.orrery.ExperimentalOrreryApi
 import me.kozakov.orrery.compose.AgendaState
 import me.kozakov.orrery.compose.CalendarDensity
 import me.kozakov.orrery.compose.CalendarSelectionState
@@ -51,6 +54,8 @@ import me.kozakov.orrery.compose.OrreryDateRangePickerState
 import me.kozakov.orrery.compose.RangeEndpointStyle
 import me.kozakov.orrery.compose.ScheduleState
 import me.kozakov.orrery.compose.WeekCalendarState
+import me.kozakov.orrery.compose.YearCalendarState
+import me.kozakov.orrery.compose.YearMonthTransitionState
 import me.kozakov.orrery.compose.currentDate
 import me.kozakov.orrery.compose.rememberAgendaState
 import me.kozakov.orrery.compose.rememberCalendarSelectionState
@@ -59,6 +64,8 @@ import me.kozakov.orrery.compose.rememberCollapsibleCalendarState
 import me.kozakov.orrery.compose.rememberOrreryDateRangePickerState
 import me.kozakov.orrery.compose.rememberScheduleState
 import me.kozakov.orrery.compose.rememberWeekCalendarState
+import me.kozakov.orrery.compose.rememberYearCalendarState
+import me.kozakov.orrery.compose.rememberYearMonthTransitionState
 import me.kozakov.orrery.core.CalendarEvent
 import me.kozakov.orrery.core.Selection
 import me.kozakov.orrery.core.SelectionMode
@@ -74,6 +81,7 @@ internal enum class DemoTab(
     Schedule("Schedule", Color(0xFF81C784)),
     Stays("Stays", Color(0xFFFFB74D)),
     Styles("Styles", Color(0xFFE57373)),
+    Zoom("Zoom", Color(0xFFBA68C8)),
 }
 
 /** How check-in / check-out days are drawn on the Stays tab. */
@@ -114,6 +122,8 @@ internal class DemoUiState(
     val stylesState: CalendarState,
     val stylesSelection: CalendarSelectionState,
     val pickerState: OrreryDateRangePickerState,
+    val zoomYearState: YearCalendarState,
+    val zoomState: YearMonthTransitionState,
     initialEvents: List<CalendarEvent<Nothing>>,
 ) {
     /** The demo's events, recurring series expanded; the Schedule tab's edits replace it. */
@@ -180,6 +190,8 @@ private fun rememberDemoUiState(today: LocalDate): DemoUiState {
                 Selection(rangeStart = today.plus(2, DateTimeUnit.DAY), rangeEnd = today.plus(6, DateTimeUnit.DAY)),
         )
     val pickerState = rememberOrreryDateRangePickerState(initialDisplayedMonth = month)
+    val zoomYearState = rememberYearCalendarState(firstVisibleYear = today.year)
+    val zoomState = rememberYearMonthTransitionState(initialMonth = month)
     return remember {
         DemoUiState(
             today = today,
@@ -196,6 +208,8 @@ private fun rememberDemoUiState(today: LocalDate): DemoUiState {
             stylesState = stylesState,
             stylesSelection = stylesSelection,
             pickerState = pickerState,
+            zoomYearState = zoomYearState,
+            zoomState = zoomState,
             initialEvents =
                 buildDemoEvents(today).expandRecurring(
                     today.minus(DATA_DAYS, DateTimeUnit.DAY)..today.plus(DATA_DAYS, DateTimeUnit.DAY),
@@ -209,7 +223,7 @@ private fun rememberDemoUiState(today: LocalDate): DemoUiState {
  * series, a collapsible Month / TwoWeeks / Week calendar over the agenda, a working-hours
  * Day / Week schedule with stacked overlaps and drag-to-create / move / resize, hotel stays
  * with split check-in / check-out days, and the style presets under a two-week strip with a
- * Mon–Fri filter.
+ * Mon–Fri filter, and a year overview that zooms into a tapped month and back.
  */
 @Composable
 internal fun DemoApp(
@@ -253,6 +267,7 @@ internal fun DemoApp(
                     DemoTab.Schedule -> ScheduleTab(ui, eventsOn, now)
                     DemoTab.Stays -> StaysTab(ui)
                     DemoTab.Styles -> StylesTab(ui, eventsOn)
+                    DemoTab.Zoom -> ZoomTab(ui)
                 }
             }
         }

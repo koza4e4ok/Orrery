@@ -32,6 +32,8 @@ jobs:
       # orrery-compose runs its desktop and wasmJs (headless Chrome) tests explicitly.
       # testDebugUnitTest / verifyRoborazziDebug are aliases for the Android-KMP
       # host-test tasks (testAndroidHostTest / verifyRoborazziAndroidHostTest).
+      # :baselineprofile is only compiled: its macrobenchmarks need a device and run from
+      # baseline-profile.yml or locally, never as a PR check (ADR 0011).
       - name: Lint, ABI check, tests, screenshots, sample build
         run: >
           ./gradlew ktlintCheck detekt checkKotlinAbi
@@ -39,7 +41,7 @@ jobs:
           :orrery-compose:testDebugUnitTest :orrery-compose:verifyRoborazziDebug
           :orrery-compose:desktopTest :orrery-compose:wasmJsTest
           :orrery-widget:testAndroidHostTest :orrery-widget:desktopTest :orrery-widget:wasmJsTest
-          :sample:assembleDebug
+          :sample:assembleDebug :baselineprofile:compileBenchmarkReleaseKotlin
       - name: ABI gate selftest
         run: python3 tools/api-compat-selftest.py
       # checkKotlinAbi above proves the dumps match the code; this proves they only add to the

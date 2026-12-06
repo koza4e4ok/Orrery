@@ -814,9 +814,10 @@ internal fun RichMiniMonth(
     today: LocalDate,
     firstDayOfWeek: DayOfWeek,
     provider: DayInfoProvider,
+    modifier: Modifier = Modifier,
 ) {
     val isCurrentMonth = yearMonth.year == today.year && yearMonth.month == today.month
-    Column(Modifier.padding(6.dp)) {
+    Column(modifier.padding(6.dp)) {
         Text(
             text =
                 yearMonth.month.name

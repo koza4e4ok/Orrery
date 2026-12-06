@@ -13,6 +13,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,6 +74,11 @@ private fun ZoomMonth(
     val scope = rememberCoroutineScope()
     // Composed once per open, already at the tapped month.
     val calendarState = rememberCalendarState(firstVisibleMonth = month)
+    // A month opened while this layer is still composed (a close retargeted before it ended)
+    // keeps the remembered state: follow it, as YearMonthTransitionHost documents.
+    LaunchedEffect(month) {
+        if (calendarState.firstVisibleMonth != month) calendarState.scrollToMonth(month)
+    }
     // Opaque, so the fading year overview does not show through the month.
     Surface(Modifier.fillMaxSize()) {
         Column {

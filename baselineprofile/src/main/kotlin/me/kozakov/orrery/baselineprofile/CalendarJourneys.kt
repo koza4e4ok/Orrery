@@ -17,8 +17,8 @@ private const val ZOOMS_PER_RUN = 3
 // every frame of a transition is inside the measured block.
 private const val ZOOM_SETTLE_MS = 600L
 
-// The tap lands in the middle of the overview's first mini-month row (February).
-private const val FIRST_ROW_FRACTION = 10
+// The mini-month tapped; the sample's YearZoomScreen tags each one "zoom_month_<number>".
+private const val ZOOM_MONTH_TAG = "zoom_month_2"
 
 /** Selects a bottom navigation tab of the sample by its label. */
 internal fun MacrobenchmarkScope.openTab(label: String) {
@@ -48,10 +48,9 @@ internal fun MacrobenchmarkScope.scrollVerticalCalendar() {
  */
 internal fun MacrobenchmarkScope.zoomIntoMonthAndBack() {
     repeat(ZOOMS_PER_RUN) {
-        val host = device.wait(Until.findObject(By.res("zoom_host")), UI_TIMEOUT_MS)
-        val bounds = checkNotNull(host) { "Year/month zoom host not found" }.visibleBounds
-        // A mini-month cell merges its content into one node, so tap by position.
-        device.click(bounds.centerX(), bounds.top + bounds.height() / FIRST_ROW_FRACTION)
+        val cell = device.wait(Until.findObject(By.res(ZOOM_MONTH_TAG)), UI_TIMEOUT_MS)
+        // The tagged content lies inside the cell, so a tap on its center reaches the cell's clickable.
+        checkNotNull(cell) { "Mini-month '$ZOOM_MONTH_TAG' not found" }.click()
         checkNotNull(device.wait(Until.findObject(By.res("zoom_back")), UI_TIMEOUT_MS)) {
             "The month layer did not open"
         }

@@ -16,6 +16,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -25,6 +26,7 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
+import kotlinx.datetime.number
 import me.kozakov.orrery.ExperimentalOrreryApi
 import me.kozakov.orrery.compose.CalendarNavHeader
 import me.kozakov.orrery.compose.DefaultDay
@@ -42,6 +44,9 @@ import me.kozakov.orrery.lunar.LunarDayInfoProvider
 /** Test tags the :baselineprofile journeys find through testTagsAsResourceId. */
 internal const val ZOOM_HOST_TAG = "zoom_host"
 internal const val ZOOM_BACK_TAG = "zoom_back"
+
+/** The tag of a mini-month of the zoom overview, by month number (1-12). */
+internal fun zoomMonthTag(month: YearMonth): String = "zoom_month_${month.month.number}"
 
 // The Almanac tab's default, so both year overviews look the same.
 private val ZoomFirstDayOfWeek = DayOfWeek.MONDAY
@@ -64,7 +69,11 @@ internal fun YearZoomScreen() {
             state = transition,
             yearState = yearState,
             modifier = Modifier.weight(1f).padding(horizontal = 8.dp).testTag(ZOOM_HOST_TAG),
-            yearMonthContent = { month -> RichMiniMonth(month, today, ZoomFirstDayOfWeek, provider) },
+            yearMonthContent = { month ->
+                // The cell's clickable merges this content, but its tag stays on the unmerged
+                // node, which UiAutomator still finds as a resource id.
+                RichMiniMonth(month, today, ZoomFirstDayOfWeek, provider, Modifier.testTag(zoomMonthTag(month)))
+            },
             monthContent = { month, _ -> ZoomMonthLayer(month, today, provider, transition) },
         )
     }
@@ -85,6 +94,11 @@ private fun ZoomMonthLayer(
     val scope = rememberCoroutineScope()
     // Composed once per open, already at the tapped month, so the zoom never shows another one.
     val calendarState = rememberCalendarState(firstVisibleMonth = month, firstDayOfWeek = ZoomFirstDayOfWeek)
+    // A month opened while this layer is still composed (a close retargeted before it ended)
+    // keeps the remembered state: follow it, as YearMonthTransitionHost documents.
+    LaunchedEffect(month) {
+        if (calendarState.firstVisibleMonth != month) calendarState.scrollToMonth(month)
+    }
     // Opaque, so the fading year overview does not show through the month.
     Surface(Modifier.fillMaxSize()) {
         Column {

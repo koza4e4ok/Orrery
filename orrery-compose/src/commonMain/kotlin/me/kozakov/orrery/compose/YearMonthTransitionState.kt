@@ -147,6 +147,15 @@ public object YearMonthTransitionDefaults {
 /**
  * Remembers a saveable [YearMonthTransitionState] settled at [initialLevel] and showing
  * [initialMonth] (the current month by default).
+ *
+ * Hoist it to open or close a month from outside [YearMonthTransitionHost]:
+ *
+ * ```
+ * val zoom = rememberYearMonthTransitionState()
+ * val scope = rememberCoroutineScope()
+ * TextButton(onClick = { scope.launch { zoom.openMonth(currentYearMonth()) } }) { Text("This month") }
+ * YearMonthTransitionHost(state = zoom) { month, onBack -> MyMonthLayer(month, onBack) }
+ * ```
  */
 @ExperimentalOrreryApi
 @Composable

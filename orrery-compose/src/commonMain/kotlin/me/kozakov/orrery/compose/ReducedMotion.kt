@@ -7,6 +7,14 @@ import me.kozakov.orrery.ExperimentalOrreryApi
  * Whether an Orrery transition honours the platform's reduce-motion setting. With
  * reduced motion, a transition jumps straight to its end state with no frames in
  * between (no zoom and no cross-fade).
+ *
+ * Desktop has no system setting to follow, so pass your app's own setting there:
+ *
+ * ```
+ * YearMonthTransitionHost(
+ *     reducedMotionPolicy = if (reduceMotion) ReducedMotionPolicy.Always else ReducedMotionPolicy.FollowSystem,
+ * ) { month, onBack -> MyMonthLayer(month, onBack) }
+ * ```
  */
 @ExperimentalOrreryApi
 public enum class ReducedMotionPolicy {

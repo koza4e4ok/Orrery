@@ -14,7 +14,7 @@ import platform.UIKit.UIViewController
  *
  * Named like the view controller Swift receives, as in the Compose Multiplatform templates.
  */
-@Suppress("FunctionNaming")
+@Suppress("FunctionNaming", "ktlint:standard:function-naming")
 fun MainViewController(): UIViewController =
     ComposeUIViewController {
         MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {

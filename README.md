@@ -277,6 +277,15 @@ These are the versions each release was built against. From 1.0.0-rc.1, Android 
 - Built-in public holidays cover the US, GB, DE and UA; other countries need custom rules.
 - Schedule events can't be dragged or resized by the user.
 
+## Sample apps
+
+- **Android:** the [`:sample`](sample/) app (`./gradlew :sample:installDebug`) shows every
+  component, including the year ↔ month Zoom tab.
+- **iOS:** the minimal [`iosApp/`](iosApp/README.md) Xcode project shows the same Zoom screen;
+  open `iosApp/iosApp.xcodeproj` in Xcode 16+ and run it on a simulator or a device. Its
+  README covers the setup and a VoiceOver check of the zoom.
+- **Web:** the Kotlin/Wasm [`:demo`](demo/) runs in the browser.
+
 ## Contributing
 
 Bug reports, questions and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md)

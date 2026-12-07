@@ -47,6 +47,8 @@ kotlin {
 }
 
 dependencies {
+    // The Zoom screen and the year overview pieces, shared with the iOS sample app (#185).
+    implementation(project(":sample-shared"))
     implementation(project(":orrery-compose"))
     implementation(project(":orrery-lunar"))
     implementation(project(":orrery-calendars"))

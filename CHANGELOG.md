@@ -8,6 +8,9 @@
   visible "Year" back control; the `:baselineprofile` module adds the zoom to the baseline
   profile journeys and a `YearMonthZoomBenchmark` macrobenchmark (`FrameTimingMetric`),
   run by hand on a device and not in CI (#142).
+- Sample: a minimal iOS sample app ([`iosApp/`](iosApp/README.md)) shows the same Zoom screen as
+  the Android sample, from the new multiplatform `:sample-shared` module that both apps use;
+  CI builds it for the iOS simulator with `xcodebuild` (#185).
 - Docs: new guide [Year ↔ month zoom](docs/guide/year-month-zoom.md), KDoc examples for the new
   API, and the experimental #142 API listed in [`docs/API-STABILITY.md`](docs/API-STABILITY.md) (#142).
 

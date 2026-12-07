@@ -51,6 +51,7 @@ Thanks for helping. Bug reports, questions and pull requests are all welcome.
   :orrery-compose:desktopTest :orrery-compose:wasmJsTest \
   :sample:assembleDebug
 ./gradlew :orrery-compose:iosSimulatorArm64Test    # iOS tests (macOS only)
+./gradlew :sample-shared:linkDebugFrameworkIosSimulatorArm64  # iOS sample framework (macOS only)
 
 ./gradlew :orrery-compose:recordRoborazziDebug  # refresh screenshot goldens
 ./gradlew updateKotlinAbi                          # refresh ABI dumps after API changes

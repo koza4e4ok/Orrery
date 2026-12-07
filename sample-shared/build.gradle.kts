@@ -2,7 +2,8 @@
 // the year <-> month Zoom screen and the year overview pieces it reuses. Never published.
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
-    alias(libs.plugins.android.kotlin.multiplatform.library)
+    // Already on the classpath through build-logic (orrery.cmp-library), so no version here.
+    id("com.android.kotlin.multiplatform.library")
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.compose.multiplatform)
     id("orrery.lint")

@@ -150,6 +150,13 @@ jobs:
           ./gradlew :orrery-core:iosSimulatorArm64Test :orrery-lunar:iosSimulatorArm64Test
           :orrery-calendars:iosSimulatorArm64Test :orrery-holidays:iosSimulatorArm64Test
           :orrery-compose:iosSimulatorArm64Test :orrery-widget:iosSimulatorArm64Test
+      # Builds the iOS sample app (iosApp/, #185) the way Xcode does: its build phase links the
+      # :sample-shared framework through embedAndSignAppleFrameworkForXcode, so this also checks
+      # the Xcode project itself. Simulator only, unsigned.
+      - name: iOS sample app (xcodebuild, simulator)
+        run: >
+          xcodebuild -project iosApp/iosApp.xcodeproj -target iosApp -configuration Debug
+          -sdk iphonesimulator ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

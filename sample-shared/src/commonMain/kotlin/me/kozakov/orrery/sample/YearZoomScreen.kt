@@ -54,10 +54,11 @@ private val ZoomFirstDayOfWeek = DayOfWeek.MONDAY
 /**
  * Year ↔ month zoom (#142): tapping a mini-month of the year overview zooms into that month
  * with [YearMonthTransitionHost]; the month's "Year" button, the system back or Escape zoom
- * back out into its cell. The :baselineprofile YearMonthZoomBenchmark measures this screen.
+ * back out into its cell. The Android sample's Zoom tab and the iOS sample app (iosApp/, #185)
+ * both show it. The :baselineprofile YearMonthZoomBenchmark measures this screen.
  */
 @Composable
-internal fun YearZoomScreen() {
+fun YearZoomScreen() {
     val today = remember { currentDate() }
     val provider = remember { LunarDayInfoProvider() }
     val yearState = rememberYearCalendarState(firstVisibleYear = today.year)

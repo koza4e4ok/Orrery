@@ -149,14 +149,14 @@ the zoom's timing; the defaults are `YearMonthTransitionDefaults.openSpec` and `
 
 ## Full example from the sample app
 
-The Android sample's Zoom tab
-([`YearZoomScreen.kt`](../../sample/src/main/kotlin/me/kozakov/orrery/sample/YearZoomScreen.kt))
-and the web demo's Zoom tab
+The Android sample's Zoom tab and the iOS sample app ([`iosApp/`](../../iosApp/README.md)) share
+[`YearZoomScreen.kt`](../../sample-shared/src/commonMain/kotlin/me/kozakov/orrery/sample/YearZoomScreen.kt);
+it and the web demo's Zoom tab
 ([`DemoZoomTab.kt`](../../demo/src/wasmJsMain/kotlin/me/kozakov/orrery/demo/DemoZoomTab.kt))
 show the zoom end to end. This is the sample's month layer, copied from it (CI checks that it
 matches): a visible "Year" button that closes into the month paged to, over a paged month grid.
 
-<!-- snippet: sample/src/main/kotlin/me/kozakov/orrery/sample/YearZoomScreen.kt -->
+<!-- snippet: sample-shared/src/commonMain/kotlin/me/kozakov/orrery/sample/YearZoomScreen.kt -->
 ```kotlin
 @Composable
 private fun ZoomMonthLayer(

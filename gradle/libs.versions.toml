@@ -8,7 +8,7 @@ compose-bom = "2026.11.01"
 # Compose Multiplatform for orrery-compose (#20). On Android these resolve to the
 # androidx artifacts the BOM pins (foundation 1.13.x, material3 1.5.0); the separate
 # material3 line is the latest stable one built on androidx material3 1.4.0.
-# 1.12.2 is the latest stable Compose Multiplatform release (1.13.0 is at rc01).
+# 1.13.0 is the latest stable Compose Multiplatform release.
 compose-multiplatform = "1.13.0"
 compose-multiplatform-material3 = "1.13.0"
 activity-compose = "1.13.0"

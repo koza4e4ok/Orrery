@@ -27,7 +27,7 @@ ktlint-gradle = "14.2.0"
 # Stay on the detekt 2.0 alpha line: there is no stable 2.x release yet (#35). The latest
 # stable, 1.23.8, depends on Kotlin 2.0.21. Tried here with its Kotlin artifacts pinned
 # to 2.0.21, it reports 29 findings on code the alpha passes (#13).
-# 2.0.0-alpha.6 is built against kotlin-compiler 2.4.10.
+# 2.0.0-alpha.7 is built against kotlin-compiler 2.4.10.
 detekt = "2.0.0-alpha.7"
 maven-publish = "0.37.0"
 klibs-io-notifier = "0.0.1"

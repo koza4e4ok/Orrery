@@ -139,6 +139,10 @@ orrery-compose	me.kozakov.orrery.compose.ComposableSingletons.CalendarsKt	1.0-br
 orrery-compose	me.kozakov.orrery.compose.ComposableSingletons.CalendarsKt	1.0-bridge	B-046	public final fun getLambda$455876611$Orrery_orrery_compose ()Lkotlin/jvm/functions/Function4;
 orrery-compose	me.kozakov.orrery.compose.ComposableSingletons.CalendarsKt	1.0-bridge	B-046	public final fun getLambda$575953981$Orrery_orrery_compose ()Lkotlin/jvm/functions/Function4;
 orrery-compose	me.kozakov.orrery.compose.ComposableSingletons.CollapsibleCalendarScaffoldKt	1.0-bridge	B-046	public final fun getLambda$-2122167741$Orrery_orrery_compose ()Lkotlin/jvm/functions/Function4;
+orrery-compose	me.kozakov.orrery.compose.ComposableSingletons.CalendarsKt	1.0-bridge	B-047
+orrery-compose	me.kozakov.orrery.compose.ComposableSingletons.CollapsibleCalendarScaffoldKt	1.0-bridge	B-047
+orrery-compose	me.kozakov.orrery.compose.ComposableSingletons.HeatmapCalendarKt	1.0-bridge	B-047
+orrery-compose	me.kozakov.orrery.compose.ComposableSingletons.YearCalendarKt	1.0-bridge	B-047
 orrery-core	me.kozakov.orrery.core.AllDayBanner	1.0-dataclass	D-001	final fun component1(): me.kozakov.orrery.core/CalendarEvent<#A> // me.kozakov.orrery.core/AllDayBanner.component1|component1(){}[0]
 orrery-core	me.kozakov.orrery.core.AllDayBanner	1.0-dataclass	D-001	final fun component2(): kotlin/Int // me.kozakov.orrery.core/AllDayBanner.component2|component2(){}[0]
 orrery-core	me.kozakov.orrery.core.AllDayBanner	1.0-dataclass	D-001	final fun component3(): kotlin/Int // me.kozakov.orrery.core/AllDayBanner.component3|component3(){}[0]

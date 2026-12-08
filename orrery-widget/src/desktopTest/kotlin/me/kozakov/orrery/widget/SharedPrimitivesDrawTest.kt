@@ -21,6 +21,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class SharedPrimitivesDrawTest {
+    init {
+        registerHeadlessComposeBackend()
+    }
+
     @Test
     fun primitivesDrawIntoAnOffscreenBitmap() {
         val bitmap = ImageBitmap(WIDTH, HEIGHT)

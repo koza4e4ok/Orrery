@@ -14,6 +14,22 @@
 - Docs: new guide [Year ↔ month zoom](docs/guide/year-month-zoom.md), KDoc examples for the new
   API, and the experimental #142 API listed in [`docs/API-STABILITY.md`](docs/API-STABILITY.md) (#142).
 
+### Changed
+
+- Build: Kotlin 2.5.0 and Compose Multiplatform 1.13.0 (material3 1.13.0) (#187).
+- ABI: Kotlin 2.5 no longer generates the `ComposableSingletons$CalendarsKt`,
+  `ComposableSingletons$CollapsibleCalendarScaffoldKt`, `ComposableSingletons$HeatmapCalendarKt`
+  and `ComposableSingletons$YearCalendarKt` classes of `orrery-compose` on Android and desktop.
+  They are compiler-generated holders of default lambdas that no user code references; a
+  recompile needs no change. Listed as row B-047 of the
+  [API audit ledger](docs/api-audit-1.0.md) (#187).
+- Widget: on iOS and desktop, a process that renders snapshots headless, with no Compose
+  window, view controller or `ImageComposeScene` (an iOS widget extension, a headless desktop
+  job), must now initialize the Compose Skiko backend before calling `renderCalendarSnapshot`
+  or creating its `FontFamily.Resolver`: Compose Multiplatform 1.13 no longer sets it up on
+  first use. See [Widgets and snapshots](docs/guide/widgets-and-snapshots.md#headless-on-ios-and-desktop-initialize-the-compose-backend)
+  for the snippet (#187).
+
 ### Experimental
 
 - Compose: year ↔ month zoom (#142). `YearMonthTransitionHost` shows a `YearCalendar`

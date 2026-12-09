@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChip
@@ -31,7 +30,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -50,10 +48,8 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
@@ -97,7 +93,6 @@ import me.kozakov.orrery.core.EventSpan
 import me.kozakov.orrery.core.OutDateStyle
 import me.kozakov.orrery.core.Selection
 import me.kozakov.orrery.core.SelectionMode
-import me.kozakov.orrery.core.monthGrid
 import me.kozakov.orrery.core.payloadAs
 import me.kozakov.orrery.holidays.PublicHolidayDayInfoProvider
 import me.kozakov.orrery.holidays.PublicHolidays
@@ -108,7 +103,6 @@ import me.kozakov.orrery.lunar.displayName
 import me.kozakov.orrery.lunar.trunkBranchYear
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-import java.util.Locale
 
 internal enum class AlmanacSystem(
     val label: String,
@@ -758,24 +752,8 @@ private fun YearOverviewSection(
     provider: DayInfoProvider,
     onMonthClick: (YearMonth) -> Unit,
 ) {
-    val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            TextButton(onClick = { scope.launch { yearState.animateScrollToYear(yearState.firstVisibleYear - 1) } }) {
-                Text("← ${yearState.firstVisibleYear - 1}")
-            }
-            Text(
-                text = yearState.firstVisibleYear.toString(),
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-            )
-            TextButton(onClick = { scope.launch { yearState.animateScrollToYear(yearState.firstVisibleYear + 1) } }) {
-                Text("${yearState.firstVisibleYear + 1} →")
-            }
-        }
+        YearNavRow(yearState)
         YearCalendar(
             state = yearState,
             modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp).testTag("almanac_year_calendar"),
@@ -789,63 +767,6 @@ private fun YearOverviewSection(
                 )
             },
         )
-    }
-}
-
-@Composable
-private fun RichMiniMonth(
-    yearMonth: YearMonth,
-    today: LocalDate,
-    firstDayOfWeek: DayOfWeek,
-    provider: DayInfoProvider,
-) {
-    val isCurrentMonth = yearMonth.year == today.year && yearMonth.month == today.month
-    Column(Modifier.padding(6.dp)) {
-        Text(
-            text =
-                yearMonth.month.name
-                    .take(3)
-                    .lowercase()
-                    .replaceFirstChar { it.titlecase(Locale.ENGLISH) },
-            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-            color = if (isCurrentMonth) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-        )
-        Spacer(Modifier.height(2.dp))
-        monthGrid(yearMonth, firstDayOfWeek, OutDateStyle.None).weeks.forEach { week ->
-            Row(Modifier.fillMaxWidth()) {
-                week.days.forEach { day ->
-                    val isMonthDate = day.position == DayPosition.MonthDate
-                    val isToday = isMonthDate && day.date == today
-                    val isHoliday = isMonthDate && provider.info(day.date)?.isHoliday == true
-                    Box(
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .then(
-                                    if (isToday) {
-                                        Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.primary)
-                                    } else {
-                                        Modifier
-                                    },
-                                ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = if (isMonthDate) day.date.day.toString() else "",
-                            fontSize = 9.sp,
-                            textAlign = TextAlign.Center,
-                            fontWeight = if (isToday || isHoliday) FontWeight.Bold else FontWeight.Normal,
-                            color =
-                                when {
-                                    isToday -> MaterialTheme.colorScheme.onPrimary
-                                    isHoliday -> MaterialTheme.colorScheme.primary
-                                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                                },
-                        )
-                    }
-                }
-            }
-        }
     }
 }
 

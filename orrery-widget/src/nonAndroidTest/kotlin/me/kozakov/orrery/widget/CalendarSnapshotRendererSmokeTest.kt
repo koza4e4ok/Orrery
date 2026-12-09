@@ -6,7 +6,6 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.text.font.createFontFamilyResolver
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import kotlinx.coroutines.test.runTest
@@ -25,7 +24,7 @@ import kotlin.test.assertTrue
 
 /** Smoke test of the headless renderer on desktop, iOS and wasmJs; no goldens, fonts differ per platform. */
 class CalendarSnapshotRendererSmokeTest {
-    private val resolver = createFontFamilyResolver()
+    private val resolver = headlessFontFamilyResolver()
     private val today = LocalDate(2026, 11, 14)
 
     private val specs =

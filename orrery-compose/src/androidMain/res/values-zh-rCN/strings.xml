@@ -62,4 +62,6 @@
     <string name="orrery_month_picker_title">选择月份</string>
     <string name="orrery_month_picker_headline_placeholder">月份</string>
     <string name="orrery_today">今天</string>
+    <string name="orrery_year_month_opened">正在显示%1$s</string>
+    <string name="orrery_year_month_closed">正在显示%1$d年</string>
 </resources>

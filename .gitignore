@@ -7,6 +7,8 @@ local.properties
 captures/
 .kotlin/
 .superpowers/
+# Xcode per-user state (iosApp/)
+xcuserdata/
 
 # Never commit exported keys
 *.asc

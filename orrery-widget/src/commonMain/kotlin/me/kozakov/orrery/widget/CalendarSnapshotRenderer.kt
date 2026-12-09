@@ -34,6 +34,24 @@ import me.kozakov.orrery.compose.internal.PlatformDateText
  * density, font scale, locale and layout direction from the context instead.
  *
  * Size limits are checked by [CalendarSnapshotOutput].
+ *
+ * On iOS and desktop, text and drawing need the Compose Skiko backend. Since Compose
+ * Multiplatform 1.13 it is set up only when a Compose window, view controller or
+ * `ImageComposeScene` is created. Where none has been created, for example in an iOS widget
+ * extension or a headless desktop process, initialize it yourself once, before creating the
+ * [CalendarSnapshotOutput.fontFamilyResolver] and calling this function; otherwise they fail
+ * with "No Compose UI text implementation is registered". The call is internal Compose API,
+ * hence the opt-in:
+ *
+ * ```
+ * import androidx.compose.ui.InternalComposeUiApi
+ * import androidx.compose.ui.platform.registerSkikoComposeImplementation
+ *
+ * @OptIn(InternalComposeUiApi::class)
+ * fun initComposeBackend() = registerSkikoComposeImplementation()
+ * ```
+ *
+ * Inside a composition, and on Android, nothing is needed.
  */
 @ExperimentalOrreryApi
 public suspend fun renderCalendarSnapshot(

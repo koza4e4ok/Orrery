@@ -32,6 +32,8 @@ jobs:
       # orrery-compose runs its desktop and wasmJs (headless Chrome) tests explicitly.
       # testDebugUnitTest / verifyRoborazziDebug are aliases for the Android-KMP
       # host-test tasks (testAndroidHostTest / verifyRoborazziAndroidHostTest).
+      # :baselineprofile is only compiled: its macrobenchmarks need a device and run from
+      # baseline-profile.yml or locally, never as a PR check (ADR 0011).
       - name: Lint, ABI check, tests, screenshots, sample build
         run: >
           ./gradlew ktlintCheck detekt checkKotlinAbi
@@ -39,7 +41,7 @@ jobs:
           :orrery-compose:testDebugUnitTest :orrery-compose:verifyRoborazziDebug
           :orrery-compose:desktopTest :orrery-compose:wasmJsTest
           :orrery-widget:testAndroidHostTest :orrery-widget:desktopTest :orrery-widget:wasmJsTest
-          :sample:assembleDebug
+          :sample:assembleDebug :baselineprofile:compileBenchmarkReleaseKotlin
       - name: ABI gate selftest
         run: python3 tools/api-compat-selftest.py
       # checkKotlinAbi above proves the dumps match the code; this proves they only add to the
@@ -148,6 +150,13 @@ jobs:
           ./gradlew :orrery-core:iosSimulatorArm64Test :orrery-lunar:iosSimulatorArm64Test
           :orrery-calendars:iosSimulatorArm64Test :orrery-holidays:iosSimulatorArm64Test
           :orrery-compose:iosSimulatorArm64Test :orrery-widget:iosSimulatorArm64Test
+      # Builds the iOS sample app (iosApp/, #185) the way Xcode does: its build phase links the
+      # :sample-shared framework through embedAndSignAppleFrameworkForXcode, so this also checks
+      # the Xcode project itself. Simulator only, unsigned.
+      - name: iOS sample app (xcodebuild, simulator)
+        run: >
+          xcodebuild -project iosApp/iosApp.xcodeproj -target iosApp -configuration Debug
+          -sdk iphonesimulator ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -24,6 +24,9 @@ WeekCalendar(state = rememberWeekCalendarState()) { day -> DefaultDay(day) }
 YearCalendar(onMonthClick = { month -> /* navigate */ })
 ```
 
+To zoom from a tapped month of the year overview into a month view and back, use the
+experimental `YearMonthTransitionHost` instead; see [Year ↔ month zoom](year-month-zoom.md).
+
 `CollapsibleCalendarScaffold` pairs a month state with a week state and collapses
 between them as its `content` scrolls (the Agenda screen in the sample):
 

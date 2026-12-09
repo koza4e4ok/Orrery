@@ -22,6 +22,9 @@ internal expect object PlatformDateFormat {
         narrow: Boolean,
     ): String
 
+    /** Localized full weekday name ("Monday"), for accessibility text. */
+    fun weekdayFullName(dayOfWeek: DayOfWeek): String
+
     /** Localized standalone month name: full ("July") or short ("Jul"). */
     fun monthName(
         month: Month,

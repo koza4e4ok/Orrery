@@ -12,13 +12,21 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -421,9 +429,11 @@ public object CalendarDefaults {
     /**
      * Weekday header row with localized short names in [contentColor];
      * labels of [weekendDays] use [weekendContentColor] (the same color by
-     * default). The labels are hidden from accessibility services because
-     * [DefaultDay] includes the weekday in each day's description; a custom
-     * day cell should do the same.
+     * default). The names stay on one line: when a short name does not fit
+     * its column (narrow width, large font scale), the whole row switches to
+     * the narrow names ("M"). The labels are hidden from accessibility
+     * services because [DefaultDay] includes the weekday in each day's
+     * description; a custom day cell should do the same.
      */
     @Composable
     public fun WeekHeader(
@@ -434,18 +444,40 @@ public object CalendarDefaults {
         weekendDays: Set<DayOfWeek> = DefaultWeekendDays,
         weekendContentColor: Color = contentColor,
     ) {
-        Row(modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        val style = MaterialTheme.typography.labelMedium
+        val textMeasurer = rememberTextMeasurer()
+        val spacerPx = with(LocalDensity.current) { if (leadingSpacer) WeekNumberColumnWidth.roundToPx() else 0 }
+        var rowWidth by remember { mutableIntStateOf(-1) }
+        val shortNames = daysOfWeek.map { PlatformDateFormat.weekdayName(it, narrow = false) }
+        // One name that does not fit its column switches the whole row, so the row stays consistent.
+        val narrow =
+            remember(shortNames, rowWidth, spacerPx, style, textMeasurer) {
+                rowWidth >= 0 &&
+                    daysOfWeek.isNotEmpty() &&
+                    shortNames.any { name ->
+                        val columnWidth = (rowWidth - spacerPx) / daysOfWeek.size
+                        textMeasurer.measure(name, style, maxLines = 1, softWrap = false).size.width > columnWidth
+                    }
+            }
+        Row(modifier.fillMaxWidth().padding(vertical = 4.dp).onSizeChanged { rowWidth = it.width }) {
             if (leadingSpacer) {
                 Spacer(Modifier.width(WeekNumberColumnWidth))
             }
-            daysOfWeek.forEach { day ->
+            daysOfWeek.forEachIndexed { index, day ->
                 Text(
-                    text = PlatformDateFormat.weekdayName(day, narrow = false),
+                    text = if (narrow) PlatformDateFormat.weekdayName(day, narrow = true) else shortNames[index],
                     // DefaultDay already says its weekday; seven extra stops would only repeat it.
-                    modifier = Modifier.weight(1f).semantics { hideFromAccessibility() },
+                    // A one-letter name is ambiguous ("T"), so its semantics keep the full name.
+                    modifier =
+                        Modifier.weight(1f).semantics {
+                            hideFromAccessibility()
+                            if (narrow) contentDescription = PlatformDateFormat.weekdayFullName(day)
+                        },
                     textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.labelMedium,
+                    style = style,
                     color = if (day in weekendDays) weekendContentColor else contentColor,
+                    maxLines = 1,
+                    softWrap = false,
                 )
             }
         }

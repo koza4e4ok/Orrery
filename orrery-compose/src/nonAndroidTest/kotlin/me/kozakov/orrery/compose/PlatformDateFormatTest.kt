@@ -26,6 +26,10 @@ class PlatformDateFormatTest {
         val narrow = DayOfWeek.entries.map { PlatformDateFormat.weekdayName(it, narrow = true) }
         assertTrue(short.none { it.isBlank() } && narrow.none { it.isBlank() }, "$short / $narrow")
         assertEquals(7, short.toSet().size, short.toString())
+        val full = DayOfWeek.entries.map { PlatformDateFormat.weekdayFullName(it) }
+        assertTrue(full.none { it.isBlank() }, full.toString())
+        assertEquals(7, full.toSet().size, full.toString())
+        assertTrue(full.zip(short).all { (f, s) -> f.length >= s.length }, "$full / $short")
     }
 
     @Test

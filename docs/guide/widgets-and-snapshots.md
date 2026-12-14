@@ -354,3 +354,23 @@ val image = renderCalendarSnapshot(
 `renderCalendarSnapshot` formats dates for the current default locale. Outside Android a
 `FontFamily.Resolver` usually comes from `LocalFontFamilyResolver`, which is what
 `rememberCalendarSnapshotBitmap` does for you.
+
+### Headless on iOS and desktop: initialize the Compose backend
+
+Since Compose Multiplatform 1.13, the Skiko backend that measures text and draws on iOS and
+desktop is set up only when a Compose window, view controller or `ImageComposeScene` is
+created. If your process renders snapshots without any of them, for example an iOS widget
+extension or a headless desktop job, initialize the backend once before you create the
+`FontFamily.Resolver` (`createFontFamilyResolver()`) and call `renderCalendarSnapshot`.
+Otherwise they fail with "No Compose UI text implementation is registered".
+
+```kotlin
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.platform.registerSkikoComposeImplementation
+
+// registerSkikoComposeImplementation is internal Compose API, hence the opt-in.
+@OptIn(InternalComposeUiApi::class)
+fun initComposeBackend() = registerSkikoComposeImplementation()
+```
+
+Android, and code that runs inside a composition, need nothing.

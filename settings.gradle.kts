@@ -58,5 +58,6 @@ include(":orrery-views")
 // Test-only resources for orrery-views host tests; never published.
 include(":orrery-views:test-theme")
 include(":sample")
+include(":sample-shared")
 include(":demo")
 include(":baselineprofile")

@@ -62,4 +62,6 @@
     <string name="orrery_month_picker_title">月を選択</string>
     <string name="orrery_month_picker_headline_placeholder">月</string>
     <string name="orrery_today">今日</string>
+    <string name="orrery_year_month_opened">%1$sを表示中</string>
+    <string name="orrery_year_month_closed">%1$d年を表示中</string>
 </resources>

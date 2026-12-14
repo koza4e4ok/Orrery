@@ -62,4 +62,6 @@
     <string name="orrery_month_picker_title">Select month</string>
     <string name="orrery_month_picker_headline_placeholder">Month</string>
     <string name="orrery_today">Today</string>
+    <string name="orrery_year_month_opened">Showing %1$s</string>
+    <string name="orrery_year_month_closed">Showing year %1$d</string>
 </resources>

@@ -86,7 +86,7 @@ class HeatmapMonthTest {
                 .fetchSemanticsNode()
                 .config[SemanticsProperties.ContentDescription]
                 .single()
-        assertTrue("\"$description\" should name the weekday \"$weekday\"", description.contains(weekday))
+        assertTrue("'$description' should name the weekday '$weekday'", description.contains(weekday))
         assertEquals("${fullDate(LocalDate(2026, 7, 8))}, level 4 of 5", description)
     }
 

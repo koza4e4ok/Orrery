@@ -11,7 +11,6 @@ import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
-import androidx.compose.ui.text.font.createFontFamilyResolver
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import kotlinx.datetime.DayOfWeek
@@ -30,7 +29,7 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 class CalendarSnapshotPainterDrawTest {
-    private val resolver = createFontFamilyResolver()
+    private val resolver = headlessFontFamilyResolver()
     private val colors = CalendarSnapshotDefaults.colors(lightColorScheme())
     private val november = CalendarSnapshotRange.Month(YearMonth(2026, 11))
 

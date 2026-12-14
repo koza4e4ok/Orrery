@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
@@ -58,6 +59,7 @@ private enum class Destination(
     Habits("Habits", Icons.Filled.CheckCircle),
     Almanac("Almanac", Icons.Filled.Star),
     Pickers("Pickers", Icons.Filled.Edit),
+    Zoom("Zoom", Icons.Filled.Search),
 
     // Opens ViewsDemoActivity: OrreryCalendarView in an XML layout (#141).
     ViewsXml("Views (XML)", Icons.AutoMirrored.Filled.List),
@@ -123,7 +125,8 @@ private fun SampleApp() {
                     1 -> TripsScreen()
                     2 -> HabitsScreen()
                     3 -> AlmanacScreen()
-                    else -> PickersScreen()
+                    4 -> PickersScreen()
+                    else -> YearZoomScreen()
                 }
             }
         }

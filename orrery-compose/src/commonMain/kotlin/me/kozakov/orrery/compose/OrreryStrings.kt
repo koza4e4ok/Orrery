@@ -73,6 +73,8 @@ internal enum class OrreryString(
     MonthPickerTitle("orrery_month_picker_title"),
     MonthPickerHeadlinePlaceholder("orrery_month_picker_headline_placeholder"),
     Today("orrery_today"),
+    YearMonthOpened("orrery_year_month_opened"),
+    YearMonthClosed("orrery_year_month_closed"),
 }
 
 /**

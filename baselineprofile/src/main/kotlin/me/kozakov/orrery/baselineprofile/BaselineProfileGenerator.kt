@@ -29,6 +29,8 @@ class BaselineProfileGenerator {
             scrollVerticalCalendar()
             openTab("Habits")
             openTab("Pickers")
+            openTab("Zoom")
+            zoomIntoMonthAndBack()
             openTab("Agenda")
         }
 }

@@ -62,4 +62,6 @@
     <string name="orrery_month_picker_title">Виберіть місяць</string>
     <string name="orrery_month_picker_headline_placeholder">Місяць</string>
     <string name="orrery_today">Сьогодні</string>
+    <string name="orrery_year_month_opened">Показано %1$s</string>
+    <string name="orrery_year_month_closed">Показано %1$d рік</string>
 </resources>

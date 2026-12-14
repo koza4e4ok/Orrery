@@ -222,6 +222,7 @@ demonstrating all four picker dialogs.
 | Area | What you get | Guide |
 | --- | --- | --- |
 | Calendars | `HorizontalCalendar`, `VerticalCalendar`, `WeekCalendar`, `YearCalendar`; unbounded scrolling; two-week and work-week (e.g. Mon–Fri) modes; `CollapsibleCalendarScaffold` with Month / TwoWeeks / Week stops and spring-settled drags; week numbers, sticky month headers, `CalendarNavHeader`; next / previous month and week step helpers; keyboard and D-pad navigation in every calendar; Flow observation of visible months | [Calendars](docs/guide/calendars.md) |
+| Year ↔ month zoom | Experimental in 1.1: `YearMonthTransitionHost` zooms a tapped `YearCalendar` month into your month view and back; hoisted, saveable state; Android system back and Escape; screen-reader announcements and focus moves; reduced motion | [Year ↔ month zoom](docs/guide/year-month-zoom.md) |
 | Selection | Single (with auto-advance), range (min/max days), multi, week and month modes; booking guardrails (minimum / maximum stay, no range across a disabled date); long-press drag-to-select; `DisabledDates`; presets and validated programmatic writes; selection haptics | [Selection](docs/guide/selection.md) |
 | Day cells and styling | `DefaultDay` with per-state colors and shapes, today indicators, segmented or banded range fills, hospitality check-in / check-out range endpoints, weekend tinting, animated color changes, `CalendarStyle` presets | [Day cells](docs/guide/day-cells.md) |
 | Decorators and heatmaps | Event dots, progress rings and bars, count badges, strikethrough, underline, custom `DrawScope` decorators, animated values; `HeatmapCalendar` and `HeatmapMonth` | [Day cells](docs/guide/day-cells.md) |
@@ -275,6 +276,15 @@ These are the versions each release was built against. From 1.0.0-rc.1, Android 
   calendar is unbounded).
 - Built-in public holidays cover the US, GB, DE and UA; other countries need custom rules.
 - Schedule events can't be dragged or resized by the user.
+
+## Sample apps
+
+- **Android:** the [`:sample`](sample/) app (`./gradlew :sample:installDebug`) shows every
+  component, including the year ↔ month Zoom tab.
+- **iOS:** the minimal [`iosApp/`](iosApp/README.md) Xcode project shows the same Zoom screen;
+  open `iosApp/iosApp.xcodeproj` in Xcode 16+ and run it on a simulator or a device. Its
+  README covers the setup and a VoiceOver check of the zoom.
+- **Web:** the Kotlin/Wasm [`:demo`](demo/) runs in the browser.
 
 ## Contributing
 

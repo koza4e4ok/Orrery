@@ -32,6 +32,25 @@ acknowledge that the experimental API may change under you.
 by the sample and at least one real app for a release). From then on it is stable like the
 rest and covered by the gate.
 
+### Currently experimental
+
+| Area | Module | Experimental since | Declarations | Graduation |
+| --- | --- | --- | --- | --- |
+| Calendar snapshots and widgets | `orrery-widget` | 1.0.0-rc.1 | every declaration of the module | planned for 1.1, see above |
+| [Year ↔ month zoom](guide/year-month-zoom.md) (#142) | `orrery-compose` | 1.1.0 | see the list below | considered for 1.2 |
+
+The year ↔ month zoom (#142) adds these declarations to `me.kozakov.orrery.compose`, all
+`@ExperimentalOrreryApi`. They are filtered out of the ABI dumps, so `orrery-compose.api`
+and `orrery-compose.klib.api` are unchanged by them and the gate does not cover them.
+
+- `YearMonthTransitionHost` (composable)
+- `YearMonthTransitionState`: `level`, `month`, `progress`, `isAnimating`, `openMonth`,
+  `closeMonth` and `YearMonthTransitionState.Saver` (its `companion object`)
+- `rememberYearMonthTransitionState`
+- `YearMonthLevel` (`Year`, `Month`)
+- `ReducedMotionPolicy` (`FollowSystem`, `Always`, `Never`)
+- `YearMonthTransitionDefaults`: `openSpec`, `closeSpec`
+
 ## The rules for the 1.0 API
 
 These rules apply to every stable declaration, new or old:

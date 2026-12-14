@@ -75,4 +75,6 @@ private val OrreryString.resId: Int
             OrreryString.MonthPickerTitle -> R.string.orrery_month_picker_title
             OrreryString.MonthPickerHeadlinePlaceholder -> R.string.orrery_month_picker_headline_placeholder
             OrreryString.Today -> R.string.orrery_today
+            OrreryString.YearMonthOpened -> R.string.orrery_year_month_opened
+            OrreryString.YearMonthClosed -> R.string.orrery_year_month_closed
         }

@@ -14,6 +14,43 @@
   button, on by default and configurable via `showTodayButton` / `app:orreryShowTodayButton`;
   it shows while another month is visible and today is within the date range. The view hosts
   Compose, so a View-only app that adds it also pulls in the Compose runtime (ADR 0010).
+- Sample: a Zoom tab in the Android sample and the web demo shows the year ↔ month zoom, with a
+  visible "Year" back control; the `:baselineprofile` module adds the zoom to the baseline
+  profile journeys and a `YearMonthZoomBenchmark` macrobenchmark (`FrameTimingMetric`),
+  run by hand on a device and not in CI (#142).
+- Sample: a minimal iOS sample app ([`iosApp/`](iosApp/README.md)) shows the same Zoom screen as
+  the Android sample, from the new multiplatform `:sample-shared` module that both apps use;
+  CI builds it for the iOS simulator with `xcodebuild` (#185).
+- Docs: new guide [Year ↔ month zoom](docs/guide/year-month-zoom.md), KDoc examples for the new
+  API, and the experimental #142 API listed in [`docs/API-STABILITY.md`](docs/API-STABILITY.md) (#142).
+
+### Changed
+
+- Build: Kotlin 2.5.0 and Compose Multiplatform 1.13.0 (material3 1.13.0) (#187).
+- ABI: Kotlin 2.5 no longer generates the `ComposableSingletons$CalendarsKt`,
+  `ComposableSingletons$CollapsibleCalendarScaffoldKt`, `ComposableSingletons$HeatmapCalendarKt`
+  and `ComposableSingletons$YearCalendarKt` classes of `orrery-compose` on Android and desktop.
+  They are compiler-generated holders of default lambdas that no user code references; a
+  recompile needs no change. Listed as row B-047 of the
+  [API audit ledger](docs/api-audit-1.0.md) (#187).
+- Widget: on iOS and desktop, a process that renders snapshots headless, with no Compose
+  window, view controller or `ImageComposeScene` (an iOS widget extension, a headless desktop
+  job), must now initialize the Compose Skiko backend before calling `renderCalendarSnapshot`
+  or creating its `FontFamily.Resolver`: Compose Multiplatform 1.13 no longer sets it up on
+  first use. See [Widgets and snapshots](docs/guide/widgets-and-snapshots.md#headless-on-ios-and-desktop-initialize-the-compose-backend)
+  for the snippet (#187).
+
+### Experimental
+
+- Compose: year ↔ month zoom (#142). `YearMonthTransitionHost` shows a `YearCalendar`
+  overview and zooms a tapped month cell into your own month layer and back, with layer
+  transforms only. `YearMonthTransitionState` / `rememberYearMonthTransitionState` hoist and
+  save the level and month, `YearMonthLevel`, `YearMonthTransitionDefaults` hold the
+  default specs, and `ReducedMotionPolicy` follows the platform's reduce-motion setting
+  (override-only on desktop). All `@ExperimentalOrreryApi`; the ABI dumps are unchanged.
+- Compose: `YearMonthTransitionHost` (experimental) hides the inactive layer from screen readers,
+  announces the open month or year as a pane title, moves keyboard focus into the month and back
+  to its cell, and closes the month on Escape and on the Android system back (#142).
 
 ## [1.0.0-rc.1] - 2026-11-26
 

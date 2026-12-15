@@ -23,7 +23,7 @@ icu4j = "79.1"
 # targetSdk takes compile-sdk alone.
 compile-sdk = "37"
 compile-sdk-minor = "1"
-ktlint-gradle = "14.2.0"
+ktlint-gradle = "15.0.1"
 # Stay on the detekt 2.0 alpha line: there is no stable 2.x release yet (#35). The latest
 # stable, 1.23.8, depends on Kotlin 2.0.21. Tried here with its Kotlin artifacts pinned
 # to 2.0.21, it reports 29 findings on code the alpha passes (#13).

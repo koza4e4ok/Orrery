@@ -63,6 +63,11 @@ DUMP_PATH = re.compile(r"^([^/]+)/api/(.+\.api)$")
 TARGETS = re.compile(r"^// Targets: \[(.*)\]$")
 VERSION = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$")
 JVM_CLASS = re.compile(r"\bclass (\S+)")
+# Compose compiler-generated lambda-holder classes (`ComposableSingletons$*Kt`).
+# Ignored in JVM dumps: Compose modules expose no public inline fun with @Composable lambdas,
+# so consumer bytecode never references these module-internal holders (if one is ever added,
+# review ABI impact explicitly).
+JVM_COMPOSABLE_SINGLETONS = re.compile(r"\bclass (?:[^/\s]+/)*ComposableSingletons\$[^\s{]+")
 JVM_MEMBER = re.compile(r"\b(?:fun|field) (\S+)")
 KLIB_SIGNATURE = re.compile(r" // ([^|\s]+)\|")
 TOP_LEVEL = "<top-level>"
@@ -145,6 +150,7 @@ class Dump:
         self.targets = None
         self.decls = {}
         stack = []  # (container, targets) of the open class blocks
+        skip_depth = 0
         pending = None
         seen_decl = False
         for raw in text.splitlines():
@@ -160,12 +166,22 @@ class Dump:
                     else:
                         pending = targets  # applies to the next declaration only
                 continue
+            if skip_depth:
+                if line == "}":
+                    skip_depth -= 1
+                elif line.split(" // ", 1)[0].endswith("{"):
+                    skip_depth += 1
+                continue
             if line == "}":
                 if stack:
                     stack.pop()
                 continue
             seen_decl = True
             opens = line.split(" // ", 1)[0].endswith("{")
+            if not self.klib and opens and JVM_COMPOSABLE_SINGLETONS.search(line):
+                skip_depth = 1
+                pending = None
+                continue
             targets = pending if pending is not None else (stack[-1][1] if stack else None)
             pending = None
             if opens:

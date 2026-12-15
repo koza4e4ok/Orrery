@@ -41,13 +41,22 @@
 
 ## Release flow
 
+Releases are tagged on `main`, or on a `release/X.Y.x` maintenance branch when `main` already
+carries the next minor's code (1.0.0 is cut from `v1.0.0-rc.1` on `release/1.0.x`; decision
+0012). The guard accepts a tag on `main` or on the matching `release/X.Y.x` branch;
+`release/X.Y.Z` names are release-PR head branches and do not count. Changes reach a
+maintenance branch by reviewed PR, as on `main`.
+
 1. Set `VERSION_NAME=X.Y.Z` (drop `-SNAPSHOT`) in `gradle.properties`; update `CHANGELOG.md`
    and the install snippets in `README.md` (`implementation(...)` lines and the
    version-catalog `orrery = "X.Y.Z"`).
 2. Commit: `git commit -am "release: X.Y.Z"`.
-3. Tag and push: `git tag vX.Y.Z && git push origin main vX.Y.Z`.
+3. Tag and push: `git tag vX.Y.Z && git push origin main vX.Y.Z` (on a maintenance branch,
+   merge the release PR into `release/X.Y.x` and tag its merge commit:
+   `git tag vX.Y.Z <merge-sha> && git push origin vX.Y.Z`).
 4. The `guard` job (no environment, no secrets) runs first and checks that the tag is
-   `v$VERSION_NAME` of a commit on `main` and not a `-SNAPSHOT`. Only then does the
+   `v$VERSION_NAME` of a commit on `main` or `release/X.Y.x` (pinned to the version's
+   major.minor) and not a `-SNAPSHOT`. Only then does the
    `publish` job wait for approval in the `release` environment; once approved it runs the
    release gate: `checkKotlinAbi`,
    `tools/api-compat.py --previous-of <tag>` (the dumps against the previous `v*` tag,

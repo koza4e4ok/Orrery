@@ -62,6 +62,14 @@
   announces the open month or year as a pane title, moves keyboard focus into the month and back
   to its cell, and closes the month on Escape and on the Android system back (#142).
 
+## [1.0.0] - 2026-12-15
+
+The first stable release (#89). It is `1.0.0-rc.1` unchanged: no public API, behaviour or
+dependency change since the RC, which was tested from 2026-12-01 without a break. From this
+release on the public API follows semantic versioning ([`docs/API-STABILITY.md`](docs/API-STABILITY.md)).
+Upgrading from 0.9.x: read the [0.9 to 1.0 migration guide](docs/migration/0.9-to-1.0.md);
+the full list of changes is under 1.0.0-rc.1 below.
+
 ## [1.0.0-rc.1] - 2026-11-26
 
 The release candidate of 1.0.0 (#89). It is a deliberate, one-time break against 0.9.x:

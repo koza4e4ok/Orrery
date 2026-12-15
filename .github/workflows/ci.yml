@@ -15,7 +15,7 @@ jobs:
     env:
       # Baseline of the ABI compatibility gate (tools/api-compat.py, spec 2.3): v0.9.2 while
       # the 1.0 breaks are built, v1.0.0-rc.1 from the first commit after that tag, then v1.0.0.
-      API_BASELINE_REF: v0.9.2
+      API_BASELINE_REF: v1.0.0
       # Exactly "true" or "false" (anything else fails the step). "false" = report mode: the
       # gate prints its findings and a warning annotation but does not fail the job on them.
       # "true" since the 1.0 freeze (#89 task 14): the gate is required.

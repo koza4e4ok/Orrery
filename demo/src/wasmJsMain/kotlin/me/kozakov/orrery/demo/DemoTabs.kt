@@ -400,7 +400,7 @@ internal fun StylesTab(
 }
 
 @Composable
-private fun <T> ChipRow(
+internal fun <T> ChipRow(
     options: List<T>,
     selected: T,
     label: (T) -> String,

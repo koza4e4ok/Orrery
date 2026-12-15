@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-15
+
+The first stable release (#89). It is `1.0.0-rc.1` unchanged: no public API, behaviour or
+dependency change since the RC, which was tested from 2026-12-01 without a break. From this
+release on the public API follows semantic versioning ([`docs/API-STABILITY.md`](docs/API-STABILITY.md)).
+Upgrading from 0.9.x: read the [0.9 to 1.0 migration guide](docs/migration/0.9-to-1.0.md);
+the full list of changes is under 1.0.0-rc.1 below.
+
 ## [1.0.0-rc.1] - 2026-11-26
 
 The release candidate of 1.0.0 (#89). It is a deliberate, one-time break against 0.9.x:
@@ -880,7 +888,8 @@ maxVisibleLanes = 3)` in `orrery-core` packs the events overlapping a week row
   is replaced by `decorators: List<DayDecorator>`. Migrate
   `decorator = { day -> ... }` to `decorators = listOf(DayDecorator { day -> ... })`.
 
-[Unreleased]: https://github.com/koza4e4ok/Orrery/compare/v1.0.0-rc.1...HEAD
+[Unreleased]: https://github.com/koza4e4ok/Orrery/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/koza4e4ok/Orrery/compare/v1.0.0-rc.1...v1.0.0
 [1.0.0-rc.1]: https://github.com/koza4e4ok/Orrery/compare/v0.9.2...v1.0.0-rc.1
 [0.9.2]: https://github.com/koza4e4ok/Orrery/compare/v0.9.1...v0.9.2
 [0.9.1]: https://github.com/koza4e4ok/Orrery/compare/v0.9.0...v0.9.1

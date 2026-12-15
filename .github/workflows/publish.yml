@@ -16,7 +16,10 @@ concurrency:
 
 jobs:
   # Runs before the approval prompt and without secrets: a tag that cannot be released
-  # (wrong name, SNAPSHOT, or a commit that is not on main) fails here and never asks for approval.
+  # (wrong name, SNAPSHOT, or a commit that is neither on main nor on a release/X.Y.x branch)
+  # fails here and never asks for approval. A release/X.Y.x maintenance branch carries X.Y
+  # releases cut from a tag while main moves on to the next minor (1.0.0 is cut from
+  # v1.0.0-rc.1). Only the .x names count: release/X.Y.Z are old release-PR head branches.
   guard:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -25,12 +28,17 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Release guard (tag matches VERSION_NAME, commit is on main)
+      - name: Release guard (tag matches VERSION_NAME, commit is on main or a release/X.Y.x branch)
         run: |
           version=$(grep '^VERSION_NAME=' gradle.properties | cut -d= -f2)
           case "$version" in *SNAPSHOT*) echo "refusing to publish a SNAPSHOT ($version)"; exit 1 ;; esac
           [ "$GITHUB_REF_NAME" = "v$version" ] || { echo "tag $GITHUB_REF_NAME does not match VERSION_NAME $version"; exit 1; }
-          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "$GITHUB_SHA is not on main"; exit 1; }
+          on_branch=
+          for b in origin/main $(git for-each-ref --format='%(refname:short)' 'refs/remotes/origin/release/*.x'); do
+            if git merge-base --is-ancestor "$GITHUB_SHA" "$b"; then on_branch=$b; break; fi
+          done
+          [ -n "$on_branch" ] || { echo "$GITHUB_SHA is not on main or a release/X.Y.x branch"; exit 1; }
+          echo "$GITHUB_SHA is on $on_branch"
 
   publish:
     needs: guard

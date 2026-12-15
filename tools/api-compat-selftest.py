@@ -479,7 +479,8 @@ class RepositoryLedger(unittest.TestCase):
         ids = api_compat.read_ledger_ids(self.ROOT / "docs" / "api-audit-1.0.md")
         self.assertTrue(any(i.startswith("B-") for i in ids))
         self.assertTrue(api_compat.parse_ledger_map(self.ROOT / "tools" / "api-ledger-map.tsv", ids))
-        self.assertTrue(api_compat.parse_allow_list(self.ROOT / "tools" / "api-compat-allow.txt", ids))
+        # Parses cleanly; empty since API_BASELINE_REF moved to v1.0.0 (RELEASING.md, ABI gate step 4).
+        self.assertIsInstance(api_compat.parse_allow_list(self.ROOT / "tools" / "api-compat-allow.txt", ids), list)
         allow = (self.ROOT / "tools" / "api-compat-allow.txt").read_text(encoding="utf-8")
         self.assertIn("# Generated with: python3 tools/api-compat.py --baseline-ref", allow)
 
@@ -602,6 +603,69 @@ class GitBaseline(unittest.TestCase):
         code, _, err = self.gate("--baseline-ref", "v9.9.9")
         self.assertEqual(2, code)
         self.assertIn("git fetch --no-tags --depth=1 origin refs/tags/v9.9.9:refs/tags/v9.9.9", err)
+
+
+class ComposableSingletons(unittest.TestCase):
+    """Compiler-generated JVM ComposableSingletons$* classes are ignored; real classes are not."""
+
+    SINGLETON_BLOCK = (
+        "public final class com/example/a/ComposableSingletons$CalendarsKt {\n"
+        "\tpublic static final field INSTANCE Lcom/example/a/ComposableSingletons$CalendarsKt;\n"
+        "\tpublic fun <init> ()V\n"
+        "\tpublic final fun getLambda$-1086514863$Orrery_orrery_compose ()Lkotlin/jvm/functions/Function3;\n"
+        "}\n\n"
+    )
+    REAL_CLASS = (
+        "public final class com/example/a/RealWidget {\n"
+        "\tpublic fun <init> ()V\n"
+        "}\n\n"
+    )
+    SUBSTRING_CLASS = (
+        "public final class com/example/a/MyComposableSingletonsHelper {\n"
+        "\tpublic fun <init> ()V\n"
+        "}\n\n"
+    )
+
+    def make_repo(self, baseline_jvm, head_jvm):
+        repo = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, repo)
+        api_dir = repo / "lib-a" / "api" / "android"
+        api_dir.mkdir(parents=True)
+        (repo / "tools").mkdir()
+        (repo / "tools" / "api-compat-allow.txt").write_text("# empty\n", encoding="utf-8")
+        dump = api_dir / "lib-a.api"
+        dump.write_text(baseline_jvm, encoding="utf-8")
+        git = lambda *a: subprocess.run(
+            ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *a],
+            cwd=repo, check=True, capture_output=True,
+        )
+        git("init", "-q")
+        git("add", "-A")
+        git("commit", "-q", "-m", "v1.0.0")
+        git("tag", "v1.0.0")
+        dump.write_text(head_jvm, encoding="utf-8")
+        git("add", "-A")
+        git("commit", "-q", "-m", "head")
+        return repo
+
+    def test_dropping_composable_singletons_passes_against_final_baseline(self):
+        repo = self.make_repo(self.SINGLETON_BLOCK + self.REAL_CLASS, self.REAL_CLASS)
+        code, out, err = run_gate(["--root", str(repo), "--baseline-ref", "v1.0.0", "--forbid-entries"])
+        self.assertEqual(0, code, out + err)
+        self.assertIn("lib-a: removed 0, changed 0", out)
+
+    def test_dropping_real_class_alongside_composable_singletons_still_fails(self):
+        repo = self.make_repo(self.SINGLETON_BLOCK + self.REAL_CLASS, "")
+        code, out, err = run_gate(["--root", str(repo), "--baseline-ref", "v1.0.0", "--forbid-entries"])
+        self.assertEqual(1, code, out + err)
+        self.assertIn("RealWidget", out)
+        self.assertNotIn("ComposableSingletons$CalendarsKt", out)
+
+    def test_non_synthetic_class_containing_substring_is_not_ignored(self):
+        repo = self.make_repo(self.SUBSTRING_CLASS + self.REAL_CLASS, self.REAL_CLASS)
+        code, out, err = run_gate(["--root", str(repo), "--baseline-ref", "v1.0.0", "--forbid-entries"])
+        self.assertEqual(1, code, out + err)
+        self.assertIn("MyComposableSingletonsHelper", out)
 
 
 class Workflows(unittest.TestCase):

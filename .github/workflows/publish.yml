@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   # Runs before the approval prompt and without secrets: a tag that cannot be released
-  # (wrong name, SNAPSHOT, or a commit that is not on main) fails here and never asks for approval.
+  # (wrong name, SNAPSHOT, or a commit not on main or release/X.Y.x) fails here and never asks for approval.
   guard:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -25,12 +25,24 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Release guard (tag matches VERSION_NAME, commit is on main)
+      - name: Release guard (tag matches VERSION_NAME, commit is on main or release/X.Y.x)
         run: |
           version=$(grep '^VERSION_NAME=' gradle.properties | cut -d= -f2)
           case "$version" in *SNAPSHOT*) echo "refusing to publish a SNAPSHOT ($version)"; exit 1 ;; esac
-          [ "$GITHUB_REF_NAME" = "v$version" ] || { echo "tag $GITHUB_REF_NAME does not match VERSION_NAME $version"; exit 1; }
-          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "$GITHUB_SHA is not on main"; exit 1; }
+          printf '%s\n' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$' \
+            || { echo "bad VERSION_NAME $version"; exit 1; }
+          [ "$GITHUB_REF_NAME" = "v$version" ] \
+            || { echo "tag $GITHUB_REF_NAME does not match VERSION_NAME $version"; exit 1; }
+          mm=$(printf '%s' "$version" | sed -E 's/^([0-9]+\.[0-9]+)\..*/\1/')
+          on_branch=
+          for b in refs/remotes/origin/main "refs/remotes/origin/release/$mm.x"; do
+            if git rev-parse --verify --quiet "$b^{commit}" >/dev/null \
+               && git merge-base --is-ancestor "$GITHUB_SHA" "$b"; then
+              on_branch=$b; break
+            fi
+          done
+          [ -n "$on_branch" ] || { echo "$GITHUB_SHA is not on main or release/$mm.x"; exit 1; }
+          echo "$GITHUB_SHA is on $on_branch"
 
   publish:
     needs: guard

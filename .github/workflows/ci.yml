@@ -95,7 +95,10 @@ jobs:
           if grep -ril --include='*.pom' --include='*.module' glance "$repo"; then echo "a published orrery-* artifact mentions Glance"; exit 1; fi
       - name: Check a v* tag publish includes orrery-widget and skips :sample (same command as publish.yml)
         run: |
-          ./gradlew publishToMavenCentral --dry-run | tee publish-plan.txt
+          # Strip -SNAPSHOT so the dry run exercises the non-SNAPSHOT v* tag publish path
+          # (Vanniktech requires mavenCentral credentials even on --dry-run for SNAPSHOT versions).
+          v=$(grep '^VERSION_NAME=' gradle.properties | cut -d= -f2)
+          ./gradlew publishToMavenCentral "-PVERSION_NAME=${v%-SNAPSHOT}" --dry-run | tee publish-plan.txt
           grep -q ':orrery-compose:publish' publish-plan.txt || { echo "dry run planned no orrery-compose publish"; exit 1; }
           grep -q ':orrery-widget:publish' publish-plan.txt || { echo "dry run planned no orrery-widget publish"; exit 1; }
           grep -q ':orrery-views:publish' publish-plan.txt || { echo "dry run planned no orrery-views publish"; exit 1; }

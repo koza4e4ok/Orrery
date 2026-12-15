@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   # Runs before the approval prompt and without secrets: a tag that cannot be released
-  # (wrong name, SNAPSHOT, or a commit that is not on main) fails here and never asks for approval.
+  # (wrong name, SNAPSHOT, or a commit not on main or release/X.Y.x) fails here and never asks for approval.
   guard:
     runs-on: ubuntu-latest
     timeout-minutes: 10

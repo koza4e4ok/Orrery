@@ -158,11 +158,11 @@ The library ships these artifacts on **Maven Central** under the group
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("me.kozakov.orrery:orrery-compose:1.0.0-rc.1")
+    implementation("me.kozakov.orrery:orrery-compose:1.0.0")
     // Optional DayInfoProvider modules:
-    implementation("me.kozakov.orrery:orrery-lunar:1.0.0-rc.1")
-    implementation("me.kozakov.orrery:orrery-calendars:1.0.0-rc.1")
-    implementation("me.kozakov.orrery:orrery-holidays:1.0.0-rc.1")
+    implementation("me.kozakov.orrery:orrery-lunar:1.0.0")
+    implementation("me.kozakov.orrery:orrery-calendars:1.0.0")
+    implementation("me.kozakov.orrery:orrery-holidays:1.0.0")
 }
 ```
 
@@ -171,7 +171,7 @@ Using a [version catalog](https://docs.gradle.org/current/userguide/version_cata
 
 ```toml
 [versions]
-orrery = "1.0.0-rc.1"
+orrery = "1.0.0"
 
 [libraries]
 orrery-compose   = { module = "me.kozakov.orrery:orrery-compose",   version.ref = "orrery" }
@@ -232,15 +232,14 @@ demonstrating all four picker dialogs.
 
 ## Stability and compatibility
 
-`1.0.0-rc.1` is the release candidate of 1.0: from 1.0.0 the stable public API follows
-semantic versioning ([API-STABILITY.md](docs/API-STABILITY.md)), and until then only a new
-RC can change it. Every change is listed in the [CHANGELOG](CHANGELOG.md). CI checks the
+From 1.0.0 the stable public API follows semantic versioning
+([API-STABILITY.md](docs/API-STABILITY.md)). Every change is listed in the [CHANGELOG](CHANGELOG.md). CI checks the
 public API with Kotlin's ABI validation (`checkKotlinAbi`) and compares it with the last
 release, so API changes are always deliberate.
 
 | Orrery | Kotlin | Compose Multiplatform | Compose BOM (Android) | kotlinx-datetime | Android `compileSdk` |
 | --- | --- | --- | --- | --- | --- |
-| 1.0.0-rc.1 | 2.4.21 | 1.12.2 | 2026.11.01 | 0.8.0 | 37.1 |
+| 1.0.0-rc.1, 1.0.0 | 2.4.21 | 1.12.2 | 2026.11.01 | 0.8.0 | 37.1 |
 | 0.7.0 – 0.9.2 | 2.4.21 | 1.12.2 | 2026.09.00 | 0.8.0 | 37 |
 | 0.6.0 | 2.4.0 | 1.11.1 | 2026.06.01 | 0.8.0 | 36 |
 

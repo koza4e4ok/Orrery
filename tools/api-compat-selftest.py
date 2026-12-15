@@ -479,7 +479,8 @@ class RepositoryLedger(unittest.TestCase):
         ids = api_compat.read_ledger_ids(self.ROOT / "docs" / "api-audit-1.0.md")
         self.assertTrue(any(i.startswith("B-") for i in ids))
         self.assertTrue(api_compat.parse_ledger_map(self.ROOT / "tools" / "api-ledger-map.tsv", ids))
-        self.assertTrue(api_compat.parse_allow_list(self.ROOT / "tools" / "api-compat-allow.txt", ids))
+        # Parses cleanly; empty since API_BASELINE_REF moved to v1.0.0-rc.1 (RELEASING.md, ABI gate step 2).
+        self.assertIsInstance(api_compat.parse_allow_list(self.ROOT / "tools" / "api-compat-allow.txt", ids), list)
         allow = (self.ROOT / "tools" / "api-compat-allow.txt").read_text(encoding="utf-8")
         self.assertIn("# Generated with: python3 tools/api-compat.py --baseline-ref", allow)
 

@@ -64,6 +64,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -622,10 +623,23 @@ private fun DefaultDayContent(
                         colorArgb = info.colorArgb,
                         isHoliday = info.isHoliday,
                     )
+                val labelStyle = MaterialTheme.typography.labelSmall
+                val labelPadding = 2.dp
+                // Only the one width below is needed; the remembered result is the cache.
+                val textMeasurer = rememberTextMeasurer(cacheSize = 0)
+                val labelPaddingPx = with(LocalDensity.current) { labelPadding.roundToPx() }
+                // The narrowest useful label: its first three characters and an ellipsis.
+                val minLabelWidth =
+                    remember(label, labelStyle, textMeasurer, labelPaddingPx) {
+                        val prefix = minimumVisibleLabel(label)
+                        textMeasurer.measure(prefix, labelStyle, maxLines = 1, softWrap = false).size.width +
+                            2 * labelPaddingPx
+                    }
                 Text(
                     text = label,
-                    modifier = Modifier.padding(horizontal = 2.dp),
-                    style = MaterialTheme.typography.labelSmall,
+                    // A cell too narrow for that hides the label; the day's description still says it.
+                    modifier = Modifier.hideWhenNarrowerThan(minLabelWidth).padding(horizontal = labelPadding),
+                    style = labelStyle,
                     color = resolvedLabelColor,
                     textAlign = TextAlign.Center,
                     overflow = TextOverflow.Ellipsis,

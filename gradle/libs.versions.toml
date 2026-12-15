@@ -23,15 +23,15 @@ icu4j = "79.1"
 # targetSdk takes compile-sdk alone.
 compile-sdk = "37"
 compile-sdk-minor = "1"
-ktlint-gradle = "14.2.0"
+ktlint-gradle = "15.0.1"
 # Stay on the detekt 2.0 alpha line: there is no stable 2.x release yet (#35). The latest
 # stable, 1.23.8, depends on Kotlin 2.0.21. Tried here with its Kotlin artifacts pinned
 # to 2.0.21, it reports 29 findings on code the alpha passes (#13).
 # 2.0.0-alpha.7 is built against kotlin-compiler 2.4.10.
-detekt = "2.0.0-alpha.7"
+detekt = "2.0.0-alpha.8"
 maven-publish = "0.37.0"
 klibs-io-notifier = "0.0.1"
-dokka = "2.3.0"
+dokka = "2.3.1"
 roborazzi = "1.81.0"
 # androidx.benchmark libraries and the androidx.baselineprofile Gradle plugin release together.
 # 1.5.0 is the latest stable; its release notes drop the android.newDsl=false requirement on AGP 9.

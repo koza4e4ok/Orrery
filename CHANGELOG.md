@@ -4,6 +4,16 @@
 
 ### Added
 
+- New module `me.kozakov.orrery:orrery-views` (Android only, #141): `OrreryCalendarView`, the
+  month calendar as an Android View for XML layouts, built on `orrery-compose`. It is
+  configured with `orrery*` XML attributes (strict ISO `yyyy-MM-dd` dates) or Kotlin/Java
+  properties, offers single, range, multi, week and month selection, Java-friendly listeners
+  and `(year, month, dayOfMonth)` overloads, and keeps its selection and visible month across
+  configuration changes. Like `orrery-compose` it needs `minSdk` 24 and `compileSdk` 37.1;
+  on API 24 and 25 enable core library desugaring (kotlinx-datetime). The header has a Today
+  button, on by default and configurable via `showTodayButton` / `app:orreryShowTodayButton`;
+  it shows while another month is visible and today is within the date range. The view hosts
+  Compose, so a View-only app that adds it also pulls in the Compose runtime (ADR 0010).
 - Sample: a Zoom tab in the Android sample and the web demo shows the year ↔ month zoom, with a
   visible "Year" back control; the `:baselineprofile` module adds the zoom to the baseline
   profile journeys and a `YearMonthZoomBenchmark` macrobenchmark (`FrameTimingMetric`),

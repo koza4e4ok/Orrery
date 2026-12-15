@@ -2,13 +2,11 @@
 
 ## Supported versions
 
-Security fixes go to the latest release line. Once 1.0 is out, that is the latest 1.x release;
-until then it is the latest 0.9.x release.
+Security fixes go to the latest release line, the latest 1.x release.
 
 | Version | Supported |
 | ------- | --------- |
-| Latest release (1.x once released) | Yes |
-| 0.9.x (until 1.0.0 is released) | Yes |
+| Latest 1.x release | Yes |
 | Older | No |
 
 ## Reporting a vulnerability

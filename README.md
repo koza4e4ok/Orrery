@@ -127,7 +127,7 @@ The sample's Glance month and agenda widgets, drawn by `renderCalendarSnapshot`:
 | Heatmap | ✅ | ✅ | – |
 | Lunar, Hijri, Persian, public holidays | ✅ optional modules | – | – |
 | Home-screen widget and share-image snapshots | Experimental `orrery-widget`: month, week and agenda bitmaps ([guide](docs/guide/widgets-and-snapshots.md)) | – | – |
-| Maturity | 1.0 release candidate, new | Mature, widely used | First-party |
+| Maturity | 1.0, new | Mature, widely used | First-party |
 
 Choose kizitonwose/Calendar if you need Android Views, Kotlin/JS or a long track
 record, and Material 3's picker if a standard dialog is all you need. Orrery is for
@@ -256,7 +256,7 @@ These are the versions each release was built against. From 1.0.0-rc.1, Android 
 > From 1.0, [API-STABILITY.md](docs/API-STABILITY.md) describes what is stable and how CI
 > keeps it compatible.
 
-> **Snapshots:** development builds are published as `0.9.2-SNAPSHOT` to the Central
+> **Snapshots:** development builds are published as `X.Y.Z-SNAPSHOT` versions to the Central
 > snapshots repository. To use them, add
 > `maven("https://central.sonatype.com/repository/maven-snapshots/")` to your repositories
 > and depend on the `-SNAPSHOT` version.

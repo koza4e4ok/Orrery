@@ -117,7 +117,7 @@ The sample's Glance month and agenda widgets, drawn by `renderCalendarSnapshot`:
 | | Orrery | [kizitonwose/Calendar](https://github.com/kizitonwose/Calendar) | Material 3 `DatePicker` |
 | --- | --- | --- | --- |
 | Platforms | Android, iOS, Desktop, Web (Wasm) | Android, iOS, Desktop, Web (JS and Wasm) | Android, plus Compose Multiplatform |
-| Android Views | Compose only | ✅ View and Compose artifacts | ✅ `MaterialDatePicker` |
+| Android Views | `orrery-views` (1.1): the month calendar as an XML View ([guide](docs/migration/from-calendarview-views.md)) | ✅ View and Compose artifacts | ✅ `MaterialDatePicker` |
 | Month, week and year layouts | ✅ | ✅ | Month picker only |
 | Ready-made day cells | ✅ `DefaultDay`, decorators, style presets | You design the cells (by design) | Fixed Material look |
 | Selection | Built in and validated: single, range (min/max), multi, week, month, drag-to-select | You implement it on top of the day cells | Single or range |
@@ -147,6 +147,7 @@ The library ships these artifacts on **Maven Central** under the group
 | `me.kozakov.orrery:orrery-calendars` | Hijri (Umm al-Qura, tabular) and Persian calendars as DayInfoProviders |
 | `me.kozakov.orrery:orrery-holidays` | Rule-based public holidays for US, GB, DE and UA as a DayInfoProvider |
 | `me.kozakov.orrery:orrery-widget` | **Experimental (`@ExperimentalOrreryApi`, #89).** Headless calendar snapshots for app widgets and share images |
+| `me.kozakov.orrery:orrery-views` | From 1.1.0, Android only. `OrreryCalendarView`: the month calendar as an Android View for XML layouts and Java ([guide](docs/migration/from-calendarview-views.md)) |
 
 > **Multiplatform:** `orrery-compose` also publishes Desktop (JVM), iOS
 > and Web (`wasmJs`) variants. In a Kotlin Multiplatform project, add it to
@@ -163,6 +164,16 @@ dependencies {
     implementation("me.kozakov.orrery:orrery-lunar:1.0.0-rc.1")
     implementation("me.kozakov.orrery:orrery-calendars:1.0.0-rc.1")
     implementation("me.kozakov.orrery:orrery-holidays:1.0.0-rc.1")
+}
+```
+
+An Android app built with Views and XML layouts uses `orrery-views` (from 1.1.0) instead
+of `orrery-compose`; it brings `orrery-compose` and the Compose runtime with it:
+
+```kotlin
+// app/build.gradle.kts
+dependencies {
+    implementation("me.kozakov.orrery:orrery-views:1.1.0")
 }
 ```
 

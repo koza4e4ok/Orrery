@@ -4,10 +4,12 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
 import kotlinx.datetime.YearMonth
+import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.time.format.TextStyle
 import java.util.Locale
 
 internal actual object PlatformDateFormat {
@@ -17,6 +19,12 @@ internal actual object PlatformDateFormat {
         dayOfWeek: DayOfWeek,
         narrow: Boolean,
     ): String = dayOfWeek.displayName(narrow, Locale.getDefault())
+
+    actual fun weekdayFullName(dayOfWeek: DayOfWeek): String =
+        java.time.DayOfWeek.of(dayOfWeek.isoDayNumber).getDisplayName(
+            TextStyle.FULL_STANDALONE,
+            Locale.getDefault(),
+        )
 
     actual fun monthName(
         month: Month,

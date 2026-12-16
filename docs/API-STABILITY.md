@@ -12,8 +12,9 @@ Coming from 0.9.x? 1.0.0 itself is a one-time break; see the
 ## What is covered
 
 The promise covers the **stable** public declarations of Orrery's own modules:
-`orrery-core`, `orrery-compose`, `orrery-lunar`, `orrery-calendars`, `orrery-holidays` and
-`orrery-widget` (which has no stable declarations in 1.0.x, see below).
+`orrery-core`, `orrery-compose`, `orrery-lunar`, `orrery-calendars`, `orrery-holidays`,
+`orrery-views` (from 1.1.0; every public declaration, including its XML attributes, is
+stable) and `orrery-widget` (which has no stable declarations in 1.0.x, see below).
 
 A declaration is stable unless it carries one of the two opt-in markers from
 `orrery-core` (package `me.kozakov.orrery`):

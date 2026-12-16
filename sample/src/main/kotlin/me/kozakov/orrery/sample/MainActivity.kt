@@ -1,5 +1,6 @@
 package me.kozakov.orrery.sample
 
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Edit
@@ -58,6 +60,9 @@ private enum class Destination(
     Almanac("Almanac", Icons.Filled.Star),
     Pickers("Pickers", Icons.Filled.Edit),
     Zoom("Zoom", Icons.Filled.Search),
+
+    // Opens ViewsDemoActivity: OrreryCalendarView in an XML layout (#141).
+    ViewsXml("Views (XML)", Icons.AutoMirrored.Filled.List),
 }
 
 @Composable
@@ -88,7 +93,13 @@ private fun SampleApp() {
                     Destination.entries.forEachIndexed { index, destination ->
                         NavigationBarItem(
                             selected = screen == index,
-                            onClick = { screen = index },
+                            onClick = {
+                                if (destination == Destination.ViewsXml) {
+                                    context.startActivity(Intent(context, ViewsDemoActivity::class.java))
+                                } else {
+                                    screen = index
+                                }
+                            },
                             // The label names the tab; an icon description would make TalkBack say it twice.
                             icon = { Icon(destination.icon, contentDescription = null) },
                             // One line that shrinks at large font scales instead of breaking mid-word.

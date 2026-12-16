@@ -4,7 +4,9 @@ package me.kozakov.orrery.demo
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,13 +15,15 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.lightColorScheme
@@ -80,6 +84,10 @@ internal enum class DemoTab(
     Agenda("Agenda", Color(0xFF64B5F6)),
     Schedule("Schedule", Color(0xFF81C784)),
     Stays("Stays", Color(0xFFFFB74D)),
+    Trips("Trips", Color(0xFF4DB6AC)),
+    Pickers("Pickers", Color(0xFFF06292)),
+    Habits("Habits", Color(0xFFAED581)),
+    Almanac("Almanac", Color(0xFFA1887F)),
     Styles("Styles", Color(0xFFE57373)),
     Zoom("Zoom", Color(0xFFBA68C8)),
 }
@@ -138,6 +146,15 @@ internal class DemoUiState(
     var density: CalendarDensity by mutableStateOf(CalendarDensity.Comfortable)
     var workWeekOnly: Boolean by mutableStateOf(false)
     var showPicker: Boolean by mutableStateOf(false)
+    var tripMode: TripMode by mutableStateOf(TripMode.Range)
+    var stayRules: Boolean by mutableStateOf(true)
+    var habit: DemoHabit by mutableStateOf(DemoHabit.Water)
+    var almanacSystem: AlmanacSystem by mutableStateOf(AlmanacSystem.Lunar)
+    var almanacMode: AlmanacSelection by mutableStateOf(AlmanacSelection.Single)
+    var pickedDate: String? by mutableStateOf(null)
+    var pickedRange: String? by mutableStateOf(null)
+    var pickedDateTime: String? by mutableStateOf(null)
+    var pickedMonth: String? by mutableStateOf(null)
 
     /** Back-to-back bookings on the Stays tab: one guest checks out, the next checks in. */
     val turnoverDates: Set<LocalDate> =
@@ -223,7 +240,9 @@ private fun rememberDemoUiState(today: LocalDate): DemoUiState {
  * series, a collapsible Month / TwoWeeks / Week calendar over the agenda, a working-hours
  * Day / Week schedule with stacked overlaps and drag-to-create / move / resize, hotel stays
  * with split check-in / check-out days, and the style presets under a two-week strip with a
- * Mon–Fri filter, and a year overview that zooms into a tapped month and back.
+ * Mon–Fri filter, and a year overview that zooms into a tapped month and back. Also a
+ * vertical trip planner with week / month stays, the picker dialogs, habit rings and
+ * heatmaps, and an almanac with lunar, Hijri and Persian dates.
  */
 @Composable
 internal fun DemoApp(
@@ -246,17 +265,10 @@ internal fun DemoApp(
         }
 
         Scaffold(
-            topBar = { DemoTopBar(platform) },
-            bottomBar = {
-                NavigationBar {
-                    DemoTab.entries.forEach { entry ->
-                        NavigationBarItem(
-                            selected = ui.tab == entry,
-                            onClick = { ui.tab = entry },
-                            icon = { Box(Modifier.size(12.dp).background(entry.color, CircleShape)) },
-                            label = { Text(entry.label) },
-                        )
-                    }
+            topBar = {
+                Column {
+                    DemoTopBar(platform)
+                    DemoTabRow(ui)
                 }
             },
         ) { padding ->
@@ -266,6 +278,10 @@ internal fun DemoApp(
                     DemoTab.Agenda -> AgendaTab(ui, eventsOn)
                     DemoTab.Schedule -> ScheduleTab(ui, eventsOn, now)
                     DemoTab.Stays -> StaysTab(ui)
+                    DemoTab.Trips -> TripsTab(ui)
+                    DemoTab.Pickers -> PickersTab(ui)
+                    DemoTab.Habits -> HabitsTab(ui)
+                    DemoTab.Almanac -> AlmanacTab(ui)
                     DemoTab.Styles -> StylesTab(ui, eventsOn)
                     DemoTab.Zoom -> ZoomTab(ui)
                 }
@@ -293,6 +309,27 @@ private fun DemoTopBar(platform: String) {
                 "  on $platform",
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/** Every tab in a scrollable row: ten tabs do not fit a phone-width bottom bar. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DemoTabRow(ui: DemoUiState) {
+    PrimaryScrollableTabRow(selectedTabIndex = ui.tab.ordinal, edgePadding = 8.dp) {
+        DemoTab.entries.forEach { entry ->
+            Tab(
+                selected = ui.tab == entry,
+                onClick = { ui.tab = entry },
+                text = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(8.dp).background(entry.color, CircleShape))
+                        Spacer(Modifier.width(6.dp))
+                        Text(entry.label)
+                    }
+                },
             )
         }
     }

@@ -24,6 +24,8 @@ kotlin {
         wasmJsMain.dependencies {
             implementation(project(":orrery-compose"))
             implementation(project(":orrery-holidays"))
+            implementation(project(":orrery-lunar"))
+            implementation(project(":orrery-calendars"))
             implementation(libs.cmp.foundation)
             implementation(libs.cmp.material3)
         }

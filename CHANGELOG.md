@@ -47,6 +47,13 @@
 
 ### Changed
 
+- Demo: on a large screen the [web demo](https://koza4e4ok.github.io/Orrery/demo/) shows at a
+  phone's size (412 × 915) in a device frame instead of filling the browser window; on a phone
+  it is still full screen. New tabs show more of the library: Trips (`VerticalCalendar` with
+  sticky month headers, range / week / month stays and stay rules), Pickers (the date, range,
+  date-time and month picker dialogs), Habits (progress rings, `HeatmapCalendar` and
+  `HeatmapMonth`) and Almanac (`orrery-lunar` and `orrery-calendars` day labels, every selection
+  mode and a `MonthYearPicker` jump). The tabs moved from the bottom bar to a scrollable tab row.
 - Build: Kotlin 2.5.0 and Compose Multiplatform 1.13.0 (material3 1.13.0) (#187).
 - ABI: Kotlin 2.5 no longer generates the `ComposableSingletons$CalendarsKt`,
   `ComposableSingletons$CollapsibleCalendarScaffoldKt`, `ComposableSingletons$HeatmapCalendarKt`

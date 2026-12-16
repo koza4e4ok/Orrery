@@ -382,13 +382,15 @@ class StylesSnapshotTest {
                             color = numberColor,
                             maxLines = 1,
                         )
-                        Text(
-                            text = info.label,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = subtitleColor,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                        info.label?.let { subtitle ->
+                            Text(
+                                text = subtitle,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = subtitleColor,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                     if (bars.isNotEmpty()) {
                         Column(

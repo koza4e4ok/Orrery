@@ -90,8 +90,8 @@ private val GalaxyLightPalette =
         selectedContainer = Color.White,
         selectedContent = Color(0xFF00695C),
         inRangeContainer = Color.White.copy(alpha = 0.22f),
-        // All three planet hues exceed 3.0:1 non-text contrast against #00695C.
-        planetColors = listOf(Color(0xFFDCE775), Color(0xFF80D8FF), Color(0xFFF48FB1)),
+        // All three planet hues exceed 3.0:1 non-text contrast against #00695C (4.95, 4.15, 4.10).
+        planetColors = listOf(Color(0xFFDCE775), Color(0xFF80D8FF), Color(0xFFF8BBD0)),
     )
 
 private val GalaxyDarkPalette =

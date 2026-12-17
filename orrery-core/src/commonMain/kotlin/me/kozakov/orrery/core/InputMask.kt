@@ -21,7 +21,6 @@ private const val ISO_DATE_LENGTH = 10
 private const val ISO_MONTH_LENGTH = 7
 private const val ISO_YEAR_DIGITS = 4
 private const val ISO_FIELD_DIGITS = 2
-private const val FEBRUARY = 2
 
 internal enum class InputField(
     val letter: Char,
@@ -369,17 +368,7 @@ internal fun readNumber(
     return value
 }
 
-internal fun isLeapYear(year: Int): Boolean = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
-
-internal fun daysInMonth(
-    year: Int,
-    month: Int,
-): Int =
-    when (month) {
-        FEBRUARY -> if (isLeapYear(year)) 29 else 28
-        4, 6, 9, 11 -> 30
-        else -> 31
-    }
+// isLeapYear and daysInMonth are shared with RecurrenceExpansion.kt.
 
 /** Whether the fields name a real Gregorian date in years 1..9999, checked without exceptions. */
 internal fun isValidInputDate(

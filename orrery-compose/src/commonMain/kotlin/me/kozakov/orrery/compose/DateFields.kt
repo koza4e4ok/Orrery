@@ -1,4 +1,5 @@
 @file:Suppress("TooManyFunctions") // Four public field variants share one private implementation.
+@file:OptIn(InternalOrreryApi::class) // The picker dialogs are shared with orrery-views.
 
 package me.kozakov.orrery.compose
 
@@ -46,6 +47,7 @@ import androidx.compose.ui.text.style.TextDirection
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 import me.kozakov.orrery.ExperimentalOrreryApi
+import me.kozakov.orrery.InternalOrreryApi
 import me.kozakov.orrery.core.DateInputPattern
 import me.kozakov.orrery.core.DateInputValidation
 import me.kozakov.orrery.core.DisabledDates
@@ -518,35 +520,15 @@ private fun DateFieldImpl(
         shape = shape,
     )
     if (pickerOpen) {
-        val pickerState =
-            rememberOrreryDatePickerState(
-                initialDate = state.value,
-                initialDisplayedMonth = (state.value ?: today).let { YearMonth(it.year, it.month) },
-                yearRange = pickerYearRange(state),
-                disabledDates = remember(state.minDate, state.maxDate, state.disabledDates) { pickerDisabled(state) },
-            )
-        OrreryDatePickerDialog(
-            onDismissRequest = { pickerOpen = false },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val picked = pickerState.selectedDate
-                        pickerOpen = false
-                        if (picked != null) {
-                            val before = state.value
-                            state.setDate(picked)
-                            if (state.value != before) onDateChange?.invoke(state.value)
-                        }
-                    },
-                    enabled = pickerState.selectedDate != null,
-                ) { Text(strings.pickerConfirm) }
-            },
-            state = pickerState,
-            dismissButton = { TextButton(onClick = { pickerOpen = false }) { Text(strings.pickerDismiss) } },
-            colors = pickerDayColors,
-            shapes = pickerDayShapes,
+        DateFieldPickerDialog(
+            state = state,
+            onClose = { pickerOpen = false },
+            onDateChange = onDateChange,
+            strings = strings,
+            pickerStrings = pickerStrings,
+            pickerDayColors = pickerDayColors,
+            pickerDayShapes = pickerDayShapes,
             today = today,
-            strings = pickerStrings,
         )
     }
 }
@@ -623,34 +605,107 @@ private fun MonthFieldImpl(
         shape = shape,
     )
     if (pickerOpen) {
-        val range = monthPickerRange(state)
-        val pickerState =
-            rememberOrreryMonthPickerState(
-                initialSelectedMonth = state.value?.takeIf { it in range },
-                range = range,
-            )
-        OrreryMonthPickerDialog(
-            onDismissRequest = { pickerOpen = false },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val picked = pickerState.selectedMonth
-                        pickerOpen = false
-                        if (picked != null) {
-                            val before = state.value
-                            state.setMonth(picked)
-                            if (state.value != before) onMonthChange?.invoke(state.value)
-                        }
-                    },
-                    enabled = pickerState.selectedMonth != null,
-                ) { Text(strings.pickerConfirm) }
-            },
-            state = pickerState,
-            dismissButton = { TextButton(onClick = { pickerOpen = false }) { Text(strings.pickerDismiss) } },
+        MonthFieldPickerDialog(
+            state = state,
+            onClose = { pickerOpen = false },
+            onMonthChange = onMonthChange,
+            strings = strings,
+            pickerStrings = pickerStrings,
             today = today,
-            strings = pickerStrings,
         )
     }
+}
+
+/**
+ * The date field's built-in picker: confirming sets [state] to the picked date and reports a
+ * changed value to [onDateChange]; confirming or dismissing calls [onClose]. Shared with
+ * orrery-views, which owns the open flag itself.
+ */
+@OptIn(ExperimentalOrreryApi::class)
+@Suppress("LongParameterList")
+@InternalOrreryApi
+@Composable
+public fun DateFieldPickerDialog(
+    state: OrreryDateFieldState,
+    onClose: () -> Unit,
+    onDateChange: ((LocalDate?) -> Unit)?,
+    strings: DateFieldStrings,
+    pickerStrings: DatePickerStrings,
+    pickerDayColors: CalendarDayColors,
+    pickerDayShapes: CalendarDayShapes,
+    today: LocalDate,
+) {
+    val pickerState =
+        rememberOrreryDatePickerState(
+            initialDate = state.value,
+            initialDisplayedMonth = (state.value ?: today).let { YearMonth(it.year, it.month) },
+            yearRange = pickerYearRange(state),
+            disabledDates = remember(state.minDate, state.maxDate, state.disabledDates) { pickerDisabled(state) },
+        )
+    OrreryDatePickerDialog(
+        onDismissRequest = { onClose() },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val picked = pickerState.selectedDate
+                    onClose()
+                    if (picked != null) {
+                        val before = state.value
+                        state.setDate(picked)
+                        if (state.value != before) onDateChange?.invoke(state.value)
+                    }
+                },
+                enabled = pickerState.selectedDate != null,
+            ) { Text(strings.pickerConfirm) }
+        },
+        state = pickerState,
+        dismissButton = { TextButton(onClick = { onClose() }) { Text(strings.pickerDismiss) } },
+        colors = pickerDayColors,
+        shapes = pickerDayShapes,
+        today = today,
+        strings = pickerStrings,
+    )
+}
+
+/** The month field's built-in picker, like [DateFieldPickerDialog]. */
+@OptIn(ExperimentalOrreryApi::class)
+@InternalOrreryApi
+@Composable
+public fun MonthFieldPickerDialog(
+    state: OrreryMonthFieldState,
+    onClose: () -> Unit,
+    onMonthChange: ((YearMonth?) -> Unit)?,
+    strings: MonthFieldStrings,
+    pickerStrings: MonthPickerStrings,
+    today: LocalDate,
+) {
+    val range = monthPickerRange(state)
+    val pickerState =
+        rememberOrreryMonthPickerState(
+            initialSelectedMonth = state.value?.takeIf { it in range },
+            range = range,
+        )
+    OrreryMonthPickerDialog(
+        onDismissRequest = { onClose() },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val picked = pickerState.selectedMonth
+                    onClose()
+                    if (picked != null) {
+                        val before = state.value
+                        state.setMonth(picked)
+                        if (state.value != before) onMonthChange?.invoke(state.value)
+                    }
+                },
+                enabled = pickerState.selectedMonth != null,
+            ) { Text(strings.pickerConfirm) }
+        },
+        state = pickerState,
+        dismissButton = { TextButton(onClick = { onClose() }) { Text(strings.pickerDismiss) } },
+        today = today,
+        strings = pickerStrings,
+    )
 }
 
 @OptIn(ExperimentalOrreryApi::class)

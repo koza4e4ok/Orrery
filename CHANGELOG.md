@@ -24,6 +24,19 @@
   error message via `error()`. `DateMaskVisualTransformation`, `DateFieldDefaults`,
   `DateFieldStrings` and `MonthFieldStrings` support custom fields. New strings in all six
   locales.
+- Experimental (`@ExperimentalOrreryApi`) date and month input fields for XML layouts in
+  `orrery-views` (#198): `OrreryDateInputView` and `OrreryMonthInputView` wrap the Compose
+  fields and take their colours from the context's theme like `OrreryCalendarView`. XML
+  attributes `orreryLabel`, `orreryPattern`, `orreryMinDate` / `orreryMaxDate` (strict ISO
+  `yyyy-MM-dd`), `orreryMinMonth` / `orreryMaxMonth` (`yyyy-MM`), `orreryShowPickerButton`,
+  `orreryFieldStyle` (`outlined`, `filled`), `orreryInputEnabled` and `orreryImeAction`
+  (`done`, `next`, `unspecified`); a malformed value fails inflation naming the attribute.
+  Java-friendly `fun interface` listeners for value changes, the picker button and the IME
+  action, `(year, month, dayOfMonth)` / `(year, month)` overloads, and `openPicker()` /
+  `dismissPicker()` for the built-in picker dialog. With an `android:id` the typed digits and
+  an open picker survive configuration changes; a corrupt saved state restores an empty
+  field. `orreryMinDate` and `orreryMaxDate` are now declared once at the top level of
+  `attrs.xml` and shared with `OrreryCalendarView` (no change for layouts).
 - New module `me.kozakov.orrery:orrery-views` (Android only, #141): `OrreryCalendarView`, the
   month calendar as an Android View for XML layouts, built on `orrery-compose`. It is
   configured with `orrery*` XML attributes (strict ISO `yyyy-MM-dd` dates) or Kotlin/Java

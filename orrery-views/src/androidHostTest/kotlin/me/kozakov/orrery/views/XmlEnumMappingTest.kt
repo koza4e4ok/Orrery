@@ -1,6 +1,9 @@
+@file:OptIn(ExperimentalOrreryApi::class)
+
 package me.kozakov.orrery.views
 
 import kotlinx.datetime.DayOfWeek
+import me.kozakov.orrery.ExperimentalOrreryApi
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -19,6 +22,8 @@ class XmlEnumMappingTest {
             "orrerySelectionMode" to OrrerySelectionMode.entries.associate { it.name.xmlName() to it.xmlValue },
             "orreryStylePreset" to OrreryStylePreset.entries.associate { it.name.xmlName() to it.xmlValue },
             "orreryDensity" to OrreryDensity.entries.associate { it.name.xmlName() to it.xmlValue },
+            "orreryFieldStyle" to OrreryFieldStyle.entries.associate { it.name.xmlName() to it.xmlValue },
+            "orreryImeAction" to OrreryImeAction.entries.associate { it.name.xmlName() to it.xmlValue },
         )
 
     @Test

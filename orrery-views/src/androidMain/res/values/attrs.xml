@@ -1,7 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- XML attributes of OrreryCalendarView (#141, design section 3.2). Public contract from
-     1.1.0: renaming an attribute or an enum value is a breaking change. -->
+<!-- XML attributes of OrreryCalendarView (#141, design section 3.2) and of OrreryDateInputView
+     and OrreryMonthInputView (#198). Public contract from 1.1.0: renaming an attribute or an
+     enum value is a breaking change. Attributes used by more than one view are declared once
+     at the top level and referenced by name in each styleable. -->
 <resources>
+    <!-- Earliest selectable or accepted date, strict ISO yyyy-MM-dd; a malformed value fails
+         inflation with IllegalArgumentException. -->
+    <attr name="orreryMinDate" format="string" />
+    <!-- Latest selectable or accepted date, strict ISO yyyy-MM-dd. -->
+    <attr name="orreryMaxDate" format="string" />
+    <!-- Input field label; unset uses the localized default. -->
+    <attr name="orreryLabel" format="string" />
+    <!-- Input pattern override in java.time style (e.g. "yyyy-MM-dd"); unset uses the current
+         locale's numeric format. -->
+    <attr name="orreryPattern" format="string" />
+    <!-- Calendar button that opens the picker dialog (default true). -->
+    <attr name="orreryShowPickerButton" format="boolean" />
+    <!-- Text field look. -->
+    <attr name="orreryFieldStyle" format="enum">
+        <enum name="outlined" value="0" />
+        <enum name="filled" value="1" />
+    </attr>
+    <!-- Whether the user can edit the field and open the picker (default true). -->
+    <attr name="orreryInputEnabled" format="boolean" />
+    <!-- Keyboard action key (default done). -->
+    <attr name="orreryImeAction" format="enum">
+        <enum name="done" value="0" />
+        <enum name="next" value="1" />
+        <enum name="unspecified" value="2" />
+    </attr>
+    <!-- Earliest accepted month, strict ISO yyyy-MM. -->
+    <attr name="orreryMinMonth" format="string" />
+    <!-- Latest accepted month, strict ISO yyyy-MM. -->
+    <attr name="orreryMaxMonth" format="string" />
+
     <declare-styleable name="OrreryCalendarView">
         <!-- First column of each week row; "locale" follows the default locale. -->
         <attr name="orreryFirstDayOfWeek" format="enum">
@@ -31,10 +63,8 @@
         <attr name="orreryMaxSelectedDays" format="integer" />
         <!-- Whether tapping the selection again clears it (single, week and month modes). -->
         <attr name="orreryAllowClear" format="boolean" />
-        <!-- Earliest selectable date, ISO yyyy-MM-dd. -->
-        <attr name="orreryMinDate" format="string" />
-        <!-- Latest selectable date, ISO yyyy-MM-dd. -->
-        <attr name="orreryMaxDate" format="string" />
+        <attr name="orreryMinDate" />
+        <attr name="orreryMaxDate" />
         <!-- Built-in day cell look. -->
         <attr name="orreryStylePreset" format="enum">
             <enum name="materialCircle" value="0" />
@@ -59,5 +89,27 @@
         <attr name="orreryShowOutDates" format="boolean" />
         <!-- Whether the user can swipe between months. -->
         <attr name="orreryScrollEnabled" format="boolean" />
+    </declare-styleable>
+
+    <declare-styleable name="OrreryDateInputView">
+        <attr name="orreryLabel" />
+        <attr name="orreryPattern" />
+        <attr name="orreryMinDate" />
+        <attr name="orreryMaxDate" />
+        <attr name="orreryShowPickerButton" />
+        <attr name="orreryFieldStyle" />
+        <attr name="orreryInputEnabled" />
+        <attr name="orreryImeAction" />
+    </declare-styleable>
+
+    <declare-styleable name="OrreryMonthInputView">
+        <attr name="orreryLabel" />
+        <attr name="orreryPattern" />
+        <attr name="orreryMinMonth" />
+        <attr name="orreryMaxMonth" />
+        <attr name="orreryShowPickerButton" />
+        <attr name="orreryFieldStyle" />
+        <attr name="orreryInputEnabled" />
+        <attr name="orreryImeAction" />
     </declare-styleable>
 </resources>

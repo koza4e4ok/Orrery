@@ -1,3 +1,5 @@
+@file:OptIn(InternalOrreryApi::class) // restore() and incompleteIsError are shared with orrery-views.
+
 package me.kozakov.orrery.compose
 
 import androidx.compose.runtime.Composable
@@ -15,6 +17,7 @@ import androidx.compose.ui.text.intl.Locale
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 import me.kozakov.orrery.ExperimentalOrreryApi
+import me.kozakov.orrery.InternalOrreryApi
 import me.kozakov.orrery.core.DateInputPattern
 import me.kozakov.orrery.core.DateInputValidation
 import me.kozakov.orrery.core.DisabledDates
@@ -64,7 +67,10 @@ public class OrreryDateFieldState internal constructor(
     public var rawDigits: String by mutableStateOf(pattern.extractDigits(initialDigits, allowIsoFallback = false))
         private set
 
-    private var incompleteIsError by mutableStateOf(false)
+    /** Whether an incomplete entry currently shows as an error; for orrery-views' saved state. */
+    @InternalOrreryApi
+    public var incompleteIsError: Boolean by mutableStateOf(false)
+        private set
 
     private val validationState =
         derivedStateOf { validateDateInput(rawDigits, this.pattern, this.minDate, this.maxDate, this.disabledDates) }
@@ -105,6 +111,19 @@ public class OrreryDateFieldState internal constructor(
     public fun validate(): Boolean {
         incompleteIsError = true
         return validation is DateInputValidation.Valid
+    }
+
+    /**
+     * Restores digits saved outside Compose (orrery-views): [digits] go through the bounded
+     * extractor of [pattern] again, so untrusted saved text never exceeds the field's limit.
+     */
+    @InternalOrreryApi
+    public fun restore(
+        digits: String,
+        incompleteIsError: Boolean,
+    ) {
+        rawDigits = pattern.extractDigits(digits, allowIsoFallback = false)
+        this.incompleteIsError = incompleteIsError
     }
 
     /** Takes text typed or pasted into the field; a pasted ISO date is reordered to [pattern]. */
@@ -236,7 +255,10 @@ public class OrreryMonthFieldState internal constructor(
     public var rawDigits: String by mutableStateOf(pattern.extractDigits(initialDigits, allowIsoFallback = false))
         private set
 
-    private var incompleteIsError by mutableStateOf(false)
+    /** Whether an incomplete entry currently shows as an error; for orrery-views' saved state. */
+    @InternalOrreryApi
+    public var incompleteIsError: Boolean by mutableStateOf(false)
+        private set
 
     private val validationState =
         derivedStateOf { validateMonthInput(rawDigits, this.pattern, this.minMonth, this.maxMonth) }
@@ -271,6 +293,19 @@ public class OrreryMonthFieldState internal constructor(
     public fun validate(): Boolean {
         incompleteIsError = true
         return validation is MonthInputValidation.Valid
+    }
+
+    /**
+     * Restores digits saved outside Compose (orrery-views): [digits] go through the bounded
+     * extractor of [pattern] again, so untrusted saved text never exceeds the field's limit.
+     */
+    @InternalOrreryApi
+    public fun restore(
+        digits: String,
+        incompleteIsError: Boolean,
+    ) {
+        rawDigits = pattern.extractDigits(digits, allowIsoFallback = false)
+        this.incompleteIsError = incompleteIsError
     }
 
     internal fun input(text: String) {

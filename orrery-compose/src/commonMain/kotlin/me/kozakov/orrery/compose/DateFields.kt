@@ -65,7 +65,13 @@ public class DateMaskVisualTransformation(
     public val pattern: DateInputPattern,
 ) : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText =
-        maskedText(text.text, pattern.maxDigits, pattern::formatDigits, pattern::digitToDisplayOffset, pattern::displayToDigitOffset)
+        maskedText(
+            text.text,
+            pattern.maxDigits,
+            pattern::formatDigits,
+            pattern::digitToDisplayOffset,
+            pattern::displayToDigitOffset,
+        )
 
     override fun equals(other: Any?): Boolean = other is DateMaskVisualTransformation && pattern == other.pattern
 
@@ -78,7 +84,13 @@ internal class MonthMaskVisualTransformation(
     val pattern: MonthInputPattern,
 ) : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText =
-        maskedText(text.text, pattern.maxDigits, pattern::formatDigits, pattern::digitToDisplayOffset, pattern::displayToDigitOffset)
+        maskedText(
+            text.text,
+            pattern.maxDigits,
+            pattern::formatDigits,
+            pattern::digitToDisplayOffset,
+            pattern::displayToDigitOffset,
+        )
 
     override fun equals(other: Any?): Boolean = other is MonthMaskVisualTransformation && pattern == other.pattern
 
@@ -264,9 +276,27 @@ public fun OrreryOutlinedDateField(
     today: LocalDate = currentDate(),
 ) {
     DateFieldImpl(
-        outlined = true, state, modifier, onDateChange, enabled, readOnly, label, placeholder, supportingText,
-        externalError, showPickerButton, onPickerClick, keyboardOptions, keyboardActions, colors, shape, strings,
-        pickerStrings, pickerDayColors, pickerDayShapes, today,
+        outlined = true,
+        state,
+        modifier,
+        onDateChange,
+        enabled,
+        readOnly,
+        label,
+        placeholder,
+        supportingText,
+        externalError,
+        showPickerButton,
+        onPickerClick,
+        keyboardOptions,
+        keyboardActions,
+        colors,
+        shape,
+        strings,
+        pickerStrings,
+        pickerDayColors,
+        pickerDayShapes,
+        today,
     )
 }
 
@@ -296,9 +326,27 @@ public fun OrreryDateField(
     today: LocalDate = currentDate(),
 ) {
     DateFieldImpl(
-        outlined = false, state, modifier, onDateChange, enabled, readOnly, label, placeholder, supportingText,
-        externalError, showPickerButton, onPickerClick, keyboardOptions, keyboardActions, colors, shape, strings,
-        pickerStrings, pickerDayColors, pickerDayShapes, today,
+        outlined = false,
+        state,
+        modifier,
+        onDateChange,
+        enabled,
+        readOnly,
+        label,
+        placeholder,
+        supportingText,
+        externalError,
+        showPickerButton,
+        onPickerClick,
+        keyboardOptions,
+        keyboardActions,
+        colors,
+        shape,
+        strings,
+        pickerStrings,
+        pickerDayColors,
+        pickerDayShapes,
+        today,
     )
 }
 
@@ -331,9 +379,25 @@ public fun OrreryOutlinedMonthField(
     today: LocalDate = currentDate(),
 ) {
     MonthFieldImpl(
-        outlined = true, state, modifier, onMonthChange, enabled, readOnly, label, placeholder, supportingText,
-        externalError, showPickerButton, onPickerClick, keyboardOptions, keyboardActions, colors, shape, strings,
-        pickerStrings, today,
+        outlined = true,
+        state,
+        modifier,
+        onMonthChange,
+        enabled,
+        readOnly,
+        label,
+        placeholder,
+        supportingText,
+        externalError,
+        showPickerButton,
+        onPickerClick,
+        keyboardOptions,
+        keyboardActions,
+        colors,
+        shape,
+        strings,
+        pickerStrings,
+        today,
     )
 }
 
@@ -361,9 +425,25 @@ public fun OrreryMonthField(
     today: LocalDate = currentDate(),
 ) {
     MonthFieldImpl(
-        outlined = false, state, modifier, onMonthChange, enabled, readOnly, label, placeholder, supportingText,
-        externalError, showPickerButton, onPickerClick, keyboardOptions, keyboardActions, colors, shape, strings,
-        pickerStrings, today,
+        outlined = false,
+        state,
+        modifier,
+        onMonthChange,
+        enabled,
+        readOnly,
+        label,
+        placeholder,
+        supportingText,
+        externalError,
+        showPickerButton,
+        onPickerClick,
+        keyboardOptions,
+        keyboardActions,
+        colors,
+        shape,
+        strings,
+        pickerStrings,
+        today,
     )
 }
 
@@ -673,7 +753,11 @@ internal fun MaskedTextField(
             } else {
                 // Rejected characters (letters, typed separators) or a reordered ISO paste:
                 // keep the cursor after the digits that preceded it.
-                val cursor = new.text.take(new.selection.end).count { it in '0'..'9' }.coerceAtMost(digits.length)
+                val cursor =
+                    new.text
+                        .take(new.selection.end)
+                        .count { it in '0'..'9' }
+                        .coerceAtMost(digits.length)
                 TextFieldValue(digits, TextRange(cursor))
             }
     }
@@ -738,6 +822,7 @@ internal fun MaskedTextField(
 
 private fun KeyboardActions.validating(validate: () -> Unit): KeyboardActions {
     val actions = this
+
     fun wrap(
         action: (KeyboardActionScope.() -> Unit)?,
         ime: ImeAction,

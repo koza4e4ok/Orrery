@@ -146,8 +146,18 @@ class DateFieldStateTest {
     fun saverAppliesALocaleChangeThatHappenedWhileSaved() {
         val state = dateState(DateInputPattern.Us)
         state.input("07152026")
-        val saved = with(OrreryDateFieldState.saver(DateInputPattern.Us, null, null, DisabledDates.None)) { anyScope.save(state) }!!
-        val restored = OrreryDateFieldState.saver(DateInputPattern.European, null, null, DisabledDates.None).restore(saved)!!
+        val saved =
+            with(OrreryDateFieldState.saver(DateInputPattern.Us, null, null, DisabledDates.None)) {
+                anyScope.save(state)
+            }!!
+        val restored =
+            OrreryDateFieldState
+                .saver(
+                    DateInputPattern.European,
+                    null,
+                    null,
+                    DisabledDates.None,
+                ).restore(saved)!!
         assertEquals(DateInputPattern.European, restored.pattern)
         assertEquals(LocalDate(2026, 7, 15), restored.value)
     }

@@ -305,8 +305,7 @@ class OrreryInputViewTest {
         assertTrue(restored.validation is DateInputValidation.OutOfRange)
     }
 
-    private fun View.savedState(): SparseArray<Parcelable> =
-        SparseArray<Parcelable>().also { saveHierarchyState(it) }
+    private fun View.savedState(): SparseArray<Parcelable> = SparseArray<Parcelable>().also { saveHierarchyState(it) }
 
     /** A locale change between save and restore (design 4.1): digits are never transposed. */
     @Test

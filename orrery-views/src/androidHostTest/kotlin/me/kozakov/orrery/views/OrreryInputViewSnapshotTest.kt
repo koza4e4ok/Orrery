@@ -176,6 +176,7 @@ class OrreryInputViewSnapshotTest {
     private companion object {
         val DATE = LocalDate(2026, 7, 8)
         val MONTH = YearMonth(2027, 3)
+
         // Past Material 3's 150 ms focus colour animation, inside the cursor's first 500 ms on-phase.
         const val FOCUS_SETTLE_MS = 200L
 

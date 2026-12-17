@@ -10,16 +10,30 @@ import java.util.Locale
  * locale's SHORT date pattern (field order and separators) and widen its numeric
  * fields to MM, dd and yyyy.
  */
-internal actual fun localizedDatePattern(locale: Locale): String {
-    val short =
-        DateTimeFormatterBuilder.getLocalizedDateTimePattern(
-            FormatStyle.SHORT,
-            null,
-            IsoChronology.INSTANCE,
-            locale,
-        )
-    return normalizeInputPattern(short)
+internal actual fun localizedDatePattern(locale: Locale): String = normalizeInputPattern(shortDatePattern(locale))
+
+/**
+ * The locale's SHORT date pattern without its day field and the separator that goes with it,
+ * widened to MM and yyyy: "M/d/yy" (en-US) becomes "MM/yyyy", "dd.MM.yy" (de) "MM.yyyy" and
+ * "y/MM/dd" (ja) "yyyy/MM".
+ */
+internal actual fun localizedMonthPattern(locale: Locale): String {
+    var parts = datePatternParts(shortDatePattern(locale))
+    while (true) {
+        val day = parts.indexOfFirst { it.isField && it.text[0] == 'd' }
+        if (day < 0) break
+        parts = withoutField(parts, day)
+    }
+    return normalizeMonthInputPattern(parts.joinToString("") { it.text }.trim())
 }
+
+private fun shortDatePattern(locale: Locale): String =
+    DateTimeFormatterBuilder.getLocalizedDateTimePattern(
+        FormatStyle.SHORT,
+        null,
+        IsoChronology.INSTANCE,
+        locale,
+    )
 
 /**
  * An approximation of the `EEEMMMd` skeleton, which JDK 17 has no API for: take the

@@ -12,6 +12,7 @@ import kotlinx.datetime.YearMonth
  * Intl.DateTimeFormat on Web (wasmJs). The only place library code turns
  * dates into localized text.
  */
+@Suppress("TooManyFunctions")
 internal expect object PlatformDateFormat {
     /** Locale-preferred first day of week (e.g. Sunday in US, Monday in DE). */
     fun firstDayOfWeek(): DayOfWeek
@@ -48,6 +49,9 @@ internal expect object PlatformDateFormat {
 
     /** Locale-ordered input pattern with a 4-digit year (e.g. "MM/dd/yyyy" or "dd.MM.yyyy"). */
     fun inputDatePattern(): String
+
+    /** Locale-ordered month-and-year input pattern with a 4-digit year (e.g. "MM/yyyy" or "yyyy/MM"). */
+    fun inputMonthPattern(): String
 
     /** Upper-cases [text] with the rules of the current locale. */
     fun uppercase(text: String): String

@@ -24,6 +24,7 @@ import platform.Foundation.uppercaseStringWithLocale
  * Foundation formatters for the current locale. Dates are always rendered in the
  * Gregorian calendar so the numbers match the ISO [LocalDate], as java.time does.
  */
+@Suppress("TooManyFunctions")
 internal actual object PlatformDateFormat {
     actual fun firstDayOfWeek(): DayOfWeek {
         // NSCalendar numbers weekdays from 1 (Sunday) to 7 (Saturday).
@@ -77,6 +78,11 @@ internal actual object PlatformDateFormat {
     actual fun inputDatePattern(): String {
         val pattern = NSDateFormatter.dateFormatFromTemplate("yyyyMMdd", 0u, NSLocale.currentLocale)
         return normalizeInputPattern(pattern ?: "yyyy-MM-dd")
+    }
+
+    actual fun inputMonthPattern(): String {
+        val pattern = NSDateFormatter.dateFormatFromTemplate("yyyyMM", 0u, NSLocale.currentLocale)
+        return normalizeMonthInputPattern(pattern ?: "yyyy-MM")
     }
 
     @Suppress("CAST_NEVER_SUCCEEDS")

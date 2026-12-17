@@ -1,31 +1,30 @@
 package me.kozakov.orrery.compose
 
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.semantics.error
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.text.input.KeyboardType
 import kotlinx.datetime.LocalDate
+import me.kozakov.orrery.ExperimentalOrreryApi
+import me.kozakov.orrery.core.DateInputValidation
+import me.kozakov.orrery.core.DisabledDates
 
 /**
- * One date text field: strict locale-pattern parsing with error
- * supporting-text. [onValueChange] receives the parsed date, or null
- * while the text is blank or invalid. [externalError] overlays
- * cross-field validation from the range dialog. With
- * [requestInitialFocus] the field takes focus when it enters the
- * composition, i.e. when a dialog opens in or switches to input mode.
+ * The date text field of the picker dialogs' input mode: masked entry in the locale's numeric
+ * format on the orrery-core input engine, shared with [OrreryOutlinedDateField], with error
+ * supporting text. [onValueChange] receives the date once it is complete, real, inside
+ * [bounds] and not disabled, and null otherwise. An unfinished date becomes an error on Enter or
+ * focus loss. [externalError] overlays cross-field validation from the range dialog. With
+ * [requestInitialFocus] the field takes focus when it enters the composition, i.e. when a
+ * dialog opens in or switches to input mode.
  */
+@OptIn(ExperimentalOrreryApi::class)
 @Composable
 internal fun DateInputField(
     value: LocalDate?,
@@ -43,48 +42,53 @@ internal fun DateInputField(
     if (requestInitialFocus) {
         LaunchedEffect(Unit) { focusRequester.requestFocus() }
     }
-    val locale = Locale.current
-    val pattern = remember(locale) { PlatformDateFormat.inputDatePattern() }
-    val displayPattern = remember(pattern) { PlatformDateFormat.uppercase(pattern) }
-
-    fun parse(text: String): LocalDate? = parseStrictDate(text, pattern)
-
-    var text by rememberSaveable { mutableStateOf(value?.let { formatInputDate(it, pattern) } ?: "") }
-    var error by remember { mutableStateOf<String?>(null) }
+    val disabled = remember(isDisabled) { DisabledDates { predicate(isDisabled) } }
+    val state =
+        rememberOrreryDateFieldState(
+            initialDate = value,
+            minDate = bounds.start,
+            maxDate = bounds.endInclusive,
+            disabledDates = disabled,
+        )
     // Sync external writes (e.g. mode toggle after picking) without clobbering typing.
     LaunchedEffect(value) {
-        if (value != parse(text)) {
-            text = value?.let { formatInputDate(it, pattern) } ?: ""
-            error = null
-        }
+        if (value != state.value) state.setDate(value)
     }
-    val shownError = error ?: externalError
-    OutlinedTextField(
-        value = text,
-        onValueChange = { new ->
-            text = new
-            if (new.isBlank()) {
-                error = null
-                onValueChange(null)
-                return@OutlinedTextField
+    val displayPattern = remember(state.pattern) { state.pattern.displayPlaceholder(PlatformDateFormat::uppercase) }
+    val ownError =
+        if (!state.isError) {
+            null
+        } else {
+            when (state.validation) {
+                is DateInputValidation.OutOfRange -> strings.outOfRangeError
+                is DateInputValidation.Disabled -> strings.disabledDateError
+                else -> strings.invalidFormatError.formatTemplate(displayPattern)
             }
-            val parsed = parse(new)
-            error =
-                when {
-                    parsed == null -> strings.invalidFormatError.formatTemplate(displayPattern)
-                    parsed !in bounds -> strings.outOfRangeError
-                    isDisabled(parsed) -> strings.disabledDateError
-                    else -> null
-                }
-            onValueChange(if (error == null) parsed else null)
+        }
+    MaskedTextField(
+        outlined = true,
+        rawDigits = state.rawDigits,
+        onInput = { text ->
+            val before = state.value
+            state.input(text)
+            if (state.value != before) onValueChange(state.value)
+            state.rawDigits
         },
+        validate = { state.validate() },
+        visualTransformation = remember(state.pattern) { DateMaskVisualTransformation(state.pattern) },
+        modifier = modifier.focusRequester(focusRequester),
+        enabled = true,
+        readOnly = false,
         label = { Text(label) },
         placeholder = { Text(displayPattern) },
-        isError = shownError != null,
-        supportingText = { shownError?.let { Text(it) } },
-        singleLine = true,
-        keyboardOptions = keyboardOptions,
-        // The field reports the message itself, not only Material's generic "Invalid input".
-        modifier = modifier.focusRequester(focusRequester).semantics { if (shownError != null) this.error(shownError) },
+        // Keep the supporting-text slot reserved so validation errors do not shift the dialog.
+        supportingText = {},
+        errorMessage = ownError ?: externalError,
+        stateDescription = null,
+        trailingIcon = null,
+        keyboardOptions = keyboardOptions.copy(keyboardType = KeyboardType.Number, autoCorrectEnabled = false),
+        keyboardActions = KeyboardActions.Default,
+        colors = null,
+        shape = null,
     )
 }

@@ -12,6 +12,7 @@ import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.util.Locale
 
+@Suppress("TooManyFunctions")
 internal actual object PlatformDateFormat {
     actual fun firstDayOfWeek(): DayOfWeek = firstDayOfWeekFromLocale(Locale.getDefault())
 
@@ -51,6 +52,8 @@ internal actual object PlatformDateFormat {
 
     actual fun inputDatePattern(): String = localizedDatePattern(Locale.getDefault())
 
+    actual fun inputMonthPattern(): String = localizedMonthPattern(Locale.getDefault())
+
     actual fun uppercase(text: String): String = text.uppercase(Locale.getDefault())
 
     actual fun is24HourClock(): Boolean = localeUses24HourClock(Locale.getDefault())
@@ -64,6 +67,9 @@ internal actual object PlatformDateFormat {
 
 /** Locale-ordered date pattern with 4-digit years (e.g. MM/dd/yyyy for en-US). */
 internal expect fun localizedDatePattern(locale: Locale): String
+
+/** Locale-ordered month-and-year pattern with a 4-digit year (e.g. MM/yyyy for en-US, yyyy/MM for ja). */
+internal expect fun localizedMonthPattern(locale: Locale): String
 
 /** [locale]'s pattern for the `EEEMMMd` skeleton: short weekday, abbreviated month and day, e.g. "EEE, MMM d". */
 internal expect fun localeDayHeaderPattern(locale: Locale): String

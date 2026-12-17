@@ -87,6 +87,15 @@ private val english: Map<OrreryString, String> =
         OrreryString.Today to "Today",
         OrreryString.YearMonthOpened to "Showing %1\$s",
         OrreryString.YearMonthClosed to "Showing year %1\$d",
+        OrreryString.DateInputOpenPicker to "Open date picker",
+        OrreryString.DateInputInvalidDateError to "Enter a valid date",
+        OrreryString.DateInputFormatHint to "Format: %1\$s",
+        OrreryString.MonthInputLabel to "Month and year",
+        OrreryString.MonthInputOpenPicker to "Open month picker",
+        OrreryString.MonthInputInvalidError to "Enter a valid month",
+        OrreryString.MonthInputOutOfRangeError to "Month out of allowed range",
+        OrreryString.InputPickerConfirm to "OK",
+        OrreryString.InputPickerCancel to "Cancel",
     )
 
 private val german: Map<OrreryString, String> =
@@ -155,6 +164,15 @@ private val german: Map<OrreryString, String> =
         OrreryString.Today to "Heute",
         OrreryString.YearMonthOpened to "%1\$s wird angezeigt",
         OrreryString.YearMonthClosed to "Jahr %1\$d wird angezeigt",
+        OrreryString.DateInputOpenPicker to "Datumsauswahl öffnen",
+        OrreryString.DateInputInvalidDateError to "Ungültiges Datum",
+        OrreryString.DateInputFormatHint to "Format: %1\$s",
+        OrreryString.MonthInputLabel to "Monat und Jahr",
+        OrreryString.MonthInputOpenPicker to "Monatsauswahl öffnen",
+        OrreryString.MonthInputInvalidError to "Ungültiger Monat",
+        OrreryString.MonthInputOutOfRangeError to "Monat außerhalb des zulässigen Bereichs",
+        OrreryString.InputPickerConfirm to "OK",
+        OrreryString.InputPickerCancel to "Abbrechen",
     )
 
 private val spanish: Map<OrreryString, String> =
@@ -223,6 +241,15 @@ private val spanish: Map<OrreryString, String> =
         OrreryString.Today to "Hoy",
         OrreryString.YearMonthOpened to "Mostrando %1\$s",
         OrreryString.YearMonthClosed to "Mostrando el año %1\$d",
+        OrreryString.DateInputOpenPicker to "Abrir selector de fecha",
+        OrreryString.DateInputInvalidDateError to "Fecha no válida",
+        OrreryString.DateInputFormatHint to "Formato: %1\$s",
+        OrreryString.MonthInputLabel to "Mes y año",
+        OrreryString.MonthInputOpenPicker to "Abrir selector de mes",
+        OrreryString.MonthInputInvalidError to "Mes no válido",
+        OrreryString.MonthInputOutOfRangeError to "Mes fuera del intervalo permitido",
+        OrreryString.InputPickerConfirm to "Aceptar",
+        OrreryString.InputPickerCancel to "Cancelar",
     )
 
 private val japanese: Map<OrreryString, String> =
@@ -291,6 +318,15 @@ private val japanese: Map<OrreryString, String> =
         OrreryString.Today to "今日",
         OrreryString.YearMonthOpened to "%1\$sを表示中",
         OrreryString.YearMonthClosed to "%1\$d年を表示中",
+        OrreryString.DateInputOpenPicker to "日付選択を開く",
+        OrreryString.DateInputInvalidDateError to "有効な日付を入力してください",
+        OrreryString.DateInputFormatHint to "形式: %1\$s",
+        OrreryString.MonthInputLabel to "年月",
+        OrreryString.MonthInputOpenPicker to "月選択を開く",
+        OrreryString.MonthInputInvalidError to "有効な月を入力してください",
+        OrreryString.MonthInputOutOfRangeError to "月が許可された範囲外です",
+        OrreryString.InputPickerConfirm to "OK",
+        OrreryString.InputPickerCancel to "キャンセル",
     )
 
 private val ukrainian: Map<OrreryString, String> =
@@ -359,6 +395,15 @@ private val ukrainian: Map<OrreryString, String> =
         OrreryString.Today to "Сьогодні",
         OrreryString.YearMonthOpened to "Показано %1\$s",
         OrreryString.YearMonthClosed to "Показано %1\$d рік",
+        OrreryString.DateInputOpenPicker to "Відкрити вибір дати",
+        OrreryString.DateInputInvalidDateError to "Введіть коректну дату",
+        OrreryString.DateInputFormatHint to "Формат: %1\$s",
+        OrreryString.MonthInputLabel to "Місяць і рік",
+        OrreryString.MonthInputOpenPicker to "Відкрити вибір місяця",
+        OrreryString.MonthInputInvalidError to "Введіть коректний місяць",
+        OrreryString.MonthInputOutOfRangeError to "Місяць поза дозволеним діапазоном",
+        OrreryString.InputPickerConfirm to "OK",
+        OrreryString.InputPickerCancel to "Скасувати",
     )
 
 private val simplifiedChinese: Map<OrreryString, String> =
@@ -427,4 +472,13 @@ private val simplifiedChinese: Map<OrreryString, String> =
         OrreryString.Today to "今天",
         OrreryString.YearMonthOpened to "正在显示%1\$s",
         OrreryString.YearMonthClosed to "正在显示%1\$d年",
+        OrreryString.DateInputOpenPicker to "打开日期选择器",
+        OrreryString.DateInputInvalidDateError to "请输入有效日期",
+        OrreryString.DateInputFormatHint to "格式：%1\$s",
+        OrreryString.MonthInputLabel to "年月",
+        OrreryString.MonthInputOpenPicker to "打开月份选择器",
+        OrreryString.MonthInputInvalidError to "请输入有效月份",
+        OrreryString.MonthInputOutOfRangeError to "月份超出允许范围",
+        OrreryString.InputPickerConfirm to "确定",
+        OrreryString.InputPickerCancel to "取消",
     )

@@ -114,6 +114,12 @@ kotlin {
                 // The experimental year/month transition (#142) shares the stable compose
                 // package, so only its synthetic $stableprop declarations are excluded by name.
                 byNames.add("me.kozakov.orrery.compose.me_kozakov_orrery_compose_YearMonthTransition*")
+                // Likewise the experimental date and month input fields (#198).
+                byNames.add("me.kozakov.orrery.compose.me_kozakov_orrery_compose_DateField*")
+                byNames.add("me.kozakov.orrery.compose.me_kozakov_orrery_compose_DateMaskVisualTransformation*")
+                byNames.add("me.kozakov.orrery.compose.me_kozakov_orrery_compose_MonthFieldStrings*")
+                byNames.add("me.kozakov.orrery.compose.me_kozakov_orrery_compose_OrreryDateFieldState*")
+                byNames.add("me.kozakov.orrery.compose.me_kozakov_orrery_compose_OrreryMonthFieldState*")
             }
         }
     }

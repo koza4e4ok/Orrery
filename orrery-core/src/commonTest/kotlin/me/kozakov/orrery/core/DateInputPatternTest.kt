@@ -226,7 +226,8 @@ class DateInputPatternTest {
     @Test
     fun formatDigitsSanitizesForeignInput() {
         val eu = DateInputPattern.European
-        assertEquals("1.2", eu.formatDigits("a1b2"))
+        assertEquals("12", eu.formatDigits("a1b2"))
+        assertEquals("12.3", eu.formatDigits("a1b2c3"))
         assertEquals("16.12.2026", eu.formatDigits("161220269999"))
         assertEquals("16.12.2026", eu.formatDigits("１６１２２０２６"))
     }

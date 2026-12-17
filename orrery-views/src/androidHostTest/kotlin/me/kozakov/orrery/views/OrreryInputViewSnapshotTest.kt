@@ -9,7 +9,9 @@ import android.view.ContextThemeWrapper
 import android.view.View
 import android.widget.LinearLayout
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -40,6 +42,7 @@ class OrreryInputViewSnapshotTest {
         themeOverlay: Int? = null,
         date: LocalDate = DATE,
         month: YearMonth = MONTH,
+        focusDate: Boolean = false,
     ) {
         lateinit var root: View
         rule.runOnUiThread {
@@ -74,6 +77,12 @@ class OrreryInputViewSnapshotTest {
             root = layout
         }
         rule.waitForIdle()
+        if (focusDate) {
+            // A frozen clock keeps the blinking cursor in the same phase on every run.
+            rule.mainClock.autoAdvance = false
+            rule.onAllNodes(hasSetTextAction())[0].performClick()
+            rule.mainClock.advanceTimeBy(FRAME_MS)
+        }
         // Two ComposeViews means two Compose roots; capture the hosting layout instead.
         root.captureRoboImage()
     }
@@ -97,9 +106,9 @@ class OrreryInputViewSnapshotTest {
     @Config(fontScale = 2.0f)
     fun fontScale20() = capture()
 
-    /** An app ThemeOverlay setting colorPrimary (found by name) colours the fields' accents. */
+    /** An app ThemeOverlay setting colorPrimary (found by name) colours the focused field's outline and label. */
     @Test
-    fun themeOverlay() = capture(themeOverlay = TestR.style.ThemeOverlay_OrreryTest_TealPrimary)
+    fun themeOverlay() = capture(themeOverlay = TestR.style.ThemeOverlay_OrreryTest_TealPrimary, focusDate = true)
 
     private fun Context.backgroundColor(): Int {
         val value = TypedValue()
@@ -110,5 +119,6 @@ class OrreryInputViewSnapshotTest {
     private companion object {
         val DATE = LocalDate(2026, 7, 8)
         val MONTH = YearMonth(2027, 3)
+        const val FRAME_MS = 16L
     }
 }

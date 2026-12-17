@@ -4,6 +4,13 @@
 
 ### Added
 
+- Experimental (`@ExperimentalOrreryApi`) masked date and month input engine in
+  `orrery-core` (#198): `DateInputPattern` and `MonthInputPattern` format, parse and mask
+  typed digits for a locale pattern (CJK literals included), map cursor offsets, and convert
+  an exact pasted ISO `yyyy-MM-dd` / `yyyy-MM` to the field's order. `validateDateInput` and
+  `validateMonthInput` return `DateInputValidation` / `MonthInputValidation` against min/max
+  bounds and `DisabledDates`. Input is bounded (64 characters scanned) and drops control and
+  bidi characters. The Compose fields that use it follow in a later PR.
 - New module `me.kozakov.orrery:orrery-views` (Android only, #141): `OrreryCalendarView`, the
   month calendar as an Android View for XML layouts, built on `orrery-compose`. It is
   configured with `orrery*` XML attributes (strict ISO `yyyy-MM-dd` dates) or Kotlin/Java

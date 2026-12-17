@@ -10,7 +10,6 @@ import android.view.View
 import android.widget.LinearLayout
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -42,6 +41,7 @@ class OrreryInputViewSnapshotTest {
         date: LocalDate = DATE,
         month: YearMonth = MONTH,
     ) {
+        lateinit var root: View
         rule.runOnUiThread {
             if (rtlSupport) rule.activity.applicationInfo.apply { flags = flags or FLAG_SUPPORTS_RTL }
             val dayNight = ContextThemeWrapper(rule.activity, android.R.style.Theme_DeviceDefault_DayNight)
@@ -71,9 +71,11 @@ class OrreryInputViewSnapshotTest {
             layout.addView(dateView)
             layout.addView(monthView)
             rule.activity.setContentView(layout)
+            root = layout
         }
         rule.waitForIdle()
-        rule.onRoot().captureRoboImage()
+        // Two ComposeViews means two Compose roots; capture the hosting layout instead.
+        root.captureRoboImage()
     }
 
     @Test

@@ -129,6 +129,8 @@ internal enum class ShowcaseThemePreset(
     M3Default("M3 Default"),
     MeizuBadges("Meizu Badges"),
     ColorfulGlow("Colorful Glow"),
+    Galaxy("Galaxy"),
+    FullScreen("Full-screen"),
     SolarProgress("Solar Progress"),
     StackedAndSpanning("Stacked & Spanning"),
     RoundedAndCard("Rounded & Card"),
@@ -233,8 +235,13 @@ internal fun AlmanacScreen() {
         calendarState.firstDayOfWeek = firstDayOption.dayOfWeek
         weekState.firstDayOfWeek = firstDayOption.dayOfWeek
     }
-    LaunchedEffect(outDatesOption) {
-        calendarState.outDateStyle = outDatesOption.outDateStyle
+    LaunchedEffect(outDatesOption, themePreset) {
+        calendarState.outDateStyle =
+            if (themePreset == ShowcaseThemePreset.FullScreen) {
+                OutDateStyle.EndOfGrid
+            } else {
+                outDatesOption.outDateStyle
+            }
     }
 
     val resolvedMode =
@@ -282,7 +289,27 @@ internal fun AlmanacScreen() {
         }
 
     val scope = rememberCoroutineScope()
+    val galaxyPalette = rememberGalaxyPalette()
+    val isGalaxy = themePreset == ShowcaseThemePreset.Galaxy
     val isEmeraldHero = themePreset == ShowcaseThemePreset.SolarProgress
+    val heroContainerColor =
+        when {
+            isGalaxy -> galaxyPalette.surface
+            isEmeraldHero -> EmeraldHeaderBg
+            else -> MaterialTheme.colorScheme.surface
+        }
+    val heroContentColor =
+        when {
+            isGalaxy -> galaxyPalette.onSurface
+            isEmeraldHero -> Color.White
+            else -> MaterialTheme.colorScheme.onSurface
+        }
+    val heroAccentColor =
+        when {
+            isGalaxy -> galaxyPalette.accent
+            isEmeraldHero -> Color(0xFFB2DFDB)
+            else -> MaterialTheme.colorScheme.primary
+        }
 
     Column(Modifier.fillMaxSize()) {
         SampleHeroHeader(
@@ -308,9 +335,9 @@ internal fun AlmanacScreen() {
             },
             onOpenControls = { showControlsSheet = true },
             onTitleClick = { showMonthYearJump = true },
-            containerColor = if (isEmeraldHero) EmeraldHeaderBg else MaterialTheme.colorScheme.surface,
-            contentColor = if (isEmeraldHero) Color.White else MaterialTheme.colorScheme.onSurface,
-            accentColor = if (isEmeraldHero) Color(0xFFB2DFDB) else MaterialTheme.colorScheme.primary,
+            containerColor = heroContainerColor,
+            contentColor = heroContentColor,
+            accentColor = heroAccentColor,
         )
 
         ThemePresetStrip(
@@ -349,48 +376,104 @@ internal fun AlmanacScreen() {
                     selection = selection,
                     today = today,
                     firstDayOfWeek = firstDayOption.dayOfWeek,
+                    galaxyPalette = galaxyPalette,
                 )
             // RTL preview mirrors the header, grid, range bands and arrow keys without changing the app locale.
             val layoutDirection = if (rtlPreview) LayoutDirection.Rtl else LocalLayoutDirection.current
             CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
-                CalendarNavHeader(
-                    state = calendarState,
-                    onTitleClick = { showMonthYearJump = true },
-                    expanded = showMonthYearJump,
-                )
-                CollapsibleCalendarScaffold(
-                    calendarState = calendarState,
-                    weekState = weekState,
-                    state = collapsible,
-                    modifier = Modifier.weight(1f).testTag("almanac_calendar"),
-                    showWeekNumbers = showWeekNumbers,
-                    weekHeader = { days ->
-                        CalendarDefaults.WeekHeader(days, leadingSpacer = showWeekNumbers)
-                    },
-                    dayContent = { day ->
-                        ShowcaseDayCell(
-                            day = day,
-                            today = today,
-                            selection = selection,
-                            provider = provider,
-                            themePreset = themePreset,
-                            cardGridSubMode = cardGridSubMode,
-                            showOutDates = outDatesOption.showOutDates,
-                            decorators = decorators,
-                        )
-                    },
-                ) {
-                    ShowcaseDetailList(
-                        activeDate = activeDate,
+                if (themePreset == ShowcaseThemePreset.FullScreen) {
+                    CalendarNavHeader(
+                        state = calendarState,
+                        onTitleClick = { showMonthYearJump = true },
+                        expanded = showMonthYearJump,
+                    )
+                    FullScreenColorfulCalendar(
+                        state = calendarState,
+                        today = today,
                         selection = selection,
-                        system = system,
-                        calendarProvider = calendarProvider,
-                        country = country,
-                        eventsOnDate = events[activeDate].orEmpty(),
-                        themeName = themePreset.displayName(cardGridSubMode),
-                        collapsible = collapsible,
+                        provider = provider,
+                        events = events,
+                        showWeekNumbers = showWeekNumbers,
+                        modifier = Modifier.weight(1f).testTag("almanac_fullscreen_calendar"),
+                    )
+                    FullScreenSummaryBar(
+                        activeDate = activeDate,
+                        info = remember(activeDate, provider) { provider.info(activeDate) },
+                        eventCount = events[activeDate].orEmpty().size,
                         onOpenControls = { showControlsSheet = true },
                     )
+                } else {
+                    val calendarSurfaceColor =
+                        if (isGalaxy) galaxyPalette.surface else MaterialTheme.colorScheme.surface
+                    val calendarContentColor =
+                        if (isGalaxy) galaxyPalette.onSurface else MaterialTheme.colorScheme.onSurface
+                    Surface(
+                        color = calendarSurfaceColor,
+                        contentColor = calendarContentColor,
+                    ) {
+                        CalendarNavHeader(
+                            state = calendarState,
+                            onTitleClick = { showMonthYearJump = true },
+                            expanded = showMonthYearJump,
+                        )
+                    }
+                    Surface(
+                        color = calendarSurfaceColor,
+                        contentColor = calendarContentColor,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        CollapsibleCalendarScaffold(
+                            calendarState = calendarState,
+                            weekState = weekState,
+                            state = collapsible,
+                            modifier = Modifier.fillMaxSize().testTag("almanac_calendar"),
+                            showWeekNumbers = showWeekNumbers,
+                            weekHeader = { days ->
+                                CalendarDefaults.WeekHeader(
+                                    daysOfWeek = days,
+                                    leadingSpacer = showWeekNumbers,
+                                    contentColor =
+                                        if (isGalaxy) {
+                                            galaxyPalette.onSurface
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
+                                )
+                            },
+                            dayContent = { day ->
+                                ShowcaseDayCell(
+                                    day = day,
+                                    today = today,
+                                    selection = selection,
+                                    provider = provider,
+                                    events = events,
+                                    themePreset = themePreset,
+                                    cardGridSubMode = cardGridSubMode,
+                                    showOutDates = outDatesOption.showOutDates,
+                                    galaxyPalette = galaxyPalette,
+                                    decorators = decorators,
+                                )
+                            },
+                        ) {
+                            Surface(
+                                color = MaterialTheme.colorScheme.surface,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.fillMaxSize(),
+                            ) {
+                                ShowcaseDetailList(
+                                    activeDate = activeDate,
+                                    selection = selection,
+                                    system = system,
+                                    calendarProvider = calendarProvider,
+                                    country = country,
+                                    eventsOnDate = events[activeDate].orEmpty(),
+                                    themeName = themePreset.displayName(cardGridSubMode),
+                                    collapsible = collapsible,
+                                    onOpenControls = { showControlsSheet = true },
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -495,6 +578,7 @@ private fun rememberShowcaseDecorators(
     selection: CalendarSelectionState,
     today: LocalDate,
     firstDayOfWeek: DayOfWeek,
+    galaxyPalette: GalaxyPalette,
 ): List<DayDecorator> {
     val dotPalette =
         remember {
@@ -545,6 +629,21 @@ private fun rememberShowcaseDecorators(
                 },
                 rangePreviewDec,
             )
+
+        ShowcaseThemePreset.Galaxy ->
+            listOf(
+                remember(events, selection, galaxyPalette) {
+                    galaxyOrbitDecorator(
+                        isSelected = { date -> selection.isSelected(date) },
+                        planetsFor = { date -> galaxyPlanetsFor(date, events, galaxyPalette) },
+                        orbitColor = galaxyPalette.onSurface,
+                        haloColor = galaxyPalette.surface,
+                    )
+                },
+                rangePreviewDec,
+            )
+
+        ShowcaseThemePreset.FullScreen -> emptyList()
 
         ShowcaseThemePreset.SolarProgress ->
             listOf(
@@ -602,9 +701,11 @@ private fun ShowcaseDayCell(
     today: LocalDate,
     selection: CalendarSelectionState,
     provider: DayInfoProvider,
+    events: Map<LocalDate, List<CalendarEvent<Nothing>>>,
     themePreset: ShowcaseThemePreset,
     cardGridSubMode: Boolean,
     showOutDates: Boolean,
+    galaxyPalette: GalaxyPalette,
     decorators: List<DayDecorator>,
 ) {
     val info = provider.info(day.date)
@@ -672,6 +773,31 @@ private fun ShowcaseDayCell(
                 info = info,
                 showOutDates = showOutDates,
                 decorators = listOf(glowDecorator) + decorators,
+            )
+        }
+
+        ShowcaseThemePreset.Galaxy -> {
+            val planets =
+                remember(day.date, events, galaxyPalette) { galaxyPlanetsFor(day.date, events, galaxyPalette) }
+            GalaxyDayCell(
+                day = day,
+                today = today,
+                selection = selection,
+                info = info,
+                palette = galaxyPalette,
+                planets = planets,
+                decorators = decorators,
+            )
+        }
+
+        ShowcaseThemePreset.FullScreen -> {
+            DefaultDay(
+                day = day,
+                selectionState = selection,
+                today = today,
+                info = info,
+                showOutDates = showOutDates,
+                decorators = decorators,
             )
         }
 

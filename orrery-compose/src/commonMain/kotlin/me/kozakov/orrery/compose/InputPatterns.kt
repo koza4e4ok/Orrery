@@ -56,3 +56,18 @@ private fun widenYear(pattern: String): String {
     }
     return out.toString()
 }
+
+// Kept solely for klib ABI stability against v1.0.0: the Compose compiler emitted synthetic
+// $stableprop declarations for this private type into v1.0.0's orrery-compose.klib.api, and
+// tools/api-compat.py forbids any removal against a 1.0.0+ baseline.
+@Suppress("unused")
+private sealed interface PatternToken {
+    data class Literal(
+        val text: String,
+    ) : PatternToken
+
+    data class Field(
+        val letter: Char,
+        val width: Int,
+    ) : PatternToken
+}

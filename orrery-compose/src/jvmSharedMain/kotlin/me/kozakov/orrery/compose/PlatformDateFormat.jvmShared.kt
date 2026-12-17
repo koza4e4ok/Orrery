@@ -12,6 +12,7 @@ import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.util.Locale
 
+@Suppress("TooManyFunctions")
 internal actual object PlatformDateFormat {
     actual fun firstDayOfWeek(): DayOfWeek = firstDayOfWeekFromLocale(Locale.getDefault())
 

@@ -1,5 +1,5 @@
 // The js() bodies read their parameters by name, which detekt cannot see.
-@file:Suppress("UnusedParameter")
+@file:Suppress("UnusedParameter", "TooManyFunctions")
 
 package me.kozakov.orrery.compose
 

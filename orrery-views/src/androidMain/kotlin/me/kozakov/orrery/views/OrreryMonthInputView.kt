@@ -69,6 +69,7 @@ public class OrreryMonthInputView
         defStyleAttr: Int = 0,
     ) : AbstractComposeView(context, attrs, defStyleAttr) {
         /** Receives every change of [month]. */
+        @ExperimentalOrreryApi
         public fun interface OnMonthChangedListener {
             /** Called on the main thread after [view]'s month became [month] (null: no valid month). */
             public fun onMonthChanged(
@@ -78,12 +79,14 @@ public class OrreryMonthInputView
         }
 
         /** Replaces the built-in picker dialog when the calendar button is tapped. */
+        @ExperimentalOrreryApi
         public fun interface OnPickerClickListener {
             /** Called on the main thread instead of opening the built-in picker of [view]. */
             public fun onPickerClick(view: OrreryMonthInputView)
         }
 
         /** Receives the keyboard's action key ([imeAction]). */
+        @ExperimentalOrreryApi
         public fun interface OnImeActionListener {
             /** Called on the main thread after [view] validated its input on the action key. */
             public fun onImeAction(view: OrreryMonthInputView)

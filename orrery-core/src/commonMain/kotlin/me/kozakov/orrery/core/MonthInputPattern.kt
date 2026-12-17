@@ -156,6 +156,7 @@ public class MonthInputPattern private constructor(
     }
 
     /** Parsing entry points and common presets. */
+    @ExperimentalOrreryApi
     public companion object {
         /** Month and four-digit year, `MM/yyyy`. */
         public val MmYyyy: MonthInputPattern = parse("MM/yyyy")

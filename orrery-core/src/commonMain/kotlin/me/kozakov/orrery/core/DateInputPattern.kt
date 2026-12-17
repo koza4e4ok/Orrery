@@ -154,6 +154,7 @@ public class DateInputPattern private constructor(
     }
 
     /** Parsing entry points and common presets. */
+    @ExperimentalOrreryApi
     public companion object {
         /** ISO 8601, `yyyy-MM-dd`. */
         public val Iso: DateInputPattern = parse("yyyy-MM-dd")

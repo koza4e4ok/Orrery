@@ -9,6 +9,9 @@ import android.view.ContextThemeWrapper
 import android.view.View
 import android.widget.LinearLayout
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
@@ -18,21 +21,25 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 import me.kozakov.orrery.ExperimentalOrreryApi
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.math.abs
 import me.kozakov.orrery.views.testtheme.R as TestR
 
 /**
  * Golden images of an outlined date field above a filled month field, built from XML attributes
  * as a layout inflates them, in a DayNight theme (#198). Fixed values, so the clock never shows.
+ * Pinned to en-US (MM/dd/yyyy, English labels) except where a test sets its own locale.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = RobolectricDeviceQualifiers.Pixel5)
+@Config(qualifiers = "en-rUS-" + RobolectricDeviceQualifiers.Pixel5)
 class OrreryInputViewSnapshotTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
@@ -44,6 +51,18 @@ class OrreryInputViewSnapshotTest {
         month: YearMonth = MONTH,
         focusDate: Boolean = false,
     ) {
+        // Two ComposeViews means two Compose roots; capture the hosting layout instead.
+        show(rtlSupport, themeOverlay, date, month, focusDate).captureRoboImage()
+    }
+
+    /** Shows the two fields and returns the layout that hosts them. */
+    private fun show(
+        rtlSupport: Boolean = false,
+        themeOverlay: Int? = null,
+        date: LocalDate = DATE,
+        month: YearMonth = MONTH,
+        focusDate: Boolean = false,
+    ): View {
         lateinit var root: View
         rule.runOnUiThread {
             if (rtlSupport) rule.activity.applicationInfo.apply { flags = flags or FLAG_SUPPORTS_RTL }
@@ -77,14 +96,19 @@ class OrreryInputViewSnapshotTest {
             root = layout
         }
         rule.waitForIdle()
-        if (focusDate) {
-            // A frozen clock keeps the blinking cursor in the same phase on every run.
-            rule.mainClock.autoAdvance = false
-            rule.onAllNodes(hasSetTextAction())[0].performClick()
-            rule.mainClock.advanceTimeBy(FRAME_MS)
-        }
-        // Two ComposeViews means two Compose roots; capture the hosting layout instead.
-        root.captureRoboImage()
+        if (focusDate) focusDateField()
+        return root
+    }
+
+    /**
+     * Focuses the date field and lets the focused outline and label finish their colour
+     * animation (Material 3: 150 ms) while the cursor is still in its first visible phase.
+     */
+    private fun focusDateField() {
+        // A frozen clock keeps the blinking cursor in the same phase on every run.
+        rule.mainClock.autoAdvance = false
+        rule.onAllNodes(hasSetTextAction())[0].performClick()
+        rule.mainClock.advanceTimeBy(FOCUS_SETTLE_MS)
     }
 
     @Test
@@ -108,10 +132,40 @@ class OrreryInputViewSnapshotTest {
 
     /**
      * An app ThemeOverlay setting colorPrimary (found by name) colours the focused field's
-     * accents (the teal cursor).
+     * accents: the outline, the floating label and the cursor.
      */
     @Test
     fun themeOverlay() = capture(themeOverlay = TestR.style.ThemeOverlay_OrreryTest_TealPrimary, focusDate = true)
+
+    /** Checks [themeOverlay] in pixels: the focused outline and label are teal, not only the cursor. */
+    @Test
+    fun themeOverlayPrimaryColoursTheFocusedOutlineAndLabel() {
+        show(themeOverlay = TestR.style.ThemeOverlay_OrreryTest_TealPrimary, focusDate = true)
+        val teal = tealPixelsOfTheDateField()
+        assertTrue("only $teal teal pixels on the focused field", teal > MIN_ACCENT_PIXELS)
+    }
+
+    @Test
+    fun withoutOverlayTheFocusedFieldIsNotTeal() {
+        show(focusDate = true)
+        assertEquals(0, tealPixelsOfTheDateField())
+    }
+
+    private fun tealPixelsOfTheDateField(): Int {
+        val pixels = rule.onAllNodes(hasSetTextAction())[0].captureToImage().toPixelMap()
+        var count = 0
+        for (x in 0 until pixels.width) {
+            for (y in 0 until pixels.height) {
+                if (pixels[x, y].isCloseTo(TEAL)) count++
+            }
+        }
+        return count
+    }
+
+    private fun Color.isCloseTo(other: Color): Boolean =
+        abs(red - other.red) < CHANNEL_TOLERANCE &&
+            abs(green - other.green) < CHANNEL_TOLERANCE &&
+            abs(blue - other.blue) < CHANNEL_TOLERANCE
 
     private fun Context.backgroundColor(): Int {
         val value = TypedValue()
@@ -122,6 +176,17 @@ class OrreryInputViewSnapshotTest {
     private companion object {
         val DATE = LocalDate(2026, 7, 8)
         val MONTH = YearMonth(2027, 3)
-        const val FRAME_MS = 16L
+        // Past Material 3's 150 ms focus colour animation, inside the cursor's first 500 ms on-phase.
+        const val FOCUS_SETTLE_MS = 200L
+
+        // test-theme's @color/orrery_test_teal.
+        val TEAL = Color(0xFF00796B)
+
+        // About one step of an 8-bit channel.
+        const val CHANNEL_TOLERANCE = 0.01f
+
+        // At 440 dpi the 2 dp cursor alone is a few hundred pixels; the focused 2 dp outline
+        // around the whole field is several thousand.
+        const val MIN_ACCENT_PIXELS = 2_000
     }
 }

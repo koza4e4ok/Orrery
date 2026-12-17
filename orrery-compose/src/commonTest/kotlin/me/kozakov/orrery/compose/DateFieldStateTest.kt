@@ -5,6 +5,7 @@ import androidx.compose.ui.text.AnnotatedString
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 import me.kozakov.orrery.ExperimentalOrreryApi
+import me.kozakov.orrery.InternalOrreryApi
 import me.kozakov.orrery.core.DateInputPattern
 import me.kozakov.orrery.core.DateInputValidation
 import me.kozakov.orrery.core.DisabledDates
@@ -17,7 +18,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-@OptIn(ExperimentalOrreryApi::class)
+@OptIn(ExperimentalOrreryApi::class, InternalOrreryApi::class)
 class DateFieldStateTest {
     private val anyScope = SaverScope { true }
 
@@ -168,6 +169,32 @@ class DateFieldStateTest {
         val restored = saver.restore(listOf("x".repeat(10_000) + "12", "not a pattern", false))!!
         assertEquals(DateInputPattern.Us, restored.pattern)
         assertTrue(restored.rawDigits.length <= 8)
+    }
+
+    @Test
+    fun restoreReadsDigitsInTheSavedPatternThenMovesThemToTheCurrentOne() {
+        // Saved under MM/dd/yyyy (July 8), restored after a switch to dd.MM.yyyy: never August 7.
+        val complete = dateState(DateInputPattern.European)
+        complete.restore("07082026", incompleteIsError = false, savedPattern = DateInputPattern.Us)
+        assertEquals(DateInputPattern.European, complete.pattern)
+        assertEquals("08072026", complete.rawDigits)
+        assertEquals(LocalDate(2026, 7, 8), complete.value)
+
+        val partial = dateState(DateInputPattern.European)
+        partial.restore("0708", incompleteIsError = true, savedPattern = DateInputPattern.Us)
+        assertEquals(DateInputPattern.European, partial.pattern)
+        assertEquals("", partial.rawDigits, "a partial input in another field order is cleared")
+
+        val samePattern = dateState(DateInputPattern.Us)
+        samePattern.restore("0708", incompleteIsError = true, savedPattern = DateInputPattern.Us)
+        assertEquals("0708", samePattern.rawDigits)
+        assertTrue(samePattern.isError)
+
+        val month = OrreryMonthFieldState("", MonthInputPattern.Iso, null, null)
+        month.restore("042031", incompleteIsError = false, savedPattern = MonthInputPattern.MmYyyy)
+        assertEquals(MonthInputPattern.Iso, month.pattern)
+        assertEquals("203104", month.rawDigits)
+        assertEquals(YearMonth(2031, 4), month.value)
     }
 
     @Test

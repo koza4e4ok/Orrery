@@ -5,6 +5,8 @@ package me.kozakov.orrery.views
 import android.os.Parcelable
 import android.util.SparseArray
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -24,9 +26,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 
-/** The input views inside an activity: typing, the built-in picker and the listeners (#198). */
+/**
+ * The input views inside an activity: typing, the built-in picker and the listeners (#198).
+ * Pinned to en-US: the typed digits, the month names and the button labels are English.
+ */
 @RunWith(AndroidJUnit4::class)
+@Config(qualifiers = "en-rUS")
 class OrreryInputViewComposeTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
@@ -60,7 +67,7 @@ class OrreryInputViewComposeTest {
             showDate {
                 onDateChangedListener = OrreryDateInputView.OnDateChangedListener { _, d -> reported += d }
             }
-        // Robolectric's default locale is en-US: MM/dd/yyyy.
+        // en-US (the class's @Config): MM/dd/yyyy.
         rule.onNode(hasSetTextAction()).performTextInput("07082026")
         rule.waitForIdle()
         assertEquals(LocalDate(2026, 7, 8), view.date)
@@ -158,9 +165,13 @@ class OrreryInputViewComposeTest {
             assertFalse(view.validate())
             view.saveHierarchyState(saved)
         }
-        val restored = OrreryDateInputView(rule.activity).apply { id = 1 }
-        restored.restoreHierarchyState(saved)
+        rule.onNode(hasSetTextAction()).assert(SHOWS_ERROR)
+
+        // The restored view replaces the first one, so its field is the only one on screen.
+        val restored = showDate { restoreHierarchyState(saved) }
         assertEquals(DateInputValidation.Incomplete(digitsEntered = 4, expectedDigits = 8), restored.validation)
+        // The incomplete error shown by validate() survives too, not only the digits.
+        rule.onNode(hasSetTextAction()).assert(SHOWS_ERROR)
     }
 
     private companion object {
@@ -168,5 +179,6 @@ class OrreryInputViewComposeTest {
         const val OPEN_MONTH_PICKER = "Open month picker"
         const val CONFIRM = "OK"
         const val DISMISS = "Cancel"
+        val SHOWS_ERROR = SemanticsMatcher.keyIsDefined(SemanticsProperties.Error)
     }
 }

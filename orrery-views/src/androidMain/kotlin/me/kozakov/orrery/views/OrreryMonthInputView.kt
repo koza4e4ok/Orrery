@@ -305,7 +305,7 @@ public class OrreryMonthInputView
             val today = currentDate()
             val label = labelValue
             val ime = imeActionValue.toCompose()
-            val actions = remember(ime) { imeActions(ime) }
+            val actions = remember { imeActions() }
             val onPickerClick: () -> Unit = { pickerButtonClicked() }
             when (fieldStyleValue) {
                 OrreryFieldStyle.Filled ->
@@ -358,12 +358,25 @@ public class OrreryMonthInputView
             }
         }
 
-        private fun imeActions(ime: ImeAction): KeyboardActions {
-            val action: KeyboardActionScope.() -> Unit = {
-                val listener = onImeActionListener
-                if (listener != null) listener.onImeAction(this@OrreryMonthInputView) else defaultKeyboardAction(ime)
-            }
-            return KeyboardActions(onDone = action, onNext = action, onGo = action, onSearch = action, onSend = action)
+        /** Each action key goes to the listener, or else to that key's own default action. */
+        private fun imeActions(): KeyboardActions {
+            fun action(ime: ImeAction): KeyboardActionScope.() -> Unit =
+                {
+                    val listener = onImeActionListener
+                    if (listener != null) {
+                        listener.onImeAction(this@OrreryMonthInputView)
+                    } else {
+                        defaultKeyboardAction(ime)
+                    }
+                }
+            return KeyboardActions(
+                onDone = action(ImeAction.Done),
+                onGo = action(ImeAction.Go),
+                onNext = action(ImeAction.Next),
+                onPrevious = action(ImeAction.Previous),
+                onSearch = action(ImeAction.Search),
+                onSend = action(ImeAction.Send),
+            )
         }
 
         /** Warns once per view when it has no id, because its state would not be saved. */
@@ -375,22 +388,25 @@ public class OrreryMonthInputView
             }
         }
 
-        /** Saves the typed digits and whether the picker is open; needs an `android:id`. */
+        /** Saves the typed digits, their pattern and whether the picker is open; needs an `android:id`. */
         override fun onSaveInstanceState(): Parcelable =
             Bundle().also {
                 InputSavedState.write(
                     it,
                     super.onSaveInstanceState(),
-                    fieldState.rawDigits,
-                    fieldState.incompleteIsError,
-                    pickerOpen,
+                    digits = fieldState.rawDigits,
+                    pattern = fieldState.pattern.pattern,
+                    twoDigitYearBase = fieldState.pattern.twoDigitYearBase,
+                    showIncompleteError = fieldState.incompleteIsError,
+                    pickerOpen = pickerOpen,
                 )
             }
 
         /**
          * Restores what [onSaveInstanceState] saved, validated against the settings in effect at
-         * restore time; it does not notify [onMonthChangedListener]. A malformed bundle restores an
-         * empty field.
+         * restore time; it does not notify [onMonthChangedListener]. Digits saved in another pattern
+         * (after a locale change) are rewritten in the current one, never transposed; a partial
+         * input in another field order is cleared. A malformed bundle restores an empty field.
          */
         override fun onRestoreInstanceState(state: Parcelable?) {
             if (state !is Bundle) {
@@ -399,7 +415,14 @@ public class OrreryMonthInputView
             }
             super.onRestoreInstanceState(InputSavedState.superState(state))
             val saved = InputSavedState.read(state)
-            fieldState.restore(saved.digits, saved.showIncompleteError)
+            val text = saved.pattern
+            val base = saved.twoDigitYearBase
+            val savedPattern = if (text != null && base != null) MonthInputPattern.parseOrNull(text, base) else null
+            if (savedPattern != null) {
+                fieldState.restore(saved.digits, saved.showIncompleteError, savedPattern)
+            } else {
+                fieldState.restore("", incompleteIsError = false, savedPattern = fieldState.pattern)
+            }
             pickerOpen = saved.pickerOpen
             reportedMonth = fieldState.value
         }

@@ -8,6 +8,7 @@ import android.os.Parcel
 import android.os.Parcelable
 import android.util.AttributeSet
 import android.util.SparseArray
+import android.view.View
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.datetime.LocalDate
@@ -302,6 +303,68 @@ class OrreryInputViewTest {
         restored.restoreHierarchyState(saved)
         assertNull(restored.date)
         assertTrue(restored.validation is DateInputValidation.OutOfRange)
+    }
+
+    private fun View.savedState(): SparseArray<Parcelable> =
+        SparseArray<Parcelable>().also { saveHierarchyState(it) }
+
+    /** A locale change between save and restore (design 4.1): digits are never transposed. */
+    @Test
+    fun restoreUnderAnotherPatternKeepsTheDateAndClearsAPartialInput() {
+        val original = OrreryDateInputView(context).apply { id = 11 }
+        original.pattern = "MM/dd/yyyy"
+        original.setDate(2026, 7, 8)
+        val saved = original.savedState()
+
+        val restored = OrreryDateInputView(context).apply { id = 11 }
+        restored.pattern = "dd.MM.yyyy"
+        restored.restoreHierarchyState(saved)
+        assertEquals(LocalDate(2026, 7, 8), restored.date)
+
+        val partial = OrreryDateInputView(context).apply { id = 12 }
+        partial.pattern = "MM/dd/yyyy"
+        val partialBundle = partial.savedState()
+        (partialBundle.get(12) as Bundle).putString("orrery:digits", "0708")
+        val partialRestored = OrreryDateInputView(context).apply { id = 12 }
+        partialRestored.pattern = "dd.MM.yyyy"
+        partialRestored.restoreHierarchyState(partialBundle)
+        assertEquals(DateInputValidation.Empty, partialRestored.validation)
+    }
+
+    @Test
+    fun monthRestoreUnderAnotherPatternKeepsTheMonth() {
+        val original = OrreryMonthInputView(context).apply { id = 13 }
+        original.pattern = "MM/yyyy"
+        original.setMonth(2027, 3)
+        val saved = original.savedState()
+
+        val restored = OrreryMonthInputView(context).apply { id = 13 }
+        restored.pattern = "yyyy-MM"
+        restored.restoreHierarchyState(saved)
+        assertEquals(YearMonth(2027, 3), restored.month)
+    }
+
+    @Test
+    fun missingCorruptOrOversizedPatternRestoresAnEmptyField() {
+        for (pattern in listOf(null, "not a pattern", "MM/dd/yyyy" + " ".repeat(100))) {
+            val original = OrreryDateInputView(context).apply { id = 14 }
+            original.setDate(2026, 7, 8)
+            val saved = original.savedState()
+            val bundle = saved.get(14) as Bundle
+            if (pattern == null) bundle.remove("orrery:pattern") else bundle.putString("orrery:pattern", pattern)
+
+            val restored = OrreryDateInputView(context).apply { id = 14 }
+            restored.restoreHierarchyState(saved)
+            assertEquals("pattern $pattern", DateInputValidation.Empty, restored.validation)
+        }
+
+        val month = OrreryMonthInputView(context).apply { id = 15 }
+        month.setMonth(2027, 3)
+        val saved = month.savedState()
+        (saved.get(15) as Bundle).putString("orrery:twoDigitYearBase", "2000")
+        val restored = OrreryMonthInputView(context).apply { id = 15 }
+        restored.restoreHierarchyState(saved)
+        assertNull("a two-digit year base of the wrong type", restored.month)
     }
 
     @Test

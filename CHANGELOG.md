@@ -34,7 +34,8 @@
   Java-friendly `fun interface` listeners for value changes, the picker button and the IME
   action, `(year, month, dayOfMonth)` / `(year, month)` overloads, and `openPicker()` /
   `dismissPicker()` for the built-in picker dialog. With an `android:id` the typed digits and
-  an open picker survive configuration changes; a corrupt saved state restores an empty
+  an open picker survive configuration changes (after a locale change a complete date is
+  rewritten in the new format, never transposed); a corrupt saved state restores an empty
   field. `orreryMinDate` and `orreryMaxDate` are now declared once at the top level of
   `attrs.xml` and shared with `OrreryCalendarView` (no change for layouts).
 - New module `me.kozakov.orrery:orrery-views` (Android only, #141): `OrreryCalendarView`, the

@@ -114,16 +114,23 @@ public class OrreryDateFieldState internal constructor(
     }
 
     /**
-     * Restores digits saved outside Compose (orrery-views): [digits] go through the bounded
-     * extractor of [pattern] again, so untrusted saved text never exceeds the field's limit.
+     * Restores digits saved outside Compose (orrery-views), like [saver]: [digits] are read in
+     * [savedPattern], the pattern they were typed in, through its bounded extractor, and then
+     * moved to the current [pattern] by [updatePattern], so they are never transposed (a
+     * complete date is rewritten in the current field order, a partial one in another order is
+     * cleared).
      */
     @InternalOrreryApi
     public fun restore(
         digits: String,
         incompleteIsError: Boolean,
+        savedPattern: DateInputPattern,
     ) {
-        rawDigits = pattern.extractDigits(digits, allowIsoFallback = false)
+        val current = pattern
+        pattern = savedPattern
+        rawDigits = savedPattern.extractDigits(digits, allowIsoFallback = false)
         this.incompleteIsError = incompleteIsError
+        updatePattern(current)
     }
 
     /** Takes text typed or pasted into the field; a pasted ISO date is reordered to [pattern]. */
@@ -295,17 +302,18 @@ public class OrreryMonthFieldState internal constructor(
         return validation is MonthInputValidation.Valid
     }
 
-    /**
-     * Restores digits saved outside Compose (orrery-views): [digits] go through the bounded
-     * extractor of [pattern] again, so untrusted saved text never exceeds the field's limit.
-     */
+    /** Like [OrreryDateFieldState.restore]: reads [digits] in [savedPattern], then moves them to [pattern]. */
     @InternalOrreryApi
     public fun restore(
         digits: String,
         incompleteIsError: Boolean,
+        savedPattern: MonthInputPattern,
     ) {
-        rawDigits = pattern.extractDigits(digits, allowIsoFallback = false)
+        val current = pattern
+        pattern = savedPattern
+        rawDigits = savedPattern.extractDigits(digits, allowIsoFallback = false)
         this.incompleteIsError = incompleteIsError
+        updatePattern(current)
     }
 
     internal fun input(text: String) {

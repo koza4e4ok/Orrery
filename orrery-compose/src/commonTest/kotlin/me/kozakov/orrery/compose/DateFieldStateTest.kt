@@ -233,4 +233,36 @@ class DateFieldStateTest {
         assertEquals("MM.yyyy", normalizeMonthInputPattern("MM.y"))
         assertEquals("yyyy-MM", normalizeMonthInputPattern("not a pattern"))
     }
+
+    @Test
+    fun monthFieldPatternChangeWithCustomTwoDigitYearBaseNeverTransposesPartialDigits() {
+        val mmYy = MonthInputPattern.parse("MM/yy", twoDigitYearBase = 1900)
+        val yyMm = MonthInputPattern.parse("yy/MM", twoDigitYearBase = 1900)
+        val mmDotYy = MonthInputPattern.parse("MM.yy", twoDigitYearBase = 1900)
+
+        val state = OrreryMonthFieldState("", mmYy, null, null)
+        state.input("05")
+        state.updatePattern(yyMm)
+        assertEquals("", state.rawDigits, "MM/yy to yy/MM with base 1900 must clear partial input")
+
+        state.input("05")
+        state.updatePattern(mmYy)
+        assertEquals("", state.rawDigits, "yy/MM to MM/yy with base 1900 must clear partial input")
+
+        state.input("05")
+        state.updatePattern(mmDotYy)
+        assertEquals("05", state.rawDigits, "MM/yy to MM.yy with base 1900 keeps partial input")
+    }
+
+    @Test
+    fun pickerYearRangeNeverReturnsEmptyRangeWhenBoundsAreInverted() {
+        val state =
+            dateState(
+                min = LocalDate(2030, 1, 1),
+                max = LocalDate(2025, 12, 31),
+            )
+        val range = pickerYearRange(state)
+        assertFalse(range.isEmpty())
+        assertEquals(2030..2030, range)
+    }
 }

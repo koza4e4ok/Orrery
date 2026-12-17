@@ -23,6 +23,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.datetime.LocalDate
@@ -109,11 +110,28 @@ class DateFieldSemanticsTest {
     fun blurValidates() {
         dateField()
         field().performClick()
-        field().performTextReplacement("13452026")
+        field().performTextReplacement("0314")
+        rule.waitForIdle()
+        assertFalse(state.isError)
+        field().assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Error))
         rule.onNodeWithTag(OTHER).performClick()
         rule.waitForIdle()
         assertTrue(state.isError)
         field().assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Error))
+    }
+
+    @Test
+    fun unicodeDigitsKeepCursorAfterInsertedDigits() {
+        dateField()
+        field().performTextReplacement("\uFF10\uFF13\uFF11\uFF14")
+        rule.waitForIdle()
+        assertEquals("0314", state.rawDigits)
+        val selection =
+            field()
+                .fetchSemanticsNode()
+                .config
+                .getOrNull(SemanticsProperties.TextSelectionRange)
+        assertEquals(TextRange(4), selection)
     }
 
     @Test

@@ -317,11 +317,26 @@ public class OrreryMonthFieldState internal constructor(
             )
 
         private val ORDER_PROBE = YearMonth(2034, 5)
+        private const val SHORT_YEAR_DIGITS = 4
+        private const val CENTURY = 100
+
+        private fun orderProbeFor(pattern: MonthInputPattern): YearMonth {
+            if (pattern.maxDigits != SHORT_YEAR_DIGITS) return ORDER_PROBE
+            val base = pattern.twoDigitYearBase
+            val candidate = base - base % CENTURY + ORDER_PROBE.year % CENTURY
+            val year = if (candidate < base) candidate + CENTURY else candidate
+            return YearMonth(year, ORDER_PROBE.month)
+        }
 
         private fun sameFieldOrder(
             a: MonthInputPattern,
             b: MonthInputPattern,
-        ): Boolean = a.maxDigits == b.maxDigits && digitsOf(ORDER_PROBE, a) == digitsOf(ORDER_PROBE, b)
+        ): Boolean {
+            if (a.maxDigits != b.maxDigits) return false
+            val da = digitsOf(orderProbeFor(a), a)
+            val db = digitsOf(orderProbeFor(b), b)
+            return da != null && da == db
+        }
 
         private fun digitsOf(
             month: YearMonth,

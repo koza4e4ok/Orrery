@@ -41,6 +41,7 @@ import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextDirection
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
@@ -479,7 +480,8 @@ private fun DateFieldImpl(
     val ownError = if (state.isError) dateErrorMessage(validation, strings, displayPattern) else null
     val shownError = ownError ?: externalError
     val valid = (validation as? DateInputValidation.Valid)?.date
-    val announced = remember(valid) { valid?.let { PlatformDateFormat.formatDate(it, DateFormattingStyle.Full) } }
+    val announced =
+        remember(valid, Locale.current) { valid?.let { PlatformDateFormat.formatDate(it, DateFormattingStyle.Full) } }
     var pickerOpen by rememberSaveable { mutableStateOf(false) }
     MaskedTextField(
         outlined = outlined,
@@ -519,6 +521,7 @@ private fun DateFieldImpl(
         val pickerState =
             rememberOrreryDatePickerState(
                 initialDate = state.value,
+                initialDisplayedMonth = (state.value ?: today).let { YearMonth(it.year, it.month) },
                 yearRange = pickerYearRange(state),
                 disabledDates = remember(state.minDate, state.maxDate, state.disabledDates) { pickerDisabled(state) },
             )
@@ -583,7 +586,7 @@ private fun MonthFieldImpl(
         }
     val shownError = ownError ?: externalError
     val valid = (validation as? MonthInputValidation.Valid)?.month
-    val announced = remember(valid) { valid?.let { PlatformDateFormat.yearMonthTitle(it) } }
+    val announced = remember(valid, Locale.current) { valid?.let { PlatformDateFormat.yearMonthTitle(it) } }
     var pickerOpen by rememberSaveable { mutableStateOf(false) }
     MaskedTextField(
         outlined = outlined,
@@ -665,7 +668,7 @@ internal fun dateErrorMessage(
     }
 
 @OptIn(ExperimentalOrreryApi::class)
-private fun pickerYearRange(state: OrreryDateFieldState): IntRange {
+internal fun pickerYearRange(state: OrreryDateFieldState): IntRange {
     val default = DateFieldDefaults.PickerYearRange
     var first = state.minDate?.year ?: minOf(default.first, state.maxDate?.year ?: default.first)
     var last = state.maxDate?.year ?: maxOf(default.last, state.minDate?.year ?: default.last)
@@ -673,7 +676,7 @@ private fun pickerYearRange(state: OrreryDateFieldState): IntRange {
         first = minOf(first, it.year)
         last = maxOf(last, it.year)
     }
-    return first..last
+    return first..maxOf(first, last)
 }
 
 @OptIn(ExperimentalOrreryApi::class)
@@ -756,7 +759,7 @@ internal fun MaskedTextField(
                 val cursor =
                     new.text
                         .take(new.selection.end)
-                        .count { it in '0'..'9' }
+                        .count { it.isDigit() }
                         .coerceAtMost(digits.length)
                 TextFieldValue(digits, TextRange(cursor))
             }

@@ -106,7 +106,7 @@ class OrreryInputViewSnapshotTest {
     @Config(fontScale = 2.0f)
     fun fontScale20() = capture()
 
-    /** An app ThemeOverlay setting colorPrimary (found by name) colours the focused field's outline and label. */
+    /** An app ThemeOverlay setting colorPrimary (found by name) colours the focused field's accents (the teal cursor). */
     @Test
     fun themeOverlay() = capture(themeOverlay = TestR.style.ThemeOverlay_OrreryTest_TealPrimary, focusDate = true)
 

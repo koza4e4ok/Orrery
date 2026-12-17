@@ -231,4 +231,36 @@ class DateInputPatternTest {
         assertEquals("16.12.2026", eu.formatDigits("161220269999"))
         assertEquals("16.12.2026", eu.formatDigits("１６１２２０２６"))
     }
+
+    @Test
+    fun apostropheOnlyLiteralsRoundTrip() {
+        val cases =
+            listOf(
+                Triple("dd''MM''yyyy", "dd''MM''yyyy", "16'12'2026"),
+                Triple("yyyy''''MM''dd", "yyyy''''MM''dd", "2026''12'16"),
+                Triple("''dd.MM.yyyy''", "''dd.MM.yyyy''", "'16.12.2026'"),
+                Triple("dd'''x'MM.yyyy", "dd'''x'MM.yyyy", "16'x12.2026"),
+            )
+        for ((raw, normalized, formatted) in cases) {
+            val pattern = DateInputPattern.parse(raw)
+            assertEquals(normalized, pattern.pattern, raw)
+            assertEquals(pattern, DateInputPattern.parse(pattern.pattern), raw)
+            assertEquals(formatted, pattern.format(dec16), raw)
+            assertEquals(formatted, DateInputPattern.parse(pattern.pattern).format(dec16), raw)
+            assertEquals(dec16, pattern.parse(pattern.extractDigits(formatted)), raw)
+        }
+    }
+
+    @Test
+    fun isoPasteIgnoresInvisibleFormatCharactersAround() {
+        val eu = DateInputPattern.European
+        assertEquals("16122026", eu.extractDigits("\u200E2026-12-16"))
+        assertEquals("16122026", eu.extractDigits("\u200F2026-12-16\u200F"))
+        assertEquals("16122026", eu.extractDigits("\uFEFF2026-12-16"))
+        assertEquals("16122026", eu.extractDigits("\u2068 2026-12-16 \u2069"))
+        assertEquals("16122026", eu.extractDigits("\u202B\u061C2026-12-16\u202C"))
+        assertEquals("12162026", DateInputPattern.Us.extractDigits("\u200B2026-12-16\u2060"))
+        // Only the edges are stripped: a mark inside the value is not an exact ISO date.
+        assertEquals("20261216", eu.extractDigits("2026-\u200E12-16"))
+    }
 }

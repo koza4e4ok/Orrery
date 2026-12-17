@@ -50,7 +50,8 @@ public class MonthInputPattern private constructor(
     /**
      * Shows [digits] with the pattern's literals: `"12"` gives `"12"` and `"1226"` gives `"12/26"`.
      * A literal appears only once a digit follows it or the input is complete. Text other than up to
-     * [maxDigits] ASCII digits is first reduced to its leading digits, as by [extractDigits].
+     * [maxDigits] ASCII digits is first reduced to its leading digits, as by [extractDigits]
+     * (without the ISO conversion), so `"2026-12"` gives `"20/2612"` for `MM/yyyy`.
      */
     public fun formatDigits(digits: String): String = mask.format(clean(digits))
 

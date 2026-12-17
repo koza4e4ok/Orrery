@@ -79,6 +79,37 @@ class InputValidationTest {
         assertEquals(MonthInputValidation.OutOfRange(YearMonth(2031, 1), minMonth, maxMonth), check("0131"))
         assertEquals(MonthInputValidation.Valid(YearMonth(2026, 12)), check("1226"))
         assertEquals(MonthInputValidation.Valid(YearMonth(2099, 1)), validateMonthInput("0199", pattern))
+        // Bounds are inclusive.
+        assertEquals(MonthInputValidation.Valid(minMonth), check("0126"))
+        assertEquals(MonthInputValidation.Valid(maxMonth), check("1230"))
+    }
+
+    @Test
+    fun monthValidationWithOneSidedBounds() {
+        val pattern = MonthInputPattern.MmYy
+        val minMonth = YearMonth(2026, 1)
+        val maxMonth = YearMonth(2030, 12)
+
+        // Only a minimum.
+        assertEquals(
+            MonthInputValidation.Valid(YearMonth(2099, 12)),
+            validateMonthInput("1299", pattern, minMonth = minMonth),
+        )
+        assertEquals(MonthInputValidation.Valid(minMonth), validateMonthInput("0126", pattern, minMonth = minMonth))
+        assertEquals(
+            MonthInputValidation.OutOfRange(YearMonth(2025, 12), minMonth, null),
+            validateMonthInput("1225", pattern, minMonth = minMonth),
+        )
+        // Only a maximum.
+        assertEquals(
+            MonthInputValidation.Valid(YearMonth(2000, 1)),
+            validateMonthInput("0100", pattern, maxMonth = maxMonth),
+        )
+        assertEquals(MonthInputValidation.Valid(maxMonth), validateMonthInput("1230", pattern, maxMonth = maxMonth))
+        assertEquals(
+            MonthInputValidation.OutOfRange(YearMonth(2031, 1), null, maxMonth),
+            validateMonthInput("0131", pattern, maxMonth = maxMonth),
+        )
     }
 
     @Test

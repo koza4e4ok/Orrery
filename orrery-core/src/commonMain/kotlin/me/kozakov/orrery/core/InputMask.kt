@@ -319,24 +319,28 @@ internal fun isForbiddenPatternChar(c: Char): Boolean =
         c in '\u2028'..'\u202E' ||
         c in '\u2066'..'\u2069'
 
-/** Quotes [text] when java.time would read part of it as a pattern letter or reserved symbol. */
+/**
+ * Quotes [text] when java.time would read part of it as a pattern letter or reserved symbol.
+ * Text made only of apostrophes is written as doubled apostrophes without outer quotes:
+ * `''''` would read back as two apostrophes, `''` reads back as one.
+ */
 private fun quoteLiteral(text: String): String =
-    if (text.any { it in 'a'..'z' || it in 'A'..'Z' || it in "'[]{}#" }) {
-        "'" + text.replace("'", "''") + "'"
-    } else {
-        text
+    when {
+        text.isNotEmpty() && text.all { it == '\'' } -> text.replace("'", "''")
+        text.any { it in 'a'..'z' || it in 'A'..'Z' || it in "'[]{}#" } -> "'" + text.replace("'", "''") + "'"
+        else -> text
     }
 
 /**
  * Reads an exact ISO `yyyy-MM-dd` ([withDay]) or `yyyy-MM` value from [raw], surrounding whitespace
- * allowed, and returns its numeric fields (not yet range-checked); null for anything else, including
- * input longer than [MAX_INPUT_SCAN_CHARS].
+ * and invisible format characters allowed, and returns its numeric fields (not yet range-checked);
+ * null for anything else, including input longer than [MAX_INPUT_SCAN_CHARS].
  */
 internal fun readIsoFields(
     raw: String,
     withDay: Boolean,
 ): IntArray? {
-    val iso = if (raw.length > MAX_INPUT_SCAN_CHARS) "" else raw.trim()
+    val iso = if (raw.length > MAX_INPUT_SCAN_CHARS) "" else raw.trim { isIsoPaddingChar(it) }
     val fieldStarts = if (withDay) ISO_DATE_FIELD_STARTS else ISO_MONTH_FIELD_STARTS
     val expected = if (withDay) ISO_DATE_LENGTH else ISO_MONTH_LENGTH
     if (iso.length != expected || fieldStarts.drop(1).any { iso[it - 1] != '-' }) return null
@@ -347,6 +351,13 @@ internal fun readIsoFields(
     }
     return values
 }
+
+/**
+ * Whitespace, or an invisible format character (category Cf: LRM/RLM, ALM, the bidi embeddings,
+ * overrides and isolates, zero-width spaces and joiners, the BOM) that copying from RTL UIs,
+ * spreadsheets or CSV files often leaves around a value.
+ */
+private fun isIsoPaddingChar(c: Char): Boolean = c.isWhitespace() || c.category == CharCategory.FORMAT
 
 private fun MaskField.letters(): String = field.letter.toString().repeat(width)
 

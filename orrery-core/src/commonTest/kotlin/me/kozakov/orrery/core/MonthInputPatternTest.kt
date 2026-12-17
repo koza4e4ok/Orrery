@@ -99,6 +99,74 @@ class MonthInputPatternTest {
         assertEquals("1999", MonthInputPattern.MmYy.extractDigits("1999-12"))
         assertEquals("202613", MonthInputPattern.MmYyyy.extractDigits("2026-13"))
         assertEquals("202612", MonthInputPattern.MmYyyy.extractDigits("2026-12", allowIsoFallback = false))
+        // Invisible format characters around the value (LRM, RLM, BOM, isolates) are ignored.
+        assertEquals("122026", MonthInputPattern.MmYyyy.extractDigits("\u200E2026-12"))
+        assertEquals("1226", MonthInputPattern.MmYy.extractDigits("\uFEFF2026-12\u200F"))
+        assertEquals("202612", MonthInputPattern.Iso.extractDigits("\u2067 2026-12 \u2069"))
+    }
+
+    @Test
+    fun isoPasteAtTheTwoDigitYearWindowEdges() {
+        val sliding = MonthInputPattern.parse("MM/yy", twoDigitYearBase = 1950)
+        assertEquals("0150", sliding.extractDigits("1950-01"))
+        assertEquals(YearMonth(1950, 1), sliding.parse(sliding.extractDigits("1950-01")))
+        assertEquals("1249", sliding.extractDigits("2049-12"))
+        assertEquals(YearMonth(2049, 12), sliding.parse(sliding.extractDigits("2049-12")))
+        // Just outside the window: in-order digits.
+        assertEquals("2050", sliding.extractDigits("2050-01"))
+        assertEquals("1949", sliding.extractDigits("1949-12"))
+    }
+
+    @Test
+    fun formatRejectsYearsOutsideTheInputRange() {
+        assertEquals("01/0001", MonthInputPattern.MmYyyy.format(YearMonth(1, 1)))
+        assertEquals("12/9999", MonthInputPattern.MmYyyy.format(YearMonth(9999, 12)))
+        for (pattern in listOf(MonthInputPattern.MmYyyy, MonthInputPattern.Iso)) {
+            assertFailsWith<IllegalArgumentException> { pattern.format(YearMonth(0, 1)) }
+            assertFailsWith<IllegalArgumentException> { pattern.format(YearMonth(10000, 1)) }
+        }
+    }
+
+    @Test
+    fun formatDigitsSanitizesForeignInput() {
+        val pattern = MonthInputPattern.MmYyyy
+        assertEquals("12", pattern.formatDigits("a1b2"))
+        assertEquals("12/3", pattern.formatDigits("a1b2c3"))
+        assertEquals("12/2026", pattern.formatDigits("1220269999"))
+        assertEquals("12/2026", pattern.formatDigits("１２２０２６"))
+        assertEquals("12/2026", pattern.formatDigits("١٢٢٠٢٦"))
+        assertEquals("12/2026", pattern.formatDigits("1\u202E2/2026"))
+        // No ISO conversion here, unlike extractDigits.
+        assertEquals("20/2612", pattern.formatDigits("2026-12"))
+        assertEquals("", pattern.formatDigits("x".repeat(1_000_000) + "122026"))
+    }
+
+    @Test
+    fun parseRejectsNonAsciiDigits() {
+        assertNull(MonthInputPattern.MmYyyy.parse("１２２０２６"))
+        assertNull(MonthInputPattern.MmYyyy.parse("١٢٢٠٢٦"))
+        assertNull(MonthInputPattern.MmYyyy.parse("१२२०२६"))
+        assertNull(MonthInputPattern.MmYy.parse("１２２６"))
+        assertEquals(YearMonth(2026, 12), MonthInputPattern.MmYyyy.parse("122026"))
+    }
+
+    @Test
+    fun apostropheOnlyLiteralsRoundTrip() {
+        val cases =
+            listOf(
+                Triple("MM''yy", "MM''yy", "12'26"),
+                Triple("MM''yyyy", "MM''yyyy", "12'2026"),
+                Triple("yyyy''''MM", "yyyy''''MM", "2026''12"),
+                Triple("''MM/yy", "''MM/yy", "'12/26"),
+            )
+        for ((raw, normalized, formatted) in cases) {
+            val pattern = MonthInputPattern.parse(raw)
+            assertEquals(normalized, pattern.pattern, raw)
+            assertEquals(pattern, MonthInputPattern.parse(pattern.pattern), raw)
+            assertEquals(formatted, pattern.format(dec2026), raw)
+            assertEquals(formatted, MonthInputPattern.parse(pattern.pattern).format(dec2026), raw)
+            assertEquals(dec2026, pattern.parse(pattern.extractDigits(formatted)), raw)
+        }
     }
 
     @Test

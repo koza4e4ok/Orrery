@@ -81,7 +81,8 @@ internal fun DateInputField(
         readOnly = false,
         label = { Text(label) },
         placeholder = { Text(displayPattern) },
-        supportingText = null,
+        // Keep the supporting-text slot reserved so validation errors do not shift the dialog.
+        supportingText = {},
         errorMessage = ownError ?: externalError,
         stateDescription = null,
         trailingIcon = null,

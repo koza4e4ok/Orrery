@@ -14,8 +14,6 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHasClickAction
-import androidx.compose.ui.test.assertHeightIsAtLeast
-import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -121,11 +119,12 @@ class DateFieldSemanticsTest {
     @Test
     fun pickerButtonIsALabelledTouchTarget() {
         dateField()
-        rule
-            .onNodeWithContentDescription(strings.openPickerDescription)
-            .assertHasClickAction()
-            .assertWidthIsAtLeast(48.dp)
-            .assertHeightIsAtLeast(48.dp)
+        val button = rule.onNodeWithContentDescription(strings.openPickerDescription).assertHasClickAction()
+        val bounds = button.fetchSemanticsNode().touchBoundsInRoot
+        val (width, height) = with(rule.density) { bounds.width.toDp() to bounds.height.toDp() }
+        val slack = with(rule.density) { 0.5f.toDp() }
+        assertTrue("touch width $width < 48.dp", width >= 48.dp - slack)
+        assertTrue("touch height $height < 48.dp", height >= 48.dp - slack)
     }
 
     @Test

@@ -64,4 +64,13 @@
     <string name="orrery_today">今天</string>
     <string name="orrery_year_month_opened">正在显示%1$s</string>
     <string name="orrery_year_month_closed">正在显示%1$d年</string>
+    <string name="orrery_date_input_open_picker">打开日期选择器</string>
+    <string name="orrery_date_input_invalid_date_error">请输入有效日期</string>
+    <string name="orrery_date_input_format_hint">格式：%1$s</string>
+    <string name="orrery_month_input_label">年月</string>
+    <string name="orrery_month_input_open_picker">打开月份选择器</string>
+    <string name="orrery_month_input_invalid_error">请输入有效月份</string>
+    <string name="orrery_month_input_out_of_range_error">月份超出允许范围</string>
+    <string name="orrery_input_picker_confirm">确定</string>
+    <string name="orrery_input_picker_cancel">取消</string>
 </resources>

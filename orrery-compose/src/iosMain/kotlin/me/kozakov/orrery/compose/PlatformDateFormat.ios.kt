@@ -79,6 +79,11 @@ internal actual object PlatformDateFormat {
         return normalizeInputPattern(pattern ?: "yyyy-MM-dd")
     }
 
+    actual fun inputMonthPattern(): String {
+        val pattern = NSDateFormatter.dateFormatFromTemplate("yyyyMM", 0u, NSLocale.currentLocale)
+        return normalizeMonthInputPattern(pattern ?: "yyyy-MM")
+    }
+
     @Suppress("CAST_NEVER_SUCCEEDS")
     actual fun uppercase(text: String): String = (text as NSString).uppercaseStringWithLocale(NSLocale.currentLocale)
 

@@ -60,6 +60,8 @@ internal actual object PlatformDateFormat {
 
     actual fun inputDatePattern(): String = normalizeInputPattern(jsInputDatePattern())
 
+    actual fun inputMonthPattern(): String = normalizeMonthInputPattern(jsInputMonthPattern())
+
     actual fun uppercase(text: String): String = jsUppercase(text)
 
     actual fun is24HourClock(): Boolean = jsIs24HourClock("")
@@ -172,6 +174,25 @@ private fun jsInputDatePattern(): String =
             case 'year': return 'yyyy';
             case 'month': return 'MM';
             case 'day': return 'dd';
+            default: {
+                const text = part.value.replace(/[\u200e\u200f]/g, '');
+                return text ? "'" + text.replace(/'/g, "''") + "'" : '';
+            }
+        }
+    }).join('');
+}""",
+    )
+
+/** The locale's numeric month-and-year order as a y/M pattern with quoted literals, e.g. MM'/'yyyy. */
+private fun jsInputMonthPattern(): String =
+    js(
+        """{
+    const options = { year: 'numeric', month: '2-digit', timeZone: 'UTC' };
+    const parts = new Intl.DateTimeFormat(undefined, options).formatToParts(new Date(Date.UTC(2026, 10, 22)));
+    return parts.map(function (part) {
+        switch (part.type) {
+            case 'year': return 'yyyy';
+            case 'month': return 'MM';
             default: {
                 const text = part.value.replace(/[\u200e\u200f]/g, '');
                 return text ? "'" + text.replace(/'/g, "''") + "'" : '';

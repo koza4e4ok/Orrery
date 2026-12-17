@@ -64,4 +64,13 @@
     <string name="orrery_today">Сьогодні</string>
     <string name="orrery_year_month_opened">Показано %1$s</string>
     <string name="orrery_year_month_closed">Показано %1$d рік</string>
+    <string name="orrery_date_input_open_picker">Відкрити вибір дати</string>
+    <string name="orrery_date_input_invalid_date_error">Введіть коректну дату</string>
+    <string name="orrery_date_input_format_hint">Формат: %1$s</string>
+    <string name="orrery_month_input_label">Місяць і рік</string>
+    <string name="orrery_month_input_open_picker">Відкрити вибір місяця</string>
+    <string name="orrery_month_input_invalid_error">Введіть коректний місяць</string>
+    <string name="orrery_month_input_out_of_range_error">Місяць поза дозволеним діапазоном</string>
+    <string name="orrery_input_picker_confirm">OK</string>
+    <string name="orrery_input_picker_cancel">Скасувати</string>
 </resources>

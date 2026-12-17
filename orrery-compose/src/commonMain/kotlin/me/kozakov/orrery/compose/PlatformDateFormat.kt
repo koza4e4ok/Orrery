@@ -49,6 +49,9 @@ internal expect object PlatformDateFormat {
     /** Locale-ordered input pattern with a 4-digit year (e.g. "MM/dd/yyyy" or "dd.MM.yyyy"). */
     fun inputDatePattern(): String
 
+    /** Locale-ordered month-and-year input pattern with a 4-digit year (e.g. "MM/yyyy" or "yyyy/MM"). */
+    fun inputMonthPattern(): String
+
     /** Upper-cases [text] with the rules of the current locale. */
     fun uppercase(text: String): String
 

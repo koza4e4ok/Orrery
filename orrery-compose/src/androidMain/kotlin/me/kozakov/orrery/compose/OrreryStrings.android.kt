@@ -77,4 +77,13 @@ private val OrreryString.resId: Int
             OrreryString.Today -> R.string.orrery_today
             OrreryString.YearMonthOpened -> R.string.orrery_year_month_opened
             OrreryString.YearMonthClosed -> R.string.orrery_year_month_closed
+            OrreryString.DateInputOpenPicker -> R.string.orrery_date_input_open_picker
+            OrreryString.DateInputInvalidDateError -> R.string.orrery_date_input_invalid_date_error
+            OrreryString.DateInputFormatHint -> R.string.orrery_date_input_format_hint
+            OrreryString.MonthInputLabel -> R.string.orrery_month_input_label
+            OrreryString.MonthInputOpenPicker -> R.string.orrery_month_input_open_picker
+            OrreryString.MonthInputInvalidError -> R.string.orrery_month_input_invalid_error
+            OrreryString.MonthInputOutOfRangeError -> R.string.orrery_month_input_out_of_range_error
+            OrreryString.InputPickerConfirm -> R.string.orrery_input_picker_confirm
+            OrreryString.InputPickerCancel -> R.string.orrery_input_picker_cancel
         }

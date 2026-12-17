@@ -11,6 +11,19 @@
   `validateMonthInput` return `DateInputValidation` / `MonthInputValidation` against min/max
   bounds and `DisabledDates`. Input is bounded (64 characters scanned) and drops control and
   bidi characters. The Compose fields that use it follow in a later PR.
+- Experimental (`@ExperimentalOrreryApi`) Compose date and month input fields (#198):
+  `OrreryOutlinedDateField` / `OrreryDateField` with `OrreryDateFieldState` and
+  `OrreryOutlinedMonthField` / `OrreryMonthField` with `OrreryMonthFieldState`, remembered
+  saveably via `rememberOrreryDateFieldState` / `rememberOrreryMonthFieldState`. They take
+  digits only in the locale's numeric order (`MM/DD/YYYY`, `DD.MM.YYYY`, `YYYY/MM/DD`, ...),
+  insert separators by themselves, reorder a pasted ISO date, validate against min/max and
+  `DisabledDates`, and show an unfinished date as an error on Enter or focus loss. A locale
+  change rewrites a complete date in the new order and never transposes partial digits. A
+  48 dp calendar button opens `OrreryDatePickerDialog` / `OrreryMonthPickerDialog`
+  (`onPickerClick` replaces it). Screen readers get the full date as state description and the
+  error message via `error()`. `DateMaskVisualTransformation`, `DateFieldDefaults`,
+  `DateFieldStrings` and `MonthFieldStrings` support custom fields. New strings in all six
+  locales.
 - New module `me.kozakov.orrery:orrery-views` (Android only, #141): `OrreryCalendarView`, the
   month calendar as an Android View for XML layouts, built on `orrery-compose`. It is
   configured with `orrery*` XML attributes (strict ISO `yyyy-MM-dd` dates) or Kotlin/Java
@@ -53,6 +66,11 @@
   API, and the experimental #142 API listed in [`docs/API-STABILITY.md`](docs/API-STABILITY.md) (#142).
 
 ### Changed
+
+- The input mode of `OrreryDatePickerDialog` and `OrreryDateRangePickerDialog` now uses the
+  masked date input of the new fields: separators appear as you type, letters are ignored, a
+  pasted ISO date is reordered, and an unfinished date shows its error on Enter or focus loss
+  instead of while typing (#198).
 
 - Demo: on a large screen the [web demo](https://koza4e4ok.github.io/Orrery/demo/) shows at a
   phone's size (412 × 915) in a device frame instead of filling the browser window; on a phone

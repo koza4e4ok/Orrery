@@ -4,12 +4,16 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
 import kotlinx.datetime.YearMonth
+import me.kozakov.orrery.ExperimentalOrreryApi
+import me.kozakov.orrery.core.DateInputPattern
+import me.kozakov.orrery.core.MonthInputPattern
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 /** Platform formatter contract on Desktop, iOS and Web, independent of the host locale. */
+@OptIn(ExperimentalOrreryApi::class)
 class PlatformDateFormatTest {
     @Test
     fun monthNamesAreDistinctAndNonBlank() {
@@ -73,8 +77,22 @@ class PlatformDateFormatTest {
         for (field in listOf("yyyy", "MM", "dd")) {
             assertTrue(field in pattern, "$field in $pattern")
         }
+        val input = DateInputPattern.parse(pattern)
         for (date in listOf(LocalDate(2026, 11, 22), LocalDate(1999, 1, 5))) {
-            assertEquals(date, parseStrictDate(formatInputDate(date, pattern), pattern), pattern)
+            assertEquals(date, input.parse(input.extractDigits(input.format(date))), pattern)
+        }
+    }
+
+    @Test
+    fun monthInputPatternRoundTrips() {
+        val pattern = PlatformDateFormat.inputMonthPattern()
+        for (field in listOf("yyyy", "MM")) {
+            assertTrue(field in pattern, "$field in $pattern")
+        }
+        assertTrue("d" !in pattern.filter { it.isLetter() && it.code < 128 }, pattern)
+        val input = MonthInputPattern.parse(pattern)
+        for (month in listOf(YearMonth(2026, 11), YearMonth(1999, 1))) {
+            assertEquals(month, input.parse(input.extractDigits(input.format(month))), pattern)
         }
     }
 

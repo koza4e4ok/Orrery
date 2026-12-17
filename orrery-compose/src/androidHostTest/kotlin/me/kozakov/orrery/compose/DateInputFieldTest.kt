@@ -1,9 +1,14 @@
 package me.kozakov.orrery.compose
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.pressKey
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
@@ -43,9 +48,22 @@ class DateInputFieldTest {
     }
 
     @Test
-    fun garbageShowsFormatError() {
+    fun lettersAreRejected() {
         content()
         rule.onNodeWithText("Date").performTextReplacement("potato")
+        rule.onNodeWithText(strings.invalidFormatError.format("MM/DD/YYYY")).assertDoesNotExist()
+        rule.runOnIdle { assertNull(value) }
+    }
+
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun incompleteDateShowsFormatErrorOnEnter() {
+        content()
+        val field = rule.onNodeWithText("Date")
+        field.performClick()
+        field.performTextReplacement("0715")
+        rule.onNodeWithText(strings.invalidFormatError.format("MM/DD/YYYY")).assertDoesNotExist()
+        field.performKeyInput { pressKey(Key.Enter) }
         rule.onNodeWithText(strings.invalidFormatError.format("MM/DD/YYYY")).assertExists()
         rule.runOnIdle { assertNull(value) }
     }

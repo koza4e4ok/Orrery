@@ -7,6 +7,9 @@ import java.util.Locale
 
 internal actual fun localizedDatePattern(locale: Locale): String = DateFormat.getBestDateTimePattern(locale, "yyyyMMdd")
 
+internal actual fun localizedMonthPattern(locale: Locale): String =
+    normalizeMonthInputPattern(DateFormat.getBestDateTimePattern(locale, "yyyyMM"))
+
 internal actual fun localeDayHeaderPattern(locale: Locale): String =
     DateFormat.getBestDateTimePattern(locale, DAY_HEADER_SKELETON)
 

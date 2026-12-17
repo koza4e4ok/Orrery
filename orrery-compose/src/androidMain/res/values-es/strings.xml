@@ -64,4 +64,13 @@
     <string name="orrery_today">Hoy</string>
     <string name="orrery_year_month_opened">Mostrando %1$s</string>
     <string name="orrery_year_month_closed">Mostrando el año %1$d</string>
+    <string name="orrery_date_input_open_picker">Abrir selector de fecha</string>
+    <string name="orrery_date_input_invalid_date_error">Fecha no válida</string>
+    <string name="orrery_date_input_format_hint">Formato: %1$s</string>
+    <string name="orrery_month_input_label">Mes y año</string>
+    <string name="orrery_month_input_open_picker">Abrir selector de mes</string>
+    <string name="orrery_month_input_invalid_error">Mes no válido</string>
+    <string name="orrery_month_input_out_of_range_error">Mes fuera del intervalo permitido</string>
+    <string name="orrery_input_picker_confirm">Aceptar</string>
+    <string name="orrery_input_picker_cancel">Cancelar</string>
 </resources>

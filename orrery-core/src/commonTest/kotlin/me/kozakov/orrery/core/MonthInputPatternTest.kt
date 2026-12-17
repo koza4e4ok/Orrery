@@ -103,7 +103,8 @@ class MonthInputPatternTest {
 
     @Test
     fun invalidPatternsAreRejected() {
-        val invalid = listOf("MM", "yyyy", "dd/MM/yyyy", "MM/yyyyy", "MMM yyyy", "MM/yy/MM", "MM\u202E/yyyy", "MM/yyyy0")
+        val invalid =
+            listOf("MM", "yyyy", "dd/MM/yyyy", "MM/yyyyy", "MMM yyyy", "MM/yy/MM", "MM\u202E/yyyy", "MM/yyyy0")
         for (pattern in invalid) {
             assertNull(MonthInputPattern.parseOrNull(pattern), pattern)
             assertFailsWith<IllegalArgumentException>(pattern) { MonthInputPattern.parse(pattern) }

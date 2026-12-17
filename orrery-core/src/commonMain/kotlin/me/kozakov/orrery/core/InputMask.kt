@@ -21,6 +21,8 @@ private const val ISO_DATE_LENGTH = 10
 private const val ISO_MONTH_LENGTH = 7
 private const val ISO_YEAR_DIGITS = 4
 private const val ISO_FIELD_DIGITS = 2
+private val ISO_MONTH_FIELD_STARTS = listOf(0, ISO_YEAR_DIGITS + 1)
+private val ISO_DATE_FIELD_STARTS = ISO_MONTH_FIELD_STARTS + (ISO_YEAR_DIGITS + ISO_FIELD_DIGITS + 2)
 
 internal enum class InputField(
     val letter: Char,
@@ -48,7 +50,7 @@ internal class InputMask(
         buildString {
             append(quoteLiteral(leading))
             for (f in fields) {
-                append(f.field.letter.toString().repeat(f.width))
+                append(f.letters())
                 append(quoteLiteral(f.separator))
             }
         }
@@ -103,7 +105,7 @@ internal class InputMask(
         buildString {
             append(leading)
             for (f in fields) {
-                append(uppercase(f.field.letter.toString().repeat(f.width)))
+                append(uppercase(f.letters()))
                 append(f.separator)
             }
         }
@@ -334,25 +336,19 @@ internal fun readIsoFields(
     raw: String,
     withDay: Boolean,
 ): IntArray? {
-    if (raw.length > MAX_INPUT_SCAN_CHARS) return null
-    var start = 0
-    while (start < raw.length && raw[start].isWhitespace()) start++
-    var end = raw.length
-    while (end > start && raw[end - 1].isWhitespace()) end--
+    val iso = if (raw.length > MAX_INPUT_SCAN_CHARS) "" else raw.trim()
+    val fieldStarts = if (withDay) ISO_DATE_FIELD_STARTS else ISO_MONTH_FIELD_STARTS
     val expected = if (withDay) ISO_DATE_LENGTH else ISO_MONTH_LENGTH
-    val monthAt = start + ISO_YEAR_DIGITS + 1
-    val dayAt = monthAt + ISO_FIELD_DIGITS + 1
-    val shapeOk =
-        end - start == expected &&
-            raw[monthAt - 1] == '-' &&
-            (!withDay || raw[dayAt - 1] == '-')
-    if (!shapeOk) return null
-    val year = readNumber(raw, start, ISO_YEAR_DIGITS) ?: return null
-    val month = readNumber(raw, monthAt, ISO_FIELD_DIGITS) ?: return null
-    if (!withDay) return intArrayOf(year, month)
-    val day = readNumber(raw, dayAt, ISO_FIELD_DIGITS) ?: return null
-    return intArrayOf(year, month, day)
+    if (iso.length != expected || fieldStarts.drop(1).any { iso[it - 1] != '-' }) return null
+    val values = IntArray(fieldStarts.size)
+    for (i in fieldStarts.indices) {
+        val width = if (i == 0) ISO_YEAR_DIGITS else ISO_FIELD_DIGITS
+        values[i] = readNumber(iso, fieldStarts[i], width) ?: return null
+    }
+    return values
 }
+
+private fun MaskField.letters(): String = field.letter.toString().repeat(width)
 
 /** Value of the [count] decimal digits (any script) at [start], or null if one is not a digit. */
 internal fun readNumber(

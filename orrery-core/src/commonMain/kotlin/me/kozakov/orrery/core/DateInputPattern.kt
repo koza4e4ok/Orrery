@@ -25,6 +25,7 @@ private const val DATE_FIELD_WIDTH = 2
  *   literals quoted only where java.time would read them as pattern letters, e.g. `dd.MM.yyyy`.
  */
 @ExperimentalOrreryApi
+@Suppress("TooManyFunctions") // The cohesive formatting, parsing and cursor-mapping surface of one value type.
 public class DateInputPattern private constructor(
     private val mask: InputMask,
 ) {

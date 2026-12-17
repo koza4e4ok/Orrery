@@ -27,6 +27,7 @@ private const val MAX_TWO_DIGIT_YEAR_BASE = 9900
  *   `26` is 2026; with 1950, `26` is 2026 and `60` is 1960. Unused by four-digit-year patterns.
  */
 @ExperimentalOrreryApi
+@Suppress("TooManyFunctions") // The cohesive formatting, parsing and cursor-mapping surface of one value type.
 public class MonthInputPattern private constructor(
     private val mask: InputMask,
     public val twoDigitYearBase: Int,

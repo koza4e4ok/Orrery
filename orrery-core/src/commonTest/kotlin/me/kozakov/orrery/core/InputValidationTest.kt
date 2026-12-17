@@ -17,6 +17,7 @@ class InputValidationTest {
     @Test
     fun dateValidationOrder() {
         val sundays = DisabledDates { daysOfWeek(DayOfWeek.SUNDAY) }
+
         fun check(digits: String) = validateDateInput(digits, eu, min, max, sundays)
 
         assertEquals(DateInputValidation.Empty, check(""))
@@ -67,6 +68,7 @@ class InputValidationTest {
         val pattern = MonthInputPattern.MmYy
         val minMonth = YearMonth(2026, 1)
         val maxMonth = YearMonth(2030, 12)
+
         fun check(digits: String) = validateMonthInput(digits, pattern, minMonth, maxMonth)
 
         assertEquals(MonthInputValidation.Empty, check(""))

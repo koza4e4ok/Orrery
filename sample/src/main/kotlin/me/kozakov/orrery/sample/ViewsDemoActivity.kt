@@ -48,6 +48,9 @@ class ViewsDemoActivity : ComponentActivity() {
         findViewById<Button>(R.id.open_java).setOnClickListener {
             startActivity(Intent(this, JavaViewsDemoActivity::class.java))
         }
+        findViewById<Button>(R.id.open_inputs).setOnClickListener {
+            startActivity(Intent(this, InputViewsDemoActivity::class.java))
+        }
     }
 
     private fun describe(selection: Selection): String {

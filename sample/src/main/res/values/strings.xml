@@ -19,4 +19,25 @@
     <string name="views_mode_range">Range</string>
     <string name="views_mode_multi">Multi</string>
     <string name="views_open_java">Open the Java version</string>
+    <string name="views_open_inputs">Open the input fields</string>
+    <!-- Input fields Views (XML) screen (#198) -->
+    <string name="inputs_title">Input fields (XML)</string>
+    <string name="inputs_departure">Departure</string>
+    <string name="inputs_return">Return (yyyy-MM-dd)</string>
+    <string name="inputs_card_expiry">Card expiry (MM/YY)</string>
+    <string name="inputs_status_initial">Type a date or tap the calendar button</string>
+    <string name="inputs_status_departure">Departure %1$s</string>
+    <string name="inputs_status_return">Return %1$s</string>
+    <string name="inputs_status_expiry">Card expiry %1$s</string>
+    <string name="inputs_status_empty">Empty</string>
+    <string name="inputs_status_typing">Keep typing</string>
+    <string name="inputs_status_disabled">%1$s is not available</string>
+    <string name="inputs_status_out_of_range">%1$s is outside 2026 to 2027</string>
+    <string name="inputs_status_not_a_date">Not a real date</string>
+    <string name="inputs_status_valid">All fields are valid</string>
+    <string name="inputs_status_invalid">Fix the fields marked in red</string>
+    <string name="inputs_error_return">Return must be after departure</string>
+    <string name="inputs_validate">Validate</string>
+    <string name="inputs_clear">Clear</string>
+    <string name="inputs_toggle_billing">Toggle billing</string>
 </resources>

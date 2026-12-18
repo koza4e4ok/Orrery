@@ -1,4 +1,4 @@
-# Orrery
+# Orrery - Compose Multiplatform calendars, date pickers, input fields
 
 [![Maven Central](https://img.shields.io/maven-central/v/me.kozakov.orrery/orrery-compose?label=Maven%20Central)](https://central.sonatype.com/artifact/me.kozakov.orrery/orrery-compose)
 [![CI](https://github.com/koza4e4ok/Orrery/actions/workflows/ci.yml/badge.svg)](https://github.com/koza4e4ok/Orrery/actions/workflows/ci.yml)
@@ -222,17 +222,20 @@ add [decorators](docs/guide/day-cells.md) for event dots or progress rings,
 [disabled dates](docs/guide/selection.md#disabled-dates), or swap the calendar for a
 [picker dialog](docs/guide/pickers.md).
 
-The sample app (`sample/`) is five product-style screens: an Agenda with a
+The sample app (`sample/`) is six product-style screens: an Agenda with a
 collapsible calendar and named events (switchable to Day and Week time grids), a Trips booking flow with drag-select,
 nightly prices, blackout dates and stay rules (minimum / maximum nights, no stay across a booked night), a Habits tracker with streaks and animated
-progress rings, an Almanac backed by `orrery-lunar`, `orrery-calendars` and `orrery-holidays`, and a Pickers screen
-demonstrating all four picker dialogs.
+progress rings, an Almanac backed by `orrery-lunar`, `orrery-calendars` and `orrery-holidays`, a Pickers screen
+demonstrating all four picker dialogs, and an Inputs screen with the masked date and month
+[input fields](docs/guide/input-fields.md). The Views (XML) screen links to the same fields as
+XML views.
 
 ## What's included
 
 | Area | What you get | Guide |
 | --- | --- | --- |
 | Calendars | `HorizontalCalendar`, `VerticalCalendar`, `WeekCalendar`, `YearCalendar`; unbounded scrolling; two-week and work-week (e.g. Mon–Fri) modes; `CollapsibleCalendarScaffold` with Month / TwoWeeks / Week stops and spring-settled drags; week numbers, sticky month headers, `CalendarNavHeader`; next / previous month and week step helpers; keyboard and D-pad navigation in every calendar; Flow observation of visible months | [Calendars](docs/guide/calendars.md) |
+| Date and month input fields | Experimental in 1.1: masked `OrreryOutlinedDateField` / `OrreryDateField` and month variants for Compose, `OrreryDateInputView` / `OrreryMonthInputView` for XML layouts; locale digit order, min/max and `DisabledDates` validation, external errors, ISO paste, a calendar button for the picker dialog, screen-reader state and errors | [Input fields](docs/guide/input-fields.md) |
 | Year ↔ month zoom | Experimental in 1.1: `YearMonthTransitionHost` zooms a tapped `YearCalendar` month into your month view and back; hoisted, saveable state; Android system back and Escape; screen-reader announcements and focus moves; reduced motion | [Year ↔ month zoom](docs/guide/year-month-zoom.md) |
 | Selection | Single (with auto-advance), range (min/max days), multi, week and month modes; booking guardrails (minimum / maximum stay, no range across a disabled date); long-press drag-to-select; `DisabledDates`; presets and validated programmatic writes; selection haptics | [Selection](docs/guide/selection.md) |
 | Day cells and styling | `DefaultDay` with per-state colors and shapes, today indicators, segmented or banded range fills, hospitality check-in / check-out range endpoints, weekend tinting, animated color changes, `CalendarStyle` presets | [Day cells](docs/guide/day-cells.md) |

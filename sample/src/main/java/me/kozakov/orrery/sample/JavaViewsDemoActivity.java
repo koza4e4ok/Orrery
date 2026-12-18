@@ -27,6 +27,7 @@ public class JavaViewsDemoActivity extends ComponentActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_views_demo);
         findViewById(R.id.open_java).setVisibility(View.GONE);
+        findViewById(R.id.open_inputs).setVisibility(View.GONE);
 
         OrreryCalendarView calendar = findViewById(R.id.calendar);
         TextView status = findViewById(R.id.status);

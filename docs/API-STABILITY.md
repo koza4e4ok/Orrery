@@ -39,6 +39,7 @@ rest and covered by the gate.
 | --- | --- | --- | --- | --- |
 | Calendar snapshots and widgets | `orrery-widget` | 1.0.0-rc.1 | every declaration of the module | planned for 1.1, see above |
 | [Year ↔ month zoom](guide/year-month-zoom.md) (#142) | `orrery-compose` | 1.1.0 | see the list below | considered for 1.2 |
+| [Date and month input fields](guide/input-fields.md) (#198) | `orrery-core`, `orrery-compose`, `orrery-views` | 1.1.0 | see the list below | considered for 1.2 |
 
 The year ↔ month zoom (#142) adds these declarations to `me.kozakov.orrery.compose`, all
 `@ExperimentalOrreryApi`. They are filtered out of the ABI dumps, so `orrery-compose.api`
@@ -51,6 +52,21 @@ and `orrery-compose.klib.api` are unchanged by them and the gate does not cover 
 - `YearMonthLevel` (`Year`, `Month`)
 - `ReducedMotionPolicy` (`FollowSystem`, `Always`, `Never`)
 - `YearMonthTransitionDefaults`: `openSpec`, `closeSpec`
+
+The date and month input fields (#198) add these declarations, all `@ExperimentalOrreryApi`
+and likewise filtered out of the ABI dumps of the three modules:
+
+- `orrery-core` (`me.kozakov.orrery.core`): `DateInputPattern` (`Iso`, `Us`, `European`,
+  `SlashDmy`, `Japanese`, `parse`, `parseOrNull`), `MonthInputPattern` (`MmYyyy`, `MmYy`,
+  `Iso`, `parse`, `parseOrNull`), `DateInputValidation` and `MonthInputValidation` with their
+  subtypes, `validateDateInput`, `validateMonthInput`
+- `orrery-compose` (`me.kozakov.orrery.compose`): `OrreryOutlinedDateField`,
+  `OrreryDateField`, `OrreryOutlinedMonthField`, `OrreryMonthField`, `OrreryDateFieldState`,
+  `OrreryMonthFieldState`, `rememberOrreryDateFieldState`, `rememberOrreryMonthFieldState`,
+  `DateFieldDefaults`, `DateFieldStrings`, `MonthFieldStrings`, `DateMaskVisualTransformation`
+- `orrery-views` (`me.kozakov.orrery.views`): `OrreryDateInputView` and
+  `OrreryMonthInputView` with their listener interfaces, `OrreryFieldStyle`, `OrreryImeAction`,
+  and the XML attributes listed in the [guide](guide/input-fields.md#xml-attributes)
 
 ## The rules for the 1.0 API
 

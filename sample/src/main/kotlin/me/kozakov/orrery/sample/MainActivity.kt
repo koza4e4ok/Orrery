@@ -14,6 +14,7 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Place
@@ -59,6 +60,9 @@ private enum class Destination(
     Habits("Habits", Icons.Filled.CheckCircle),
     Almanac("Almanac", Icons.Filled.Star),
     Pickers("Pickers", Icons.Filled.Edit),
+
+    // The experimental masked date and month input fields (#198).
+    Inputs("Inputs", Icons.Filled.Create),
     Zoom("Zoom", Icons.Filled.Search),
 
     // Opens ViewsDemoActivity: OrreryCalendarView in an XML layout (#141).
@@ -126,6 +130,7 @@ private fun SampleApp() {
                     2 -> HabitsScreen()
                     3 -> AlmanacScreen()
                     4 -> PickersScreen()
+                    5 -> InputFieldsScreen()
                     else -> YearZoomScreen()
                 }
             }

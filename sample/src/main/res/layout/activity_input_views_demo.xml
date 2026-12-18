@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The input fields Views (XML) screen (#198): OrreryDateInputView and OrreryMonthInputView
+     configured from XML attributes, used by InputViewsDemoActivity. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- An android:id keeps the typed digits and an open picker across rotation. -->
+        <me.kozakov.orrery.views.OrreryDateInputView
+            android:id="@+id/departure"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:orreryLabel="@string/inputs_departure"
+            app:orreryMinDate="2026-01-01"
+            app:orreryMaxDate="2027-12-31"
+            app:orreryFieldStyle="outlined"
+            app:orreryImeAction="next" />
+
+        <me.kozakov.orrery.views.OrreryDateInputView
+            android:id="@+id/return_date"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:orreryLabel="@string/inputs_return"
+            app:orreryPattern="yyyy-MM-dd"
+            app:orreryMinDate="2026-01-01"
+            app:orreryMaxDate="2027-12-31"
+            app:orreryFieldStyle="filled"
+            app:orreryImeAction="next" />
+
+        <me.kozakov.orrery.views.OrreryMonthInputView
+            android:id="@+id/card_expiry"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:orreryLabel="@string/inputs_card_expiry"
+            app:orreryPattern="MM/yy"
+            app:orreryMinMonth="2026-01"
+            app:orreryMaxMonth="2036-12"
+            app:orreryShowPickerButton="false"
+            app:orreryImeAction="done" />
+
+        <me.kozakov.orrery.views.OrreryMonthInputView
+            android:id="@+id/billing_month"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:orreryFieldStyle="filled"
+            app:orreryInputEnabled="false" />
+
+        <TextView
+            android:id="@+id/input_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:paddingTop="12dp"
+            android:text="@string/inputs_status_initial"
+            android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingTop="8dp">
+
+            <Button
+                android:id="@+id/inputs_validate"
+                style="?attr/borderlessButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/inputs_validate" />
+
+            <Button
+                android:id="@+id/inputs_clear"
+                style="?attr/borderlessButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/inputs_clear" />
+
+            <Button
+                android:id="@+id/inputs_toggle_billing"
+                style="?attr/borderlessButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/inputs_toggle_billing" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

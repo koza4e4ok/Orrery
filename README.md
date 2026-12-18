@@ -127,7 +127,7 @@ The sample's Glance month and agenda widgets, drawn by `renderCalendarSnapshot`:
 | Heatmap | ✅ | ✅ | – |
 | Lunar, Hijri, Persian, public holidays | ✅ optional modules | – | – |
 | Home-screen widget and share-image snapshots | Experimental `orrery-widget`: month, week and agenda bitmaps ([guide](docs/guide/widgets-and-snapshots.md)) | – | – |
-| Maturity | 1.0, new | Mature, widely used | First-party |
+| Maturity | 1.1, new | Mature, widely used | First-party |
 
 Choose kizitonwose/Calendar if you need Android Views, Kotlin/JS or a long track
 record, and Material 3's picker if a standard dialog is all you need. Orrery is for
@@ -159,11 +159,11 @@ The library ships these artifacts on **Maven Central** under the group
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("me.kozakov.orrery:orrery-compose:1.0.0")
+    implementation("me.kozakov.orrery:orrery-compose:1.1.0")
     // Optional DayInfoProvider modules:
-    implementation("me.kozakov.orrery:orrery-lunar:1.0.0")
-    implementation("me.kozakov.orrery:orrery-calendars:1.0.0")
-    implementation("me.kozakov.orrery:orrery-holidays:1.0.0")
+    implementation("me.kozakov.orrery:orrery-lunar:1.1.0")
+    implementation("me.kozakov.orrery:orrery-calendars:1.1.0")
+    implementation("me.kozakov.orrery:orrery-holidays:1.1.0")
 }
 ```
 
@@ -182,7 +182,7 @@ Using a [version catalog](https://docs.gradle.org/current/userguide/version_cata
 
 ```toml
 [versions]
-orrery = "1.0.0"
+orrery = "1.1.0"
 
 [libraries]
 orrery-compose   = { module = "me.kozakov.orrery:orrery-compose",   version.ref = "orrery" }
@@ -254,6 +254,7 @@ release, so API changes are always deliberate.
 
 | Orrery | Kotlin | Compose Multiplatform | Compose BOM (Android) | kotlinx-datetime | Android `compileSdk` |
 | --- | --- | --- | --- | --- | --- |
+| 1.1.0 | 2.5.0 | 1.13.0 | 2026.12.00 | 0.8.0 | 37.1 |
 | 1.0.0-rc.1, 1.0.0 | 2.4.21 | 1.12.2 | 2026.11.01 | 0.8.0 | 37.1 |
 | 0.7.0 – 0.9.2 | 2.4.21 | 1.12.2 | 2026.09.00 | 0.8.0 | 37 |
 | 0.6.0 | 2.4.0 | 1.11.1 | 2026.06.01 | 0.8.0 | 36 |
@@ -271,15 +272,17 @@ These are the versions each release was built against. From 1.0.0-rc.1, Android 
 > From 1.0, [API-STABILITY.md](docs/API-STABILITY.md) describes what is stable and how CI
 > keeps it compatible.
 
-> **Snapshots:** development builds are published as `1.1.0-SNAPSHOT` to the Central
+> **Snapshots:** development builds are published as `1.1.1-SNAPSHOT` to the Central
 > snapshots repository. To use them, add
 > `maven("https://central.sonatype.com/repository/maven-snapshots/")` to your repositories
 > and depend on the `-SNAPSHOT` version.
 
 ## Limitations
 
-- Compose only: there are no Android View widgets. Host Orrery in a `ComposeView`, or
-  use [`orrery-core`](docs/guide/core-without-compose.md) for the grid math and selection rules.
+- Android Views get the month calendar (`OrreryCalendarView`) and the experimental date and
+  month input fields from `orrery-views`; the other layouts, schedules and pickers are Compose
+  only. Host them in a `ComposeView`, or use
+  [`orrery-core`](docs/guide/core-without-compose.md) for the grid math and selection rules.
 - Web means Kotlin/Wasm; there is no Kotlin/JS target. On iOS, `orrery-compose` ships
   arm64 device and Apple-silicon simulator builds, not `iosX64`.
 - Hijri and Persian dates are labels on a Gregorian month grid, not separate month

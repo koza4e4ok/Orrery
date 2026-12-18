@@ -38,6 +38,9 @@
   rewritten in the new format, never transposed); a corrupt saved state restores an empty
   field. `orreryMinDate` and `orreryMaxDate` are now declared once at the top level of
   `attrs.xml` and shared with `OrreryCalendarView` (no change for layouts).
+- Input fields guide ([docs/guide/input-fields.md](docs/guide/input-fields.md)) and sample
+  screens (#198): an Inputs tab with the four Compose fields, and an XML screen with
+  `OrreryDateInputView` / `OrreryMonthInputView`, opened from the Views (XML) screen.
 - New module `me.kozakov.orrery:orrery-views` (Android only, #141): `OrreryCalendarView`, the
   month calendar as an Android View for XML layouts, built on `orrery-compose`. It is
   configured with `orrery*` XML attributes (strict ISO `yyyy-MM-dd` dates) or Kotlin/Java

@@ -22,6 +22,12 @@
             android:exported="false"
             android:label="@string/views_title_java"
             android:theme="@style/Theme.OrrerySample.Views" />
+        <!-- Input fields (#198): OrreryDateInputView and OrreryMonthInputView from XML. -->
+        <activity
+            android:name=".InputViewsDemoActivity"
+            android:exported="false"
+            android:label="@string/inputs_title"
+            android:theme="@style/Theme.OrrerySample.Views" />
         <!-- Home-screen widgets: an orrery-widget snapshot shown by Glance. -->
         <receiver
             android:name=".widget.OrreryMonthWidgetReceiver"

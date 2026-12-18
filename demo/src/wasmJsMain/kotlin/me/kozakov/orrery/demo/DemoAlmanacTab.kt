@@ -14,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,13 +35,16 @@ import me.kozakov.orrery.calendars.hijri.HijriStrings
 import me.kozakov.orrery.calendars.persian.PersianDate
 import me.kozakov.orrery.calendars.persian.PersianDayInfoProvider
 import me.kozakov.orrery.calendars.persian.PersianStrings
+import me.kozakov.orrery.compose.CalendarDefaults
 import me.kozakov.orrery.compose.CalendarNavHeader
 import me.kozakov.orrery.compose.DefaultDay
 import me.kozakov.orrery.compose.HorizontalCalendar
 import me.kozakov.orrery.compose.MonthYearPicker
 import me.kozakov.orrery.compose.rememberCalendarSelectionState
 import me.kozakov.orrery.compose.rememberCalendarState
+import me.kozakov.orrery.core.CalendarEvent
 import me.kozakov.orrery.core.DayInfoProvider
+import me.kozakov.orrery.core.OutDateStyle
 import me.kozakov.orrery.core.Selection
 import me.kozakov.orrery.core.SelectionMode
 import me.kozakov.orrery.core.payloadAs
@@ -57,6 +61,15 @@ internal enum class AlmanacSystem(
     Persian("Persian"),
 }
 
+/** How the Almanac month grid is drawn: Galaxy and Full-screen come from the Android sample (#143). */
+internal enum class AlmanacStyle(
+    val label: String,
+) {
+    Default("Default"),
+    Galaxy("Galaxy"),
+    FullScreen("Full-screen"),
+}
+
 internal enum class AlmanacSelection(
     val label: String,
     val mode: SelectionMode,
@@ -70,10 +83,14 @@ internal enum class AlmanacSelection(
 
 /**
  * A month grid labelled with Chinese lunar dates and solar terms, Hijri or Persian dates and
- * US holidays, every selection mode, and a month-and-year jump.
+ * US holidays, every selection mode, a month-and-year jump, and the default, Galaxy (orbiting
+ * event planets) or Full-screen colourful (viewport-filling grid with colour bars) style.
  */
 @Composable
-internal fun AlmanacTab(ui: DemoUiState) {
+internal fun AlmanacTab(
+    ui: DemoUiState,
+    events: Map<LocalDate, List<CalendarEvent<Nothing>>>,
+) {
     val scope = rememberCoroutineScope()
     val provider =
         remember(ui.almanacSystem) {
@@ -88,28 +105,102 @@ internal fun AlmanacTab(ui: DemoUiState) {
     val selection = rememberCalendarSelectionState(mode = ui.almanacMode.mode)
     var activeDate by remember { mutableStateOf(ui.today) }
     var showJump by remember { mutableStateOf(false) }
+    val fullScreen = ui.almanacStyle == AlmanacStyle.FullScreen
+    // The full-screen grid always shows six rows, so it fills the same height every month.
+    LaunchedEffect(fullScreen) {
+        calendarState.outDateStyle = if (fullScreen) OutDateStyle.EndOfGrid else OutDateStyle.EndOfRow
+    }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    // FillViewport needs a bounded height, so the full-screen grid takes the rest of the tab
+    // instead of scrolling with it.
+    val scroll = if (fullScreen) Modifier else Modifier.verticalScroll(rememberScrollState())
+    Column(Modifier.fillMaxSize().then(scroll)) {
         Column(Modifier.padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             ChipRow(AlmanacSystem.entries, ui.almanacSystem, { it.label }) { ui.almanacSystem = it }
             ChipRow(AlmanacSelection.entries, ui.almanacMode, { it.label }) { ui.almanacMode = it }
+            ChipRow(AlmanacStyle.entries, ui.almanacStyle, { it.label }) { ui.almanacStyle = it }
         }
-        CalendarNavHeader(
-            state = calendarState,
-            onTitleClick = { showJump = true },
-            expanded = showJump,
-            showTodayButton = true,
-        )
-        HorizontalCalendar(state = calendarState) { day ->
-            DefaultDay(
-                day = day,
-                selectionState = selection,
-                today = ui.today,
-                info = labels.info(day.date),
-                onClick = { activeDate = it.date },
+        val header: @Composable () -> Unit = {
+            CalendarNavHeader(
+                state = calendarState,
+                onTitleClick = { showJump = true },
+                expanded = showJump,
+                showTodayButton = true,
             )
         }
-        AlmanacDetails(activeDate, ui.almanacSystem, provider, selection.selection.describe())
+        when (ui.almanacStyle) {
+            AlmanacStyle.Default -> {
+                header()
+                HorizontalCalendar(state = calendarState) { day ->
+                    DefaultDay(
+                        day = day,
+                        selectionState = selection,
+                        today = ui.today,
+                        info = labels.info(day.date),
+                        onClick = { activeDate = it.date },
+                    )
+                }
+            }
+            AlmanacStyle.Galaxy -> {
+                val decorators =
+                    remember(events, selection) {
+                        listOf(
+                            galaxyOrbitDecorator(
+                                isSelected = { date -> selection.isSelected(date) },
+                                planetsFor = { date -> galaxyPlanetsFor(date, events, GalaxyLightPalette) },
+                                orbitColor = GalaxyLightPalette.onSurface,
+                                haloColor = GalaxyLightPalette.surface,
+                            ),
+                        )
+                    }
+                Surface(color = GalaxyLightPalette.surface, contentColor = GalaxyLightPalette.onSurface) {
+                    Column {
+                        header()
+                        HorizontalCalendar(
+                            state = calendarState,
+                            weekHeader = { days ->
+                                CalendarDefaults.WeekHeader(days, contentColor = GalaxyLightPalette.onSurface)
+                            },
+                        ) { day ->
+                            GalaxyDayCell(
+                                day = day,
+                                today = ui.today,
+                                selection = selection,
+                                info = labels.info(day.date),
+                                palette = GalaxyLightPalette,
+                                planets =
+                                    remember(day.date, events) {
+                                        galaxyPlanetsFor(day.date, events, GalaxyLightPalette)
+                                    },
+                                decorators = decorators,
+                                onClick = { activeDate = it.date },
+                            )
+                        }
+                    }
+                }
+            }
+            AlmanacStyle.FullScreen -> {
+                header()
+                FullScreenColorfulCalendar(
+                    state = calendarState,
+                    today = ui.today,
+                    selection = selection,
+                    provider = labels,
+                    events = events,
+                    onDayClick = { activeDate = it },
+                    modifier = Modifier.weight(1f),
+                )
+                FullScreenSummaryBar(
+                    activeDate = activeDate,
+                    info = labels.info(activeDate),
+                    eventCount = events[activeDate].orEmpty().size,
+                    selection = selection.selection.describe(),
+                )
+            }
+        }
+        if (!fullScreen) {
+            AlmanacDetails(activeDate, ui.almanacSystem, provider, selection.selection.describe())
+        }
     }
 
     if (showJump) {

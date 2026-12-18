@@ -86,6 +86,7 @@ internal enum class DemoTab(
     Stays("Stays", Color(0xFFFFB74D)),
     Trips("Trips", Color(0xFF4DB6AC)),
     Pickers("Pickers", Color(0xFFF06292)),
+    Inputs("Inputs", Color(0xFF90A4AE)),
     Habits("Habits", Color(0xFFAED581)),
     Almanac("Almanac", Color(0xFFA1887F)),
     Styles("Styles", Color(0xFFE57373)),
@@ -151,6 +152,7 @@ internal class DemoUiState(
     var habit: DemoHabit by mutableStateOf(DemoHabit.Water)
     var almanacSystem: AlmanacSystem by mutableStateOf(AlmanacSystem.Lunar)
     var almanacMode: AlmanacSelection by mutableStateOf(AlmanacSelection.Single)
+    var almanacStyle: AlmanacStyle by mutableStateOf(AlmanacStyle.Default)
     var pickedDate: String? by mutableStateOf(null)
     var pickedRange: String? by mutableStateOf(null)
     var pickedDateTime: String? by mutableStateOf(null)
@@ -241,8 +243,9 @@ private fun rememberDemoUiState(today: LocalDate): DemoUiState {
  * Day / Week schedule with stacked overlaps and drag-to-create / move / resize, hotel stays
  * with split check-in / check-out days, and the style presets under a two-week strip with a
  * Mon–Fri filter, and a year overview that zooms into a tapped month and back. Also a
- * vertical trip planner with week / month stays, the picker dialogs, habit rings and
- * heatmaps, and an almanac with lunar, Hijri and Persian dates.
+ * vertical trip planner with week / month stays, the picker dialogs, masked date and month
+ * input fields, habit rings and heatmaps, and an almanac with lunar, Hijri and Persian dates
+ * in the default, Galaxy or Full-screen colourful style.
  */
 @Composable
 internal fun DemoApp(
@@ -280,8 +283,9 @@ internal fun DemoApp(
                     DemoTab.Stays -> StaysTab(ui)
                     DemoTab.Trips -> TripsTab(ui)
                     DemoTab.Pickers -> PickersTab(ui)
+                    DemoTab.Inputs -> InputsTab(ui)
                     DemoTab.Habits -> HabitsTab(ui)
-                    DemoTab.Almanac -> AlmanacTab(ui)
+                    DemoTab.Almanac -> AlmanacTab(ui, eventsByDate)
                     DemoTab.Styles -> StylesTab(ui, eventsOn)
                     DemoTab.Zoom -> ZoomTab(ui)
                 }
@@ -314,7 +318,7 @@ private fun DemoTopBar(platform: String) {
     }
 }
 
-/** Every tab in a scrollable row: ten tabs do not fit a phone-width bottom bar. */
+/** Every tab in a scrollable row: eleven tabs do not fit a phone-width bottom bar. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DemoTabRow(ui: DemoUiState) {

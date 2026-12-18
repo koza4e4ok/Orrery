@@ -81,6 +81,10 @@
   CI builds it for the iOS simulator with `xcodebuild` (#185).
 - Docs: new guide [Year ↔ month zoom](docs/guide/year-month-zoom.md), KDoc examples for the new
   API, and the experimental #142 API listed in [`docs/API-STABILITY.md`](docs/API-STABILITY.md) (#142).
+- Demo: the [web demo](https://koza4e4ok.github.io/Orrery/demo/) gets an Inputs tab with the
+  experimental date and month fields (bounds, disabled dates, an external error, a custom picker,
+  hoisted state; #198), and its Almanac tab gets the Galaxy and Full-screen colourful styles
+  from the Android sample (#143).
 
 ### Changed
 

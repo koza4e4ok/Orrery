@@ -42,9 +42,20 @@ kotlin {
         }
     }
 
-    // Every public declaration of this module is stable API, so no filters.
+    // Opt-in API carries no compatibility promise, so it stays out of the dump (#89): the
+    // experimental date and month input views (#198) are excluded by their marker, as in
+    // orrery.cmp-library.
     @OptIn(ExperimentalAbiValidation::class)
-    abiValidation { }
+    abiValidation {
+        filters {
+            exclude {
+                annotatedWith.addAll(
+                    "me.kozakov.orrery.ExperimentalOrreryApi",
+                    "me.kozakov.orrery.InternalOrreryApi",
+                )
+            }
+        }
+    }
 
     sourceSets {
         androidMain.dependencies {

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-18
+
 ### Added
 
 - Experimental (`@ExperimentalOrreryApi`) masked date and month input engine in
@@ -10,7 +12,7 @@
   an exact pasted ISO `yyyy-MM-dd` / `yyyy-MM` to the field's order. `validateDateInput` and
   `validateMonthInput` return `DateInputValidation` / `MonthInputValidation` against min/max
   bounds and `DisabledDates`. Input is bounded (64 characters scanned) and drops control and
-  bidi characters. The Compose fields that use it follow in a later PR.
+  bidi characters.
 - Experimental (`@ExperimentalOrreryApi`) Compose date and month input fields (#198):
   `OrreryOutlinedDateField` / `OrreryDateField` with `OrreryDateFieldState` and
   `OrreryOutlinedMonthField` / `OrreryMonthField` with `OrreryMonthFieldState`, remembered
@@ -79,6 +81,9 @@
 - Sample: a minimal iOS sample app ([`iosApp/`](iosApp/README.md)) shows the same Zoom screen as
   the Android sample, from the new multiplatform `:sample-shared` module that both apps use;
   CI builds it for the iOS simulator with `xcodebuild` (#185).
+- Sample: the Almanac style studio adds a Galaxy style (planet-coloured day markers, WCAG AA
+  contrast in light and dark) and a Full-screen colourful style, with screenshot tests in
+  light, dark and at a large font scale (#143).
 - Docs: new guide [Year ↔ month zoom](docs/guide/year-month-zoom.md), KDoc examples for the new
   API, and the experimental #142 API listed in [`docs/API-STABILITY.md`](docs/API-STABILITY.md) (#142).
 
@@ -1018,7 +1023,8 @@ maxVisibleLanes = 3)` in `orrery-core` packs the events overlapping a week row
   is replaced by `decorators: List<DayDecorator>`. Migrate
   `decorator = { day -> ... }` to `decorators = listOf(DayDecorator { day -> ... })`.
 
-[Unreleased]: https://github.com/koza4e4ok/Orrery/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/koza4e4ok/Orrery/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/koza4e4ok/Orrery/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/koza4e4ok/Orrery/compare/v1.0.0-rc.1...v1.0.0
 [1.0.0-rc.1]: https://github.com/koza4e4ok/Orrery/compare/v0.9.2...v1.0.0-rc.1
 [0.9.2]: https://github.com/koza4e4ok/Orrery/compare/v0.9.1...v0.9.2

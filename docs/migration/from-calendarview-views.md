@@ -78,12 +78,12 @@ dependencies {
 - **Core library desugaring on API 24 and 25.** Dates are
   [kotlinx-datetime](https://github.com/Kotlin/kotlinx-datetime) `LocalDate`s, which use
   `java.time` (API 26) on Android. With `minSdk` 26 or higher you can leave desugaring off.
-- **Kotlin.** Orrery 1.1.0 is built with Kotlin 2.4.21. A Kotlin app needs Kotlin 2.3 or
+- **Kotlin.** Orrery 1.1.0 is built with Kotlin 2.5.0. A Kotlin app needs Kotlin 2.4 or
   newer to read its metadata (the compiler reads metadata at most one version newer than
   itself). A Java-only app needs no Kotlin plugin; the Kotlin standard library comes in as a
   dependency.
 - **Compose version.** Do not force Compose below the version Orrery was built with (BOM
-  2026.11.01, see the [compatibility table](../../README.md#stability-and-compatibility)),
+  2026.12.00, see the [compatibility table](../../README.md#stability-and-compatibility)),
   for example with a `resolutionStrategy` or an older BOM: the calendar can then fail at run
   time with `NoSuchMethodError`. Newer Compose versions are fine.
 - **Host.** The view needs a lifecycle and a saved-state registry from its window. They are

@@ -133,11 +133,11 @@ hand, and are reviewed. The list exists for the deliberate 1.0 breaks while the 
 
 ## Platform and toolchain
 
-The promise covers Orrery's own API only. Orrery 1.0 is built and tested with:
+The promise covers Orrery's own API only. Orrery 1.1 is built and tested with:
 
 | Kotlin | Compose Multiplatform | Compose Multiplatform material3 | Compose BOM (Android) | kotlinx-datetime | Android `compileSdk` / `minSdk` |
 | --- | --- | --- | --- | --- | --- |
-| 2.4.21 | 1.12.2 | 1.9.0 | 2026.11.01 | 0.8.0 | 37.1 / 24 |
+| 2.5.0 | 1.13.0 | 1.13.0 | 2026.12.00 | 0.8.0 | 37.1 / 24 |
 
 These "tested with" versions are updated with each release and listed in the
 [README](../README.md#stability-and-compatibility). Orrery does not promise a range of

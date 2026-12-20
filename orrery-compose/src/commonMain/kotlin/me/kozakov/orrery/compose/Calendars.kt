@@ -32,12 +32,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.YearMonth
 import me.kozakov.orrery.core.CalendarDay
@@ -178,6 +180,43 @@ public fun HorizontalCalendar(
     )
 }
 
+/**
+ * The month pager of [CollapsibleCalendarScaffold]: [HorizontalCalendar] without a
+ * week header, height animation or week-number defaults of its own, that reports
+ * the natural height of the page at [CalendarState.firstVisibleMonth] through
+ * [onVisiblePageHeight]. The pager itself can be as tall as its tallest laid-out
+ * page (a six-row month next to a five-row one), so the scaffold's row geometry
+ * must not be derived from the pager's own size.
+ */
+@Composable
+internal fun CollapsibleMonthPager(
+    state: CalendarState,
+    modifier: Modifier,
+    showWeekNumbers: Boolean,
+    weekNumber: @Composable (CalendarWeek) -> Unit,
+    onVisiblePageHeight: (month: YearMonth, heightPx: Int) -> Unit,
+    dayContent: @Composable BoxScope.(CalendarDay) -> Unit,
+) {
+    HorizontalCalendarContent(
+        state = state,
+        modifier = modifier,
+        userScrollEnabled = true,
+        keyboardNavigation = true,
+        showWeekNumbers = showWeekNumbers,
+        weekNumber = weekNumber,
+        animateHeight = false,
+        dragSelection = null,
+        hapticsEnabled = true,
+        visibleDaysOfWeek = state.visibleDaysOfWeek,
+        rowHeight = CalendarRowHeight.WrapContent,
+        weekHeader = null,
+        monthHeader = null,
+        slots = CalendarSlots(),
+        dayContent = dayContent,
+        onVisiblePageHeight = onVisiblePageHeight,
+    )
+}
+
 /** Optional per-week and per-month slots of the month and week calendars. */
 private class CalendarSlots(
     val weekOverlay: (@Composable BoxScope.(CalendarWeek) -> Unit)? = null,
@@ -203,6 +242,7 @@ private fun HorizontalCalendarContent(
     monthHeader: (@Composable ColumnScope.(CalendarMonth) -> Unit)?,
     slots: CalendarSlots,
     dayContent: @Composable BoxScope.(CalendarDay) -> Unit,
+    onVisiblePageHeight: ((month: YearMonth, heightPx: Int) -> Unit)? = null,
 ) {
     require(visibleDaysOfWeek.isNotEmpty()) { "visibleDaysOfWeek must not be empty" }
     val scope = rememberCoroutineScope()
@@ -222,6 +262,15 @@ private fun HorizontalCalendarContent(
     // the visible page's height so months with different week counts resize
     // instead of the list jumping to its tallest page.
     val pageHeights = remember(state) { mutableStateMapOf<Int, Int>() }
+    if (onVisiblePageHeight != null) {
+        val currentOnVisiblePageHeight by rememberUpdatedState(onVisiblePageHeight)
+        LaunchedEffect(state) {
+            snapshotFlow {
+                pageHeights[state.listState.firstVisibleItemIndex]?.let { state.firstVisibleMonth to it }
+            }.filterNotNull()
+                .collect { (month, height) -> currentOnVisiblePageHeight(month, height) }
+        }
+    }
     val targetHeightPx by remember(state, effectiveAnimateHeight) {
         derivedStateOf {
             if (!effectiveAnimateHeight) return@derivedStateOf null

@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `CollapsibleCalendarScaffold` collapses and expands more smoothly. Settles now spring the
+  calendar's height in pixels instead of `expandFraction`, so the edge no longer slows down
+  sharply at the two-row point and crawls through the last row, and the expand fraction is
+  read only in layout and placement, so the month grid is no longer recomposed on every
+  frame of a drag or settle. `expandFraction` still lands exactly on each anchor.
+
 ## [1.1.0] - 2026-12-18
 
 ### Added

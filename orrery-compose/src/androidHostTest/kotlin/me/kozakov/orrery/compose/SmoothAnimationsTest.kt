@@ -95,6 +95,46 @@ class SmoothAnimationsTest {
     }
 
     @Test
+    fun collapsibleGeometryPixelVelocityInvertsFractionVelocity() {
+        val geometry = CollapsibleGeometry(dayPx = 100f, rows = 6, anchorRow = 2)
+        for (fraction in listOf(0.1f, 0.8f)) {
+            val perSecond = geometry.fractionVelocity(fraction, 1_000f)
+            assertEquals(1_000f, geometry.pixelVelocity(fraction, perSecond), 1e-2f)
+        }
+    }
+
+    @Test
+    fun collapsibleSettleKeepsOneSpeedThroughTwoWeeks() {
+        // 6 rows of 100px: the fraction-to-height slope is ~2x steeper above TwoWeeks
+        // than below it, so a spring on the fraction would halve the speed of the
+        // calendar edge there. Springing the height in pixels keeps it continuous.
+        val geometry = CollapsibleGeometry(dayPx = 100f, rows = 6, anchorRow = 2)
+        val state = CollapsibleCalendarState(initialFraction = 1f, enableTwoWeekStop = false)
+        state.geometry = geometry
+        val scope = scope()
+        rule.mainClock.autoAdvance = false
+        rule.runOnIdle { scope.launch { state.collapse() } }
+        var previousHeight = geometry.heightAt(state.expandFraction)
+        var previousStep = 0f
+        repeat(90) {
+            rule.mainClock.advanceTimeByFrame()
+            val height = geometry.heightAt(state.expandFraction)
+            val step = previousHeight - height
+            if (previousStep > 2f) {
+                assertTrue(
+                    "edge speed dropped from $previousStep to $step px/frame at ${height}px",
+                    step >= previousStep * 0.6f,
+                )
+            }
+            previousHeight = height
+            previousStep = step
+        }
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+        assertEquals(0f, state.expandFraction)
+    }
+
+    @Test
     fun scheduleAnimateHourHeightToSpringsAndClamps() {
         lateinit var state: ScheduleState
         lateinit var scope: CoroutineScope

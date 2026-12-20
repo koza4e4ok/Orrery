@@ -21,8 +21,11 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +45,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -120,6 +124,14 @@ public class CollapsibleCalendarState internal constructor(
     /** True while a direct drag on the calendar is in progress. Snapshot-observable. */
     internal var isDragging: Boolean by mutableStateOf(false)
 
+    /**
+     * Pixel geometry of the scaffold showing this state, if any. With it, settles
+     * spring the visible height in pixels instead of [expandFraction], so the
+     * calendar edge keeps one continuous speed through the TwoWeeks point, where
+     * the fraction-to-height mapping changes slope.
+     */
+    internal var geometry: CollapsibleGeometry? = null
+
     private val mutex = MutatorMutex()
 
     /** Animates to [CollapsibleCalendarAnchor.Month] (fully expanded). */
@@ -142,14 +154,34 @@ public class CollapsibleCalendarState internal constructor(
     ) {
         val coerced = target.coerceIn(0f, 1f)
         mutex.mutate {
-            animate(
-                initialValue = expandFraction,
-                targetValue = coerced,
-                initialVelocity = initialVelocity,
-                animationSpec = SettleSpring,
-            ) { value, _ ->
-                expandFraction = value.coerceIn(0f, 1f)
+            val pixels = geometry
+            val startFraction = expandFraction
+            val startPx = pixels?.heightAt(startFraction) ?: 0f
+            val targetPx = pixels?.heightAt(coerced) ?: 0f
+            if (pixels != null && abs(targetPx - startPx) >= 1f) {
+                // Spring the height itself: heightAt is piecewise linear with a different
+                // slope on each side of TwoWeeks, so a spring on the fraction would change
+                // the on-screen speed abruptly there and crawl through the last row.
+                animate(
+                    initialValue = startPx,
+                    targetValue = targetPx,
+                    initialVelocity = pixels.pixelVelocity(startFraction, initialVelocity),
+                    animationSpec = SettlePixelSpring,
+                ) { value, _ ->
+                    expandFraction = pixels.fractionAt(value)
+                }
+            } else {
+                animate(
+                    initialValue = startFraction,
+                    targetValue = coerced,
+                    initialVelocity = initialVelocity,
+                    animationSpec = SettleSpring,
+                ) { value, _ ->
+                    expandFraction = value.coerceIn(0f, 1f)
+                }
             }
+            // Land exactly on the anchor, whatever the float round trip through pixels gave.
+            expandFraction = coerced
         }
     }
 
@@ -221,6 +253,14 @@ private const val SETTLE_EPSILON = 0.001f
 
 private val SettleSpring =
     spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
+
+/** [SettleSpring] for a height in pixels: settles once within half a pixel. */
+private val SettlePixelSpring =
+    spring(
+        dampingRatio = Spring.DampingRatioNoBouncy,
+        stiffness = Spring.StiffnessMediumLow,
+        visibilityThreshold = 0.5f,
+    )
 
 /**
  * Remembers a saveable [CollapsibleCalendarState] that starts expanded
@@ -417,6 +457,17 @@ internal class CollapsibleGeometry(
         return if (spanPx <= 0f) 0f else velocityPx * spanFraction / spanPx
     }
 
+    /** The inverse of [fractionVelocity]: expand fraction per second at [fraction] to px/s. */
+    fun pixelVelocity(
+        fraction: Float,
+        fractionVelocity: Float,
+    ): Float {
+        val upper = fraction >= twoWeeks
+        val spanPx = if (upper) maxHeight - midHeight else midHeight - minHeight
+        val spanFraction = if (upper) 1f - twoWeeks else twoWeeks
+        return fractionVelocity * spanPx / spanFraction
+    }
+
     /** Applies a vertical drag of [deltaPx] (positive = expand); returns the consumed pixels. */
     fun dragBy(
         state: CollapsibleCalendarState,
@@ -474,6 +525,8 @@ private fun CollapsibleCalendarScaffoldImpl(
     val rowPx = maxOf(minRowPx, measuredRowPx)
     val geometry = remember(rowPx, rows, anchorRow) { CollapsibleGeometry(rowPx, rows, anchorRow) }
     val currentGeometry by rememberUpdatedState(geometry)
+    SideEffect { state.geometry = geometry }
+    DisposableEffect(state) { onDispose { state.geometry = null } }
     val thresholdPx = with(density) { SETTLE_VELOCITY_THRESHOLD.toPx() }
 
     // Collapsed: paging the week strip moves the month pager along.
@@ -556,17 +609,28 @@ private fun CollapsibleCalendarScaffoldImpl(
     Column(modifier.nestedScroll(connection)) {
         Column(dragModifier) {
             weekHeader?.invoke(this, daysOfWeek(calendarState.firstDayOfWeek))
-            val fraction = state.expandFraction
+            // Only the month/week swap recomposes; every frame of a drag or settle
+            // reads expandFraction in layout (height) and placement (shift) alone,
+            // so the month grid is not recomposed 60+ times a second.
+            val showMonth by remember(state) { derivedStateOf { state.expandFraction > 0f || state.isDragging } }
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .height(with(density) { geometry.heightAt(fraction).toDp() })
-                    .clipToBounds(),
+                    .layout { measurable, constraints ->
+                        val height =
+                            currentGeometry
+                                .heightAt(state.expandFraction)
+                                .roundToInt()
+                                .coerceIn(constraints.minHeight, constraints.maxHeight)
+                        val fixed = constraints.copy(minHeight = height, maxHeight = height)
+                        val placeable = measurable.measure(fixed)
+                        layout(placeable.width, height) { placeable.place(0, 0) }
+                    }.clipToBounds(),
             ) {
                 // The month grid stays fully opaque while it morphs: the clip and
                 // the vertical shift leave only the anchor week row visible at 0f,
                 // so swapping in the week pager once settled shows no blink.
-                if (fraction > 0f || state.isDragging) {
+                if (showMonth) {
                     HorizontalCalendar(
                         state = calendarState,
                         showWeekNumbers = weekNumber != null,
@@ -578,7 +642,7 @@ private fun CollapsibleCalendarScaffoldImpl(
                             Modifier
                                 .wrapContentHeight(align = Alignment.Top, unbounded = true)
                                 .onSizeChanged { if (it.height > 0) measuredRowPx = it.height.toFloat() / rows }
-                                .offset { IntOffset(0, -geometry.shiftAt(state.expandFraction).roundToInt()) },
+                                .offset { IntOffset(0, -currentGeometry.shiftAt(state.expandFraction).roundToInt()) },
                     )
                 } else {
                     WeekCalendar(

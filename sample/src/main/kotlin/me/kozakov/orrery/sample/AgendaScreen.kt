@@ -190,6 +190,8 @@ internal fun AgendaScreen() {
     LaunchedEffect(selectedDay) {
         if (syncedDay == selectedDay.toString()) return@LaunchedEffect
         syncedDay = selectedDay.toString()
+        // The collapsed calendar shows weekState's week, so it follows the selection too.
+        weekState.scrollToDate(selectedDay)
         scheduleState.scrollToDate(selectedDay)
         agendaState.animateScrollToDate(selectedDay)
     }

@@ -17,7 +17,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
@@ -85,6 +87,7 @@ internal fun MonthContent(
 ) {
     val haptics = LocalHapticFeedback.current
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val currentDragSelection by rememberUpdatedState(dragSelection)
     // Week rows stop being uniform once overlays or footers add height, so drag
     // hit-testing then looks rows up by their measured tops.
     val unevenRows = weekOverlay != null || weekFooter != null
@@ -107,12 +110,15 @@ internal fun MonthContent(
                             monthDayAt(month, leading, size, offset, isRtl, rowTops.takeIf { unevenRows })
 
                         var lastDragDate: LocalDate? = null
+                        // The state a gesture started on also gets its updates and its end.
+                        var active: CalendarSelectionState? = null
                         detectDragGesturesAfterLongPress(
                             onDragStart = { offset ->
                                 dayAt(offset)?.let {
                                     if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                     lastDragDate = it.date
-                                    dragSelection.dragStart(it.date)
+                                    active = currentDragSelection
+                                    active?.dragStart(it.date)
                                 }
                             },
                             onDrag = { change, _ ->
@@ -122,11 +128,17 @@ internal fun MonthContent(
                                         haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
                                     }
                                     lastDragDate = it.date
-                                    dragSelection.dragUpdate(it.date)
+                                    active?.dragUpdate(it.date)
                                 }
                             },
-                            onDragEnd = { dragSelection.dragEnd() },
-                            onDragCancel = { dragSelection.dragEnd() },
+                            onDragEnd = {
+                                active?.dragEnd()
+                                active = null
+                            },
+                            onDragCancel = {
+                                active?.dragEnd()
+                                active = null
+                            },
                         )
                     }
                 } else {

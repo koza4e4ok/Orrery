@@ -149,4 +149,45 @@ class CollapsibleScaffoldTest {
         rule.waitForIdle()
         assertEquals(1f, collapsible.expandFraction)
     }
+
+    @Test
+    fun pagingAwayAndBackReturnsToTheChosenWeek() {
+        lateinit var calendarState: CalendarState
+        lateinit var weekState: WeekCalendarState
+        lateinit var scope: CoroutineScope
+        rule.setContent {
+            scope = rememberCoroutineScope()
+            calendarState =
+                rememberCalendarState(
+                    startMonth = YearMonth(2026, 7),
+                    endMonth = YearMonth(2026, 9),
+                    firstVisibleMonth = YearMonth(2026, 7),
+                    firstDayOfWeek = DayOfWeek.MONDAY,
+                )
+            weekState =
+                rememberWeekCalendarState(
+                    startDate = LocalDate(2026, 7, 1),
+                    endDate = LocalDate(2026, 9, 30),
+                    firstVisibleDate = LocalDate(2026, 7, 16),
+                    firstDayOfWeek = DayOfWeek.MONDAY,
+                )
+            CollapsibleCalendarScaffold(
+                calendarState = calendarState,
+                weekState = weekState,
+                dayContent = { day -> Text(day.date.toString()) },
+            ) { Text("content") }
+        }
+        val weekStart = {
+            weekState.firstVisibleWeek.days
+                .first()
+                .date
+        }
+        rule.waitForIdle()
+        scope.launch { calendarState.animateScrollToNextMonth() }
+        rule.waitForIdle()
+        assertEquals(LocalDate(2026, 7, 27), weekStart()) // the week of Aug 1
+        scope.launch { calendarState.animateScrollToPreviousMonth() }
+        rule.waitForIdle()
+        assertEquals(LocalDate(2026, 7, 13), weekStart())
+    }
 }

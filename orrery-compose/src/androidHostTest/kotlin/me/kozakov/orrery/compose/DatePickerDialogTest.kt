@@ -4,6 +4,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -73,5 +75,25 @@ class DatePickerDialogTest {
         // NavHeaderTitle renders the month as plain text ("July 2026").
         rule.onNodeWithText("July 2026").performClick()
         rule.onNodeWithText("2026 – 2026").assertExists()
+    }
+
+    @Test
+    fun monthPickerFadesInOverTheCalendar() {
+        content()
+        rule.waitForIdle()
+        rule.mainClock.autoAdvance = false
+        rule.onNodeWithText("July 2026").performClick()
+        rule.waitForIdle()
+        rule.mainClock.advanceTimeBy(100)
+        rule.waitForIdle()
+        rule.onNodeWithText("2026 – 2026").assertExists()
+        // Still drawn while it fades out, but hidden from screen readers.
+        rule.onAllNodesWithText("10", useUnmergedTree = true).onFirst().assertExists()
+        rule.onNodeWithText("10").assertDoesNotExist()
+
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+        rule.onNodeWithText("2026 – 2026").assertExists()
+        rule.onNodeWithText("10").assertDoesNotExist()
     }
 }

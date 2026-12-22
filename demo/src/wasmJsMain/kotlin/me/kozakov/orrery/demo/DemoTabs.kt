@@ -166,6 +166,8 @@ internal fun AgendaTab(
 ) {
     val selectedDay = ui.agendaSelection.selection.single ?: ui.today
     LaunchedEffect(selectedDay) {
+        if (ui.agendaSyncedDay == selectedDay) return@LaunchedEffect
+        ui.agendaSyncedDay = selectedDay
         // The week strip is the row the calendar collapses into, so it follows the selection;
         // otherwise picking Dec 17 and collapsing showed the week of Dec 20.
         ui.agendaWeekState.scrollToDate(selectedDay)
@@ -334,7 +336,9 @@ internal fun StaysTab(ui: DemoUiState) {
 
 @Composable
 private fun StaySummary(ui: DemoUiState) {
-    val range = ui.staysSelection.selection.range
+    // A drag starts as a one-day range, which is not a stay yet.
+    val selection = ui.staysSelection.selection
+    val range = selection.range?.takeIf { it.start < it.endInclusive }
     val summary =
         if (range == null) {
             "Drag to pick check-in and check-out"

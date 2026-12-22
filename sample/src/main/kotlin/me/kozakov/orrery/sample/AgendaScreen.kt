@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -195,10 +196,24 @@ internal fun AgendaScreen() {
         scheduleState.scrollToDate(selectedDay)
         agendaState.animateScrollToDate(selectedDay)
     }
-    // The month header has no calendar under it in the time-grid modes; keep it on the paged-to date.
+    // The month header has no calendar under it in the time-grid modes: it follows the paged-to
+    // date, and its arrows move the schedule.
+    val scheduleHeaderState =
+        rememberCalendarState(
+            startMonth = YearMonth(rangeStart.year, rangeStart.month),
+            endMonth = YearMonth(rangeEnd.year, rangeEnd.month),
+        )
+    val timeGrid = mode == AgendaMode.Day || mode == AgendaMode.Week
     val scheduleDate = scheduleState.firstVisibleDate
-    LaunchedEffect(mode, scheduleDate) {
-        if (mode == AgendaMode.Day || mode == AgendaMode.Week) calendarState.animateScrollToDate(scheduleDate)
+    LaunchedEffect(timeGrid, scheduleDate) {
+        if (!timeGrid) return@LaunchedEffect
+        val scheduleMonth = YearMonth(scheduleDate.year, scheduleDate.month)
+        calendarState.scrollToMonth(scheduleMonth)
+        scheduleHeaderState.scrollToMonth(scheduleMonth)
+        snapshotFlow { scheduleHeaderState.firstVisibleMonth }.collect { month ->
+            // In the screen's scope: the new date restarts this effect, which would cancel the scroll.
+            if (month != scheduleMonth) scope.launch { scheduleState.scrollToDate(month.firstDay) }
+        }
     }
 
     val dayEventsCount = events[selectedDay].orEmpty().size
@@ -314,7 +329,7 @@ internal fun AgendaScreen() {
         } else {
             // In short windows the time-grid modes rely on their day header for the dates.
             if (!compactHeight || mode == AgendaMode.List || mode == AgendaMode.Month) {
-                CalendarNavHeader(state = calendarState)
+                CalendarNavHeader(state = if (timeGrid) scheduleHeaderState else calendarState)
             }
             when (mode) {
                 AgendaMode.Day ->

@@ -63,4 +63,41 @@ class AnimatedMonthHeightTest {
             augustHeight > julyHeight,
         )
     }
+
+    /** July and September 2026 span 5 weeks, August between them 6: passing it must not stretch the pager. */
+    @Test
+    fun heightIgnoresTallerMonthsPassedOnTheWay() {
+        lateinit var state: CalendarState
+        lateinit var scope: CoroutineScope
+        rule.setContent {
+            state =
+                rememberCalendarState(
+                    startMonth = YearMonth(2026, 7),
+                    endMonth = YearMonth(2026, 9),
+                    firstVisibleMonth = YearMonth(2026, 7),
+                    firstDayOfWeek = DayOfWeek.MONDAY,
+                )
+            scope = rememberCoroutineScope()
+            HorizontalCalendar(
+                state = state,
+                dayContent = { day -> DefaultDay(day = day, animateSelection = false) },
+            )
+        }
+        rule.waitForIdle()
+        val height = {
+            val root = rule.onRoot().fetchSemanticsNode()
+            root.size.height
+        }
+        val before = height()
+
+        rule.mainClock.autoAdvance = false
+        rule.runOnIdle { scope.launch { state.animateScrollToMonth(YearMonth(2026, 9)) } }
+        var tallest = before
+        repeat(120) {
+            rule.mainClock.advanceTimeByFrame()
+            tallest = maxOf(tallest, height())
+        }
+        assertEquals(YearMonth(2026, 9), state.firstVisibleMonth)
+        assertEquals(before, tallest)
+    }
 }

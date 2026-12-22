@@ -26,7 +26,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -256,6 +255,7 @@ private fun HorizontalCalendarContent(
         } else {
             null
         }
+    AttachedEffect(state)
     val isFillViewport = rowHeight is CalendarRowHeight.FillViewport
     val effectiveAnimateHeight = animateHeight && !isFillViewport
     // Natural (unconstrained) height in px per month page. The pager tracks
@@ -274,6 +274,10 @@ private fun HorizontalCalendarContent(
     val targetHeightPx by remember(state, effectiveAnimateHeight) {
         derivedStateOf {
             if (!effectiveAnimateHeight) return@derivedStateOf null
+            // A button or code picked the month: go straight to its height, whatever pages pass by.
+            state.runningScrollTarget?.let { target ->
+                return@derivedStateOf pageHeights[state.indexOf(target)]?.toFloat()
+            }
             val info = state.listState.layoutInfo
             val visible = info.visibleItemsInfo
             if (visible.isEmpty()) return@derivedStateOf null
@@ -292,14 +296,14 @@ private fun HorizontalCalendarContent(
         }
     }
     // Track the target 1:1 while a drag/fling is in flight (finger-following),
-    // then spring to the settled page height so the pager and everything below
+    // else spring to the settled page height so the pager and everything below
     // it in the layout glide into place instead of snapping.
     val animatedHeight = remember(state) { Animatable(Float.NaN) }
-    val scrolling = state.listState.isScrollInProgress
-    LaunchedEffect(targetHeightPx, scrolling) {
+    val following = state.listState.isScrollInProgress && state.runningScrollTarget == null
+    LaunchedEffect(targetHeightPx, following) {
         val target = targetHeightPx ?: return@LaunchedEffect
         when {
-            animatedHeight.value.isNaN() || scrolling -> {
+            animatedHeight.value.isNaN() || following -> {
                 animatedHeight.snapTo(target)
             }
 
@@ -536,14 +540,9 @@ private fun VerticalCalendarContent(
         } else {
             null
         }
-    LaunchedEffect(sticky) {
-        val targetItemsPerMonth = if (sticky) 2 else 1
-        if (state.itemsPerMonth != targetItemsPerMonth) {
-            val visible = state.firstVisibleMonth
-            state.itemsPerMonth = targetItemsPerMonth
-            state.scrollToMonth(visible)
-        }
-    }
+    AttachedEffect(state)
+    // Synchronously, before the list measures, so no frame shows the month the old index maps to.
+    remember(state, sticky) { state.useItemsPerMonth(if (sticky) 2 else 1) }
     Column(modifier) {
         weekHeader?.invoke(this, daysOfWeek(state.firstDayOfWeek, visibleDaysOfWeek))
         BoxWithConstraints {
@@ -751,9 +750,20 @@ private fun WeekCalendarContent(
         } else {
             null
         }
+    AttachedEffect(state)
     val currentWeeksCount by rememberUpdatedState(visibleWeeksCount)
     val currentVisibleDays by rememberUpdatedState(visibleDaysOfWeek)
-    var targetHeightPx by remember(state) { mutableIntStateOf(0) }
+    // Per page, since paging back to a page that is already laid out does not measure it again.
+    val pageHeights = remember(state, visibleWeeksCount) { mutableStateMapOf<Int, Int>() }
+    val targetHeightPx by remember(state, pageHeights) {
+        derivedStateOf {
+            // While paging, the tallest page on screen, so that none is clipped.
+            val listState = state.listState
+            val first = listState.firstVisibleItemIndex
+            val pages = (if (listState.isScrollInProgress) listState.visibleIndexSpan() else null) ?: first..first
+            pages.maxOf { pageHeights[it] ?: 0 }
+        }
+    }
     val animatedHeight = remember(state) { Animatable(Float.NaN) }
     LaunchedEffect(targetHeightPx, animateHeight) {
         if (targetHeightPx <= 0) return@LaunchedEffect
@@ -799,11 +809,7 @@ private fun WeekCalendarContent(
                     Modifier
                         .fillParentMaxWidth()
                         .wrapContentHeight(align = Alignment.Top, unbounded = true)
-                        .onSizeChanged {
-                            if (it.height > 0 && index == state.listState.firstVisibleItemIndex) {
-                                targetHeightPx = it.height
-                            }
-                        },
+                        .onSizeChanged { if (it.height > 0) pageHeights[index] = it.height },
                 ) {
                     weeks.forEachIndexed { row, week ->
                         Row(Modifier.fillMaxWidth()) {

@@ -153,7 +153,8 @@ internal fun TripsTab(ui: DemoUiState) {
                     )
                 },
             )
-            TripSummary(selection.selection.range)
+            // A drag starts as a one-day range, which is not a stay yet.
+            TripSummary(selection.selection.range?.takeIf { it.start < it.endInclusive })
         }
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 64.dp))
     }

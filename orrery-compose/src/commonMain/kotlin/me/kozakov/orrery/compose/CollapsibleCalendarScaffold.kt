@@ -533,14 +533,6 @@ private fun CalendarWeek.touches(month: YearMonth): Boolean =
 private fun CalendarState.visibleWeeks(month: YearMonth): List<CalendarWeek> =
     monthGrid(month, firstDayOfWeek, outDateStyle, visibleDaysOfWeek).weeks
 
-/** The first day of [month] on a visible weekday. */
-private fun CalendarState.firstVisibleDay(month: YearMonth): LocalDate =
-    visibleWeeks(month)
-        .flatMap { it.days }
-        .firstOrNull { it.position == DayPosition.MonthDate }
-        ?.date
-        ?: month.firstDay
-
 @Composable
 private fun CollapsibleCalendarScaffoldImpl(
     calendarState: CalendarState,
@@ -610,7 +602,13 @@ private fun CollapsibleCalendarScaffoldImpl(
                 when {
                     chosen.touches(month) -> chosen.startDate()
                     current.touches(month) -> return@collect
-                    else -> calendarState.firstVisibleDay(month)
+                    // The 1st itself may fall on a hidden weekday.
+                    else ->
+                        calendarState
+                            .visibleWeeks(month)
+                            .flatMap { it.days }
+                            .first { it.position == DayPosition.MonthDate }
+                            .date
                 }
             if (target == current.startDate()) return@collect
             weekState.scrollToDate(target)

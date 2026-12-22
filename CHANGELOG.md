@@ -8,6 +8,8 @@
   switching, and the dialog height follows.
 - `CollapsibleCalendarScaffold`: paging the expanded month away and back returns to the week
   chosen before, not to the first week of the month.
+- `CalendarState` and `WeekCalendarState` next/previous scroll functions called while a
+  programmatic scroll runs step on from its target instead of the page on screen.
 
 ### Fixed
 

@@ -11,6 +11,7 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
@@ -188,6 +189,12 @@ public class CalendarState internal constructor(
         attachedCalendars--
     }
 
+    /** A calendar inside a subcomposed slot attaches in the layout after its parent's effects, so allow one frame. */
+    private suspend fun awaitAttached(): Boolean {
+        if (attachedCalendars == 0) withFrameNanos {}
+        return attachedCalendars > 0
+    }
+
     /** Target of the running programmatic scroll, or null when none is running. Snapshot-observable. */
     internal val runningScrollTarget: YearMonth?
         get() = if (programmaticScrolls > 0) anchorMonth else null
@@ -226,11 +233,11 @@ public class CalendarState internal constructor(
      * shows this state.
      */
     public suspend fun animateScrollToMonth(month: YearMonth) {
-        if (attachedCalendars == 0) {
-            scrollToMonth(month)
-            return
-        }
         programmaticScroll(month) {
+            if (!awaitAttached()) {
+                listState.requestScrollToItem(indexOf(month))
+                return@programmaticScroll
+            }
             val target = indexOf(month)
             val current = listState.firstVisibleItemIndex
             if (abs(target - current) > FAR_JUMP_MONTHS * itemsPerMonth) {

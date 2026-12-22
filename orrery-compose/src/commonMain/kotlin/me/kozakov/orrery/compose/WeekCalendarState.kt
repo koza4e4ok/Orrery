@@ -11,6 +11,7 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import me.kozakov.orrery.core.CalendarPages
@@ -211,6 +212,12 @@ public class WeekCalendarState internal constructor(
         attachedCalendars--
     }
 
+    /** A calendar inside a subcomposed slot attaches in the layout after its parent's effects, so allow one frame. */
+    private suspend fun awaitAttached(): Boolean {
+        if (attachedCalendars == 0) withFrameNanos {}
+        return attachedCalendars > 0
+    }
+
     /** Jumps to the page containing [date], clamped to [startDate]..[endDate]. */
     public suspend fun scrollToDate(date: LocalDate) {
         scrollToPage(indexOf(date))
@@ -263,11 +270,11 @@ public class WeekCalendarState internal constructor(
 
     /** Animates to page [target], first jumping next to it when it is more than [FAR_JUMP_WEEKS] weeks away. */
     private suspend fun animateScrollToPage(target: Int) {
-        if (attachedCalendars == 0) {
-            scrollToPage(target)
-            return
-        }
         programmaticScroll(target) {
+            if (!awaitAttached()) {
+                listState.requestScrollToItem(target)
+                return@programmaticScroll
+            }
             val current = listState.firstVisibleItemIndex
             val farJumpPages = (FAR_JUMP_WEEKS / visibleWeeksCount).coerceAtLeast(1)
             if (abs(target - current) > farJumpPages) {

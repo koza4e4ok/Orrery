@@ -247,27 +247,34 @@ private fun PickerPane(
             previousMonthContentDescription = strings.previousMonthDescription,
             nextMonthContentDescription = strings.nextMonthDescription,
         )
-        if (showMonthPicker) {
-            MonthYearPicker(
-                current = state.displayedMonth,
-                range = YearMonth(state.yearRange.first, 1)..YearMonth(state.yearRange.last, 12),
-                onSelect = { month ->
-                    showMonthPicker = false
-                    scope.launch { state.calendar.scrollToMonth(month) }
-                },
-                modifier = Modifier.height(320.dp),
-            )
-        } else {
-            val initialFocus = rememberInitialDayFocus(state.selectedDate ?: today)
-            HorizontalCalendar(state = state.calendar) { day ->
-                DefaultDay(
-                    day = day,
-                    modifier = initialFocus(day),
-                    selectionState = state.selection,
-                    today = today,
-                    colors = colors,
-                    shapes = shapes,
+        // The two differ in height, so the dialog glides between them instead of jumping.
+        AnimatedContent(
+            targetState = showMonthPicker,
+            transitionSpec = { fadeIn().togetherWith(fadeOut()) },
+            label = "datePickerPane",
+        ) { monthPicker ->
+            if (monthPicker) {
+                MonthYearPicker(
+                    current = state.displayedMonth,
+                    range = YearMonth(state.yearRange.first, 1)..YearMonth(state.yearRange.last, 12),
+                    onSelect = { month ->
+                        showMonthPicker = false
+                        scope.launch { state.calendar.scrollToMonth(month) }
+                    },
+                    modifier = Modifier.height(320.dp),
                 )
+            } else {
+                val initialFocus = rememberInitialDayFocus(state.selectedDate ?: today)
+                HorizontalCalendar(state = state.calendar) { day ->
+                    DefaultDay(
+                        day = day,
+                        modifier = initialFocus(day),
+                        selectionState = state.selection,
+                        today = today,
+                        colors = colors,
+                        shapes = shapes,
+                    )
+                }
             }
         }
     }

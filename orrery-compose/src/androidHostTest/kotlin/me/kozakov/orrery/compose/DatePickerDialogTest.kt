@@ -74,4 +74,20 @@ class DatePickerDialogTest {
         rule.onNodeWithText("July 2026").performClick()
         rule.onNodeWithText("2026 – 2026").assertExists()
     }
+
+    @Test
+    fun monthPickerFadesInOverTheCalendar() {
+        content()
+        rule.waitForIdle()
+        rule.mainClock.autoAdvance = false
+        rule.onNodeWithText("July 2026").performClick()
+        repeat(4) { rule.mainClock.advanceTimeByFrame() }
+        rule.onNodeWithText("2026 – 2026").assertExists()
+        rule.onNodeWithText("10").assertExists()
+
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+        rule.onNodeWithText("2026 – 2026").assertExists()
+        rule.onNodeWithText("10").assertDoesNotExist()
+    }
 }

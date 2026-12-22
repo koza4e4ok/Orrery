@@ -31,6 +31,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -232,9 +235,14 @@ internal fun DisplayModeToggle(
     }
 }
 
-/** Hides a pane that is fading out from touch and screen readers. */
+/** Keys that still work in an [inert] pane: they leave it or close the dialog. */
+private val InertPaneKeys = setOf(Key.Tab, Key.Escape, Key.Back)
+
+/** Hides a pane that is fading out from touch, keys and screen readers. */
 private fun Modifier.inert(): Modifier =
     clearAndSetSemantics {}
+        // The focused day keeps focus until the pane is gone, so Enter would still pick it.
+        .onPreviewKeyEvent { it.key !in InertPaneKeys }
         .pointerInput(Unit) {
             awaitPointerEventScope {
                 while (true) {

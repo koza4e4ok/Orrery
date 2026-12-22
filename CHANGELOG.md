@@ -4,6 +4,20 @@
 
 ### Changed
 
+- `CollapsibleCalendarScaffold` collapses and expands more smoothly. Settles now spring the
+  calendar's height in pixels instead of `expandFraction`, so the edge no longer slows down
+  sharply at the two-row point and crawls through the last row, and the expand fraction is
+  read only in layout and placement, so the month grid is no longer recomposed on every
+  frame of a drag or settle. `expandFraction` still lands exactly on each anchor.
+- `CollapsibleCalendarScaffold` sizes its rows from the visible month's own page. Next to a
+  six-row month, a five-row month used to be measured as if it had six rows, so the morph
+  showed a slice of the row above the anchor week and an empty row below it, then jumped
+  when the week strip took over. `dayHeight` is now only the row height assumed until the
+  rows are measured, so rows shorter than it no longer misalign the morph either.
+- `CollapsibleCalendarScaffold` settles on the nearest anchor once nested scrolling stops
+  without a fling (mouse wheels and trackpads on desktop and web, or a content fling that
+  runs into the calendar) instead of staying between two rows, and a new scroll cancels a
+  running settle instead of fighting it. An `expand()` or `collapse()` called in between wins.
 - `OrreryDatePickerDialog` fades between its calendar and the month picker instead of
   switching, and the dialog height follows.
 - `CollapsibleCalendarScaffold`: paging the expanded month away and back returns to the week
@@ -13,6 +27,8 @@
 
 ### Fixed
 
+- `CollapsibleCalendarScaffold` follows `visibleDaysOfWeek`: with hidden weekdays its week
+  header had too many columns and the morph counted rows the month does not show.
 - `CalendarNavHeader` names the month it is moving to as soon as an arrow is tapped, and quick
   repeated taps each move one month.
 - `HorizontalCalendar` no longer grows to a taller month that a button or programmatic scroll

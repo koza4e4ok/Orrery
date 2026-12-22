@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -190,11 +191,16 @@ internal fun AgendaScreen() {
     var syncedDay by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(selectedDay) {
         if (syncedDay == selectedDay.toString()) return@LaunchedEffect
-        syncedDay = selectedDay.toString()
-        // The collapsed calendar shows weekState's week, so it follows the selection too.
-        weekState.scrollToDate(selectedDay)
-        scheduleState.scrollToDate(selectedDay)
-        agendaState.animateScrollToDate(selectedDay)
+        syncedDay = null
+        try {
+            // The collapsed calendar shows weekState's week, so it follows the selection too.
+            weekState.scrollToDate(selectedDay)
+            scheduleState.scrollToDate(selectedDay)
+            agendaState.animateScrollToDate(selectedDay)
+        } finally {
+            // Rotating mid-scroll syncs again; a user's own scroll does not.
+            if (isActive) syncedDay = selectedDay.toString()
+        }
     }
     // The month header has no calendar under it in the time-grid modes: it follows the paged-to
     // date, and its arrows move the schedule.

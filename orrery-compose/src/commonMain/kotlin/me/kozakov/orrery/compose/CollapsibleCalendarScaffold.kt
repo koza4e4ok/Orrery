@@ -21,8 +21,11 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -42,18 +45,24 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 import me.kozakov.orrery.core.CalendarDay
 import me.kozakov.orrery.core.CalendarWeek
+import me.kozakov.orrery.core.DayPosition
 import me.kozakov.orrery.core.daysOfWeek
 import me.kozakov.orrery.core.monthGrid
 import kotlin.math.abs
@@ -120,6 +129,18 @@ public class CollapsibleCalendarState internal constructor(
     /** True while a direct drag on the calendar is in progress. Snapshot-observable. */
     internal var isDragging: Boolean by mutableStateOf(false)
 
+    /**
+     * Pixel geometry of the scaffold showing this state, if any. With it, settles
+     * spring the visible height in pixels instead of [expandFraction], so the
+     * calendar edge keeps one continuous speed through the TwoWeeks point, where
+     * the fraction-to-height mapping changes slope.
+     */
+    internal var geometry: CollapsibleGeometry? = null
+
+    /** True while [animateTo] runs, whether an app or a gesture started it. */
+    internal var isAnimating: Boolean = false
+        private set
+
     private val mutex = MutatorMutex()
 
     /** Animates to [CollapsibleCalendarAnchor.Month] (fully expanded). */
@@ -142,15 +163,47 @@ public class CollapsibleCalendarState internal constructor(
     ) {
         val coerced = target.coerceIn(0f, 1f)
         mutex.mutate {
+            isAnimating = true
+            try {
+                springTo(coerced, initialVelocity)
+            } finally {
+                isAnimating = false
+            }
+        }
+    }
+
+    private suspend fun springTo(
+        target: Float,
+        initialVelocity: Float,
+    ) {
+        val pixels = geometry
+        val startFraction = expandFraction
+        val startPx = pixels?.heightAt(startFraction) ?: 0f
+        val targetPx = pixels?.heightAt(target) ?: 0f
+        if (pixels != null && abs(targetPx - startPx) >= 1f) {
+            // Spring the height itself: heightAt is piecewise linear with a different
+            // slope on each side of TwoWeeks, so a spring on the fraction would change
+            // the on-screen speed abruptly there and crawl through the last row.
             animate(
-                initialValue = expandFraction,
-                targetValue = coerced,
+                initialValue = startPx,
+                targetValue = targetPx,
+                initialVelocity = pixels.pixelVelocity(startFraction, initialVelocity),
+                animationSpec = SettlePixelSpring,
+            ) { value, _ ->
+                expandFraction = pixels.fractionAt(value)
+            }
+        } else {
+            animate(
+                initialValue = startFraction,
+                targetValue = target,
                 initialVelocity = initialVelocity,
                 animationSpec = SettleSpring,
             ) { value, _ ->
                 expandFraction = value.coerceIn(0f, 1f)
             }
         }
+        // Land exactly on the anchor, whatever the float round trip through pixels gave.
+        expandFraction = target
     }
 
     /** Cancels a running [animateTo] so a drag can take over. */
@@ -222,6 +275,14 @@ private const val SETTLE_EPSILON = 0.001f
 private val SettleSpring =
     spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
 
+/** [SettleSpring] for a height in pixels: settles once within half a pixel. */
+private val SettlePixelSpring =
+    spring(
+        dampingRatio = Spring.DampingRatioNoBouncy,
+        stiffness = Spring.StiffnessMediumLow,
+        visibilityThreshold = 0.5f,
+    )
+
 /**
  * Remembers a saveable [CollapsibleCalendarState] that starts expanded
  * (month) when [initialExpanded] is true, otherwise collapsed (week).
@@ -265,8 +326,8 @@ private fun rememberAnchoredCollapsibleState(
  * header and the calendar collapse/expand it too. Programmatic control via
  * [CollapsibleCalendarState.expand]/[CollapsibleCalendarState.collapse].
  *
- * [dayHeight] is the minimum row height; rows taller than it (large text,
- * labels) are measured and used for the collapse geometry.
+ * [dayHeight] is the row height assumed until the rows are measured; after
+ * that the collapse geometry follows the measured rows (large text, labels).
  */
 @Composable
 public fun CollapsibleCalendarScaffold(
@@ -309,8 +370,8 @@ public fun CollapsibleCalendarScaffold(
  * on the paged week's month, and while expanded, paging months keeps
  * [weekState] inside the visible month.
  *
- * [dayHeight] is the minimum row height; rows taller than it (large text,
- * labels) are measured and used for the collapse geometry.
+ * [dayHeight] is the row height assumed until the rows are measured; after
+ * that the collapse geometry follows the measured rows (large text, labels).
  *
  * @param showWeekNumbers Shows a leading week-number column in both the month
  *   grid and the collapsed week strip, as in [HorizontalCalendar].
@@ -417,6 +478,17 @@ internal class CollapsibleGeometry(
         return if (spanPx <= 0f) 0f else velocityPx * spanFraction / spanPx
     }
 
+    /** The inverse of [fractionVelocity]: expand fraction per second at [fraction] to px/s. */
+    fun pixelVelocity(
+        fraction: Float,
+        fractionVelocity: Float,
+    ): Float {
+        val upper = fraction >= twoWeeks
+        val spanPx = if (upper) maxHeight - midHeight else midHeight - minHeight
+        val spanFraction = if (upper) 1f - twoWeeks else twoWeeks
+        return fractionVelocity * spanPx / spanFraction
+    }
+
     /** Applies a vertical drag of [deltaPx] (positive = expand); returns the consumed pixels. */
     fun dragBy(
         state: CollapsibleCalendarState,
@@ -438,10 +510,28 @@ internal class CollapsibleGeometry(
 
 private val SETTLE_VELOCITY_THRESHOLD = 125.dp
 
+/** Quiet time after the last nested-scroll delta before the calendar settles on an anchor. */
+private const val SCROLL_IDLE_SETTLE_MILLIS = 150L
+
+/** The one settle animation a scroll or fling owns, and whether a pointer is held down. */
+private class ScrollSettle {
+    private var job: Job? = null
+    var pointerDown: Boolean = false
+
+    fun replace(next: Job) {
+        job?.cancel()
+        job = next
+    }
+}
+
 private fun CalendarWeek.startDate(): LocalDate = days.first().date
 
 private fun CalendarWeek.touches(month: YearMonth): Boolean =
     days.any { YearMonth(it.date.year, it.date.month) == month }
+
+/** The rows the month pager shows for [month], without the hidden weekdays. */
+private fun CalendarState.visibleWeeks(month: YearMonth): List<CalendarWeek> =
+    monthGrid(month, firstDayOfWeek, outDateStyle, visibleDaysOfWeek).weeks
 
 @Composable
 private fun CollapsibleCalendarScaffoldImpl(
@@ -459,22 +549,34 @@ private fun CollapsibleCalendarScaffoldImpl(
     content: @Composable () -> Unit,
 ) {
     val visibleMonth = calendarState.firstVisibleMonth
-    val grid =
-        remember(visibleMonth, calendarState.firstDayOfWeek, calendarState.outDateStyle) {
-            monthGrid(visibleMonth, calendarState.firstDayOfWeek, calendarState.outDateStyle)
+    val weeks =
+        remember(
+            visibleMonth,
+            calendarState.firstDayOfWeek,
+            calendarState.outDateStyle,
+            calendarState.visibleDaysOfWeek,
+        ) {
+            calendarState.visibleWeeks(visibleMonth)
         }
-    val rows = grid.weeks.size
-    val weekStart = weekState.firstVisibleWeek.startDate()
-    val anchorRow = grid.weeks.indexOfFirst { it.startDate() == weekStart }.coerceAtLeast(0)
+    val rows = weeks.size
+    // By range: a week's first visible day depends on which weekdays are hidden.
+    val weekStart = weekState.firstVisibleWeekStart
+    val weekDates = weekStart..weekStart.shiftDays(6)
+    val anchorRow = weeks.indexOfFirst { it.startDate() in weekDates }.coerceAtLeast(0)
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     val minRowPx = with(density) { dayHeight.toPx() }
-    // Rows wrap their day cells, so large text or labels make them taller than dayHeight.
+    // Rows wrap their day cells, so they can be taller or shorter than dayHeight; once
+    // measured, the morph follows the real rows so no slice of a neighbour row shows.
     var measuredRowPx by remember { mutableFloatStateOf(0f) }
-    val rowPx = maxOf(minRowPx, measuredRowPx)
+    val rowPx = if (measuredRowPx > 0f) measuredRowPx else minRowPx
     val geometry = remember(rowPx, rows, anchorRow) { CollapsibleGeometry(rowPx, rows, anchorRow) }
     val currentGeometry by rememberUpdatedState(geometry)
+    SideEffect { state.geometry = geometry }
+    DisposableEffect(state) { onDispose { state.geometry = null } }
     val thresholdPx = with(density) { SETTLE_VELOCITY_THRESHOLD.toPx() }
+    val currentThresholdPx by rememberUpdatedState(thresholdPx)
+    val settle = remember(state) { ScrollSettle() }
 
     // Collapsed: paging the week strip moves the month pager along.
     LaunchedEffect(calendarState, weekState, state) {
@@ -500,7 +602,13 @@ private fun CollapsibleCalendarScaffoldImpl(
                 when {
                     chosen.touches(month) -> chosen.startDate()
                     current.touches(month) -> return@collect
-                    else -> LocalDate(month.year, month.month, 1)
+                    // The 1st itself may fall on a hidden weekday.
+                    else ->
+                        calendarState
+                            .visibleWeeks(month)
+                            .flatMap { it.days }
+                            .first { it.position == DayPosition.MonthDate }
+                            .date
                 }
             if (target == current.startDate()) return@collect
             weekState.scrollToDate(target)
@@ -518,7 +626,7 @@ private fun CollapsibleCalendarScaffoldImpl(
                     if (!gesturesEnabled) return Offset.Zero
                     val dy = available.y
                     if (dy < 0f && state.expandFraction > 0f) {
-                        return Offset(0f, currentGeometry.dragBy(state, dy))
+                        return Offset(0f, consumeScroll(dy))
                     }
                     return Offset.Zero
                 }
@@ -531,7 +639,7 @@ private fun CollapsibleCalendarScaffoldImpl(
                     if (!gesturesEnabled) return Offset.Zero
                     val dy = available.y
                     if (dy > 0f && state.expandFraction < 1f) {
-                        return Offset(0f, currentGeometry.dragBy(state, dy))
+                        return Offset(0f, consumeScroll(dy))
                     }
                     return Offset.Zero
                 }
@@ -541,10 +649,38 @@ private fun CollapsibleCalendarScaffoldImpl(
                     if (gesturesEnabled && fraction > 0f && fraction < 1f) {
                         val target = state.settleTarget(available.y, velocityThreshold = 0f)
                         val velocity = currentGeometry.fractionVelocity(fraction, available.y)
-                        scope.launch { state.animateTo(target, initialVelocity = velocity) }
+                        settle.replace(scope.launch { state.animateTo(target, initialVelocity = velocity) })
                         return available
                     }
                     return Velocity.Zero
+                }
+
+                /**
+                 * Applies a scroll delta to the calendar. A running settle is cancelled so it
+                 * does not fight the scroll, and a settle is scheduled for when the deltas stop:
+                 * mouse wheels and trackpads (desktop, web) and a content fling that runs into
+                 * the calendar send no fling of their own, which used to leave the calendar
+                 * stuck between rows.
+                 */
+                private fun consumeScroll(dy: Float): Float {
+                    val consumed = currentGeometry.dragBy(state, dy)
+                    if (consumed != 0f) {
+                        settle.replace(
+                            scope.launch {
+                                delay(SCROLL_IDLE_SETTLE_MILLIS)
+                                // A held finger or mouse button still owns the gesture; its
+                                // release dispatches a fling that settles instead.
+                                if (settle.pointerDown || state.isDragging) return@launch
+                                // An expand() or collapse() called since the last delta wins.
+                                if (state.isAnimating) return@launch
+                                val fraction = state.expandFraction
+                                if (state.anchors.none { it.expandFraction == fraction }) {
+                                    state.animateTo(state.settleTarget(0f, currentThresholdPx))
+                                }
+                            },
+                        )
+                    }
+                    return consumed
                 }
             }
         }
@@ -565,32 +701,57 @@ private fun CollapsibleCalendarScaffoldImpl(
                 state.animateTo(target, initialVelocity = fractionVelocity)
             },
         )
-    Column(modifier.nestedScroll(connection)) {
+    Column(
+        modifier
+            .pointerInput(settle) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        settle.pointerDown = event.changes.any { it.pressed }
+                    }
+                }
+            }.nestedScroll(connection),
+    ) {
         Column(dragModifier) {
-            weekHeader?.invoke(this, daysOfWeek(calendarState.firstDayOfWeek))
-            val fraction = state.expandFraction
+            weekHeader?.invoke(this, daysOfWeek(calendarState.firstDayOfWeek, calendarState.visibleDaysOfWeek))
+            // Only the month/week swap recomposes; every frame of a drag or settle
+            // reads expandFraction in layout (height) and placement (shift) alone,
+            // so the month grid is not recomposed 60+ times a second.
+            val showMonth by remember(state) { derivedStateOf { state.expandFraction > 0f || state.isDragging } }
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .height(with(density) { geometry.heightAt(fraction).toDp() })
-                    .clipToBounds(),
+                    .layout { measurable, constraints ->
+                        val height =
+                            currentGeometry
+                                .heightAt(state.expandFraction)
+                                .roundToInt()
+                                .coerceIn(constraints.minHeight, constraints.maxHeight)
+                        val fixed = constraints.copy(minHeight = height, maxHeight = height)
+                        val placeable = measurable.measure(fixed)
+                        layout(placeable.width, height) { placeable.place(0, 0) }
+                    }.clipToBounds(),
             ) {
                 // The month grid stays fully opaque while it morphs: the clip and
                 // the vertical shift leave only the anchor week row visible at 0f,
                 // so swapping in the week pager once settled shows no blink.
-                if (fraction > 0f || state.isDragging) {
-                    HorizontalCalendar(
+                if (showMonth) {
+                    // Rows come from the visible month's own page: the pager can be as tall as a
+                    // six-row neighbour, which made a five-row month show a slice of the row above
+                    // the anchor week and an empty row below it while morphing.
+                    CollapsibleMonthPager(
                         state = calendarState,
                         showWeekNumbers = weekNumber != null,
                         weekNumber = weekNumber ?: { CalendarDefaults.WeekNumber(it) },
-                        weekHeader = null,
-                        animateHeight = false,
+                        onVisiblePageHeight = { month, height ->
+                            val pageRows = calendarState.visibleWeeks(month).size
+                            if (height > 0 && pageRows > 0) measuredRowPx = height.toFloat() / pageRows
+                        },
                         dayContent = dayContent,
                         modifier =
                             Modifier
                                 .wrapContentHeight(align = Alignment.Top, unbounded = true)
-                                .onSizeChanged { if (it.height > 0) measuredRowPx = it.height.toFloat() / rows }
-                                .offset { IntOffset(0, -geometry.shiftAt(state.expandFraction).roundToInt()) },
+                                .offset { IntOffset(0, -currentGeometry.shiftAt(state.expandFraction).roundToInt()) },
                     )
                 } else {
                     WeekCalendar(

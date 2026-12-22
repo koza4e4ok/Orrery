@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.isActive
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -167,11 +168,16 @@ internal fun AgendaTab(
     val selectedDay = ui.agendaSelection.selection.single ?: ui.today
     LaunchedEffect(selectedDay) {
         if (ui.agendaSyncedDay == selectedDay) return@LaunchedEffect
-        ui.agendaSyncedDay = selectedDay
-        // The week strip is the row the calendar collapses into, so it follows the selection;
-        // otherwise picking Dec 17 and collapsing showed the week of Dec 20.
-        ui.agendaWeekState.scrollToDate(selectedDay)
-        ui.agendaState.animateScrollToDate(selectedDay)
+        ui.agendaSyncedDay = null
+        try {
+            // The week strip is the row the calendar collapses into, so it follows the selection;
+            // otherwise picking Dec 17 and collapsing showed the week of Dec 20.
+            ui.agendaWeekState.scrollToDate(selectedDay)
+            ui.agendaState.animateScrollToDate(selectedDay)
+        } finally {
+            // Leaving the tab mid-scroll syncs again on return; a user's own scroll does not.
+            if (isActive) ui.agendaSyncedDay = selectedDay
+        }
     }
     val decorators =
         listOf(

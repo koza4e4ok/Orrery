@@ -2,6 +2,28 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `OrreryDatePickerDialog` fades between its calendar and the month picker instead of
+  switching, and the dialog height follows.
+- `CollapsibleCalendarScaffold`: paging the expanded month away and back returns to the week
+  chosen before, not to the first week of the month.
+
+### Fixed
+
+- `CalendarNavHeader` names the month it is moving to as soon as an arrow is tapped, and quick
+  repeated taps each move one month.
+- `HorizontalCalendar` no longer grows to a taller month that a button or programmatic scroll
+  only passes on the way.
+- `WeekCalendar` with `animateHeight` takes the new page's height after paging.
+- `CalendarState` and `WeekCalendarState` scroll functions no longer suspend until a calendar
+  appears when none shows the state: they jump there right away.
+- `rememberAnimatedDayValues`: a value still animating reaches its target when another day's
+  value changes.
+- Drag selection updates the current `dragSelection` after it is replaced by another state.
+- `VerticalCalendar` no longer shows another month for a frame when sticky headers are toggled.
+- `HeatmapCalendar` computes its summary only when the data changes.
+
 ## [1.1.0] - 2026-12-18
 
 ### Added

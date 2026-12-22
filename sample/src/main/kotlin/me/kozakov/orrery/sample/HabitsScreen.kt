@@ -60,9 +60,9 @@ import me.kozakov.orrery.compose.rememberHeatmapCalendarState
 import me.kozakov.orrery.compose.rememberWeekCalendarState
 import me.kozakov.orrery.core.heatmapSummary
 
-private val WORK_WEEK =
+internal val WORK_WEEK =
     setOf(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY)
-private val ALL_DAYS = DayOfWeek.entries.toSet()
+internal val ALL_DAYS = DayOfWeek.entries.toSet()
 
 /**
  * Habit tracker: per-habit animated progress rings, a two-week strip, a Mon–Fri work-week

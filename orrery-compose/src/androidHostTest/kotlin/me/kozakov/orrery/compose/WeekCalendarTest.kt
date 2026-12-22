@@ -125,7 +125,10 @@ class WeekCalendarTest {
     @Test
     fun heightFollowsASwipe() {
         setWithTallSecondWeek()
-        rule.onNodeWithTag("week").performTouchInput { swipeLeft() }
+        // Slow, so it settles on the next week instead of flinging past it.
+        rule.onNodeWithTag("week").performTouchInput {
+            swipeLeft(startX = right * 0.9f, endX = right * 0.2f, durationMillis = 2_000)
+        }
         rule.waitForIdle()
         assertEquals(
             LocalDate(2026, 7, 13),

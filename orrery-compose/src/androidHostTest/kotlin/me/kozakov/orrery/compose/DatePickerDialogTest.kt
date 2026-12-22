@@ -81,7 +81,9 @@ class DatePickerDialogTest {
         rule.waitForIdle()
         rule.mainClock.autoAdvance = false
         rule.onNodeWithText("July 2026").performClick()
-        repeat(4) { rule.mainClock.advanceTimeByFrame() }
+        rule.waitForIdle()
+        rule.mainClock.advanceTimeBy(100)
+        rule.waitForIdle()
         rule.onNodeWithText("2026 – 2026").assertExists()
         rule.onNodeWithText("10").assertExists()
 

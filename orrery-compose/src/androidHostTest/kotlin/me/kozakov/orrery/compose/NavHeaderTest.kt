@@ -8,6 +8,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -150,5 +151,22 @@ class NavHeaderTest {
             todayLabel = "Back to now",
         )
         rule.onNodeWithText("Back to now").assertIsDisplayed()
+    }
+
+    @Test
+    fun titleChangesWithTheTapAndASecondTapMovesOnAnotherMonth() {
+        val state = content(firstVisible = YearMonth(2026, 7))
+        rule.waitForIdle()
+        rule.mainClock.autoAdvance = false
+        rule.onNodeWithContentDescription("Next month").performClick()
+        repeat(3) { rule.mainClock.advanceTimeByFrame() }
+        assertEquals("setup: the page must still be moving", YearMonth(2026, 7), state().firstVisibleMonth)
+        rule.onNodeWithTag("title").assertTextEquals("2026-08")
+
+        rule.onNodeWithContentDescription("Next month").performClick()
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+        assertEquals(YearMonth(2026, 9), state().firstVisibleMonth)
+        rule.onNodeWithTag("title").assertTextEquals("2026-09")
     }
 }

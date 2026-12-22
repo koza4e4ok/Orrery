@@ -16,6 +16,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 import me.kozakov.orrery.core.OutDateStyle
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -81,5 +82,22 @@ class CalendarStateTest {
         rule.waitForIdle()
         assertEquals(YearMonth(2026, 7), state.firstVisibleMonth)
         assertEquals(24, state.monthCount)
+    }
+
+    @Test
+    fun scrollingWithoutACalendarOnScreenFinishes() {
+        var finished = false
+        rule.setContent {
+            scope = rememberCoroutineScope()
+            state = rememberCalendarState(firstVisibleMonth = YearMonth(2026, 7))
+        }
+        scope.launch {
+            state.scrollToMonth(YearMonth(2027, 3))
+            state.animateScrollToNextMonth()
+            finished = true
+        }
+        rule.waitForIdle()
+        assertTrue("the scroll must not wait for a layout", finished)
+        assertEquals(YearMonth(2027, 4), state.firstVisibleMonth)
     }
 }

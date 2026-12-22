@@ -2,6 +2,7 @@ package me.kozakov.orrery.compose
 
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -198,15 +199,38 @@ public class WeekCalendarState internal constructor(
         }
     }
 
+    /** Calendars currently composed with this state. */
+    private var attachedCalendars = 0
+
+    /** Called by a calendar while it hosts [listState]. */
+    internal fun attach() {
+        attachedCalendars++
+    }
+
+    internal fun detach() {
+        attachedCalendars--
+    }
+
     /** Jumps to the page containing [date], clamped to [startDate]..[endDate]. */
     public suspend fun scrollToDate(date: LocalDate) {
-        val target = indexOf(date)
-        programmaticScroll(target) { listState.scrollToItem(target) }
+        scrollToPage(indexOf(date))
+    }
+
+    private suspend fun scrollToPage(target: Int) {
+        programmaticScroll(target) {
+            // Without a calendar on screen the list never lays out, and scrollToItem would wait for it.
+            if (attachedCalendars == 0) {
+                listState.requestScrollToItem(target)
+            } else {
+                listState.scrollToItem(target)
+            }
+        }
     }
 
     /**
      * Animated counterpart of [scrollToDate]. Far targets (more than about a year of weeks
-     * away) first jump close to the target, then animate the rest.
+     * away) first jump close to the target, then animate the rest. Jumps when no
+     * calendar shows this state.
      */
     public suspend fun animateScrollToDate(date: LocalDate) {
         animateScrollToPage(indexOf(date))
@@ -214,7 +238,9 @@ public class WeekCalendarState internal constructor(
 
     /**
      * Animates one page forward: [visibleWeeksCount] weeks after
-     * [firstVisibleWeek], staying on the last page at [endDate].
+     * [firstVisibleWeek], staying on the last page at [endDate]. While a
+     * programmatic scroll runs, steps on from its target, so quick repeated
+     * calls each move one page.
      */
     public suspend fun animateScrollToNextWeek() {
         animateScrollToPage(relativePage(1))
@@ -227,18 +253,20 @@ public class WeekCalendarState internal constructor(
 
     /** Jumps one page ([visibleWeeksCount] weeks) forward, clamped to [endDate]. */
     public suspend fun scrollToNextWeek() {
-        val target = relativePage(1)
-        programmaticScroll(target) { listState.scrollToItem(target) }
+        scrollToPage(relativePage(1))
     }
 
     /** Jumps one page ([visibleWeeksCount] weeks) back, clamped to [startDate]. */
     public suspend fun scrollToPreviousWeek() {
-        val target = relativePage(-1)
-        programmaticScroll(target) { listState.scrollToItem(target) }
+        scrollToPage(relativePage(-1))
     }
 
     /** Animates to page [target], first jumping next to it when it is more than [FAR_JUMP_WEEKS] weeks away. */
     private suspend fun animateScrollToPage(target: Int) {
+        if (attachedCalendars == 0) {
+            scrollToPage(target)
+            return
+        }
         programmaticScroll(target) {
             val current = listState.firstVisibleItemIndex
             val farJumpPages = (FAR_JUMP_WEEKS / visibleWeeksCount).coerceAtLeast(1)
@@ -250,8 +278,11 @@ public class WeekCalendarState internal constructor(
         }
     }
 
-    /** The page [offset] pages from the first visible one, clamped to `0 until weekCount`. */
-    private fun relativePage(offset: Int): Int = (listState.firstVisibleItemIndex + offset).coerceIn(0, weekCount - 1)
+    /** The page [offset] pages from the running scroll's target or the first visible one, within the range. */
+    private fun relativePage(offset: Int): Int {
+        val page = if (programmaticScrolls > 0) anchorIndex else listState.firstVisibleItemIndex
+        return (page + offset).coerceIn(0, weekCount - 1)
+    }
 
     private fun indexOf(date: LocalDate): Int =
         CalendarPages.weekIndex(effectiveStartDate, date, firstDayOfWeek, visibleWeeksCount).coerceIn(
@@ -293,6 +324,15 @@ public class WeekCalendarState internal constructor(
                     )
                 },
             )
+    }
+}
+
+/** Tells [state] that the calling calendar shows it. */
+@Composable
+internal fun AttachedEffect(state: WeekCalendarState) {
+    DisposableEffect(state) {
+        state.attach()
+        onDispose { state.detach() }
     }
 }
 

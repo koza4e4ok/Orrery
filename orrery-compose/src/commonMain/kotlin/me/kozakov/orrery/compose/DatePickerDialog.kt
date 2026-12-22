@@ -31,6 +31,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -229,6 +232,17 @@ internal fun DisplayModeToggle(
     }
 }
 
+/** Hides a pane that is fading out from touch and screen readers. */
+private fun Modifier.inert(): Modifier =
+    clearAndSetSemantics {}
+        .pointerInput(Unit) {
+            awaitPointerEventScope {
+                while (true) {
+                    awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
+                }
+            }
+        }
+
 @Composable
 private fun PickerPane(
     state: OrreryDatePickerState,
@@ -247,27 +261,36 @@ private fun PickerPane(
             previousMonthContentDescription = strings.previousMonthDescription,
             nextMonthContentDescription = strings.nextMonthDescription,
         )
-        if (showMonthPicker) {
-            MonthYearPicker(
-                current = state.displayedMonth,
-                range = YearMonth(state.yearRange.first, 1)..YearMonth(state.yearRange.last, 12),
-                onSelect = { month ->
-                    showMonthPicker = false
-                    scope.launch { state.calendar.scrollToMonth(month) }
-                },
-                modifier = Modifier.height(320.dp),
-            )
-        } else {
-            val initialFocus = rememberInitialDayFocus(state.selectedDate ?: today)
-            HorizontalCalendar(state = state.calendar) { day ->
-                DefaultDay(
-                    day = day,
-                    modifier = initialFocus(day),
-                    selectionState = state.selection,
-                    today = today,
-                    colors = colors,
-                    shapes = shapes,
-                )
+        // The two differ in height, so the dialog glides between them instead of jumping.
+        AnimatedContent(
+            targetState = showMonthPicker,
+            transitionSpec = { fadeIn().togetherWith(fadeOut()) },
+            label = "datePickerPane",
+        ) { monthPicker ->
+            Box(if (monthPicker == showMonthPicker) Modifier else Modifier.inert()) {
+                if (monthPicker) {
+                    MonthYearPicker(
+                        current = state.displayedMonth,
+                        range = YearMonth(state.yearRange.first, 1)..YearMonth(state.yearRange.last, 12),
+                        onSelect = { month ->
+                            showMonthPicker = false
+                            scope.launch { state.calendar.scrollToMonth(month) }
+                        },
+                        modifier = Modifier.height(320.dp),
+                    )
+                } else {
+                    val initialFocus = rememberInitialDayFocus(state.selectedDate ?: today)
+                    HorizontalCalendar(state = state.calendar) { day ->
+                        DefaultDay(
+                            day = day,
+                            modifier = initialFocus(day),
+                            selectionState = state.selection,
+                            today = today,
+                            colors = colors,
+                            shapes = shapes,
+                        )
+                    }
+                }
             }
         }
     }

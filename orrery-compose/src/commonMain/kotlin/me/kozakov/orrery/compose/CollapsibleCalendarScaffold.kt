@@ -487,12 +487,24 @@ private fun CollapsibleCalendarScaffoldImpl(
             calendarState.scrollToMonth(YearMonth(date.year, date.month))
         }
     }
-    // Expanded: paging months keeps the week strip inside the visible month.
+    // Expanded: paging months keeps the week strip inside the visible month. Paging back to
+    // the month of the week the app or user last chose returns to that week.
     LaunchedEffect(calendarState, weekState, state) {
+        var chosen = weekState.firstVisibleWeek
+        var synced: LocalDate? = null
         snapshotFlow { calendarState.firstVisibleMonth }.collect { month ->
             if (state.expandFraction <= 0f) return@collect
-            if (weekState.firstVisibleWeek.touches(month)) return@collect
-            weekState.scrollToDate(LocalDate(month.year, month.month, 1))
+            val current = weekState.firstVisibleWeek
+            if (current.startDate() != synced) chosen = current
+            val target =
+                when {
+                    chosen.touches(month) -> chosen.startDate()
+                    current.touches(month) -> return@collect
+                    else -> LocalDate(month.year, month.month, 1)
+                }
+            if (target == current.startDate()) return@collect
+            weekState.scrollToDate(target)
+            synced = weekState.firstVisibleWeek.startDate()
         }
     }
 

@@ -206,6 +206,7 @@ internal fun DualMonthRangeCalendar(
     // Synchronously, before the pager measures: the single-month column uses
     // two list items per month, the pager one.
     remember(calendar) { calendar.useItemsPerMonth(1) }
+    AttachedEffect(calendar)
     val scope = rememberCoroutineScope()
     val keyboard =
         remember(calendar, scope) {

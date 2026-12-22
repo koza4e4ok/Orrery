@@ -2,6 +2,7 @@ package me.kozakov.orrery.compose
 
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -10,6 +11,7 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
@@ -175,17 +177,67 @@ public class CalendarState internal constructor(
         }
     }
 
+    /** Calendars currently composed with this state. */
+    private var attachedCalendars = 0
+
+    /** Called by a calendar while it hosts [listState]. */
+    internal fun attach() {
+        attachedCalendars++
+    }
+
+    internal fun detach() {
+        attachedCalendars--
+    }
+
+    /** A calendar inside a subcomposed slot attaches in the layout after its parent's effects, so allow one frame. */
+    private suspend fun awaitAttached(): Boolean {
+        if (attachedCalendars == 0) withFrameNanos {}
+        return attachedCalendars > 0
+    }
+
+    /** Target of the running programmatic scroll, or null when none is running. Snapshot-observable. */
+    internal val runningScrollTarget: YearMonth?
+        get() = if (programmaticScrolls > 0) anchorMonth else null
+
+    /**
+     * The month a header should name: the target of a running programmatic
+     * scroll, else [firstVisibleMonth]. A target near the end of a vertical
+     * list that settled on an earlier first item stays the target.
+     */
+    internal val headerMonth: YearMonth
+        get() {
+            val visible = firstVisibleMonth
+            val clampedAtEnd =
+                anchorSource == ScrollSource.Programmatic &&
+                    visible < anchorMonth &&
+                    !listState.isScrollInProgress &&
+                    !listState.canScrollForward
+            return runningScrollTarget ?: if (clampedAtEnd) anchorMonth else visible
+        }
+
     /** Jumps to [month], clamped to [startMonth]..[endMonth]. */
     public suspend fun scrollToMonth(month: YearMonth) {
-        programmaticScroll(month) { listState.scrollToItem(indexOf(month)) }
+        programmaticScroll(month) {
+            // Without a calendar on screen the list never lays out, and scrollToItem would wait for it.
+            if (attachedCalendars == 0) {
+                listState.requestScrollToItem(indexOf(month))
+            } else {
+                listState.scrollToItem(indexOf(month))
+            }
+        }
     }
 
     /**
      * Animates to [month], clamped to [startMonth]..[endMonth]. Far targets first
-     * jump close to the target, then animate the rest.
+     * jump close to the target, then animate the rest. Jumps when no calendar
+     * shows this state.
      */
     public suspend fun animateScrollToMonth(month: YearMonth) {
         programmaticScroll(month) {
+            if (!awaitAttached()) {
+                listState.requestScrollToItem(indexOf(month))
+                return@programmaticScroll
+            }
             val target = indexOf(month)
             val current = listState.firstVisibleItemIndex
             if (abs(target - current) > FAR_JUMP_MONTHS * itemsPerMonth) {
@@ -199,7 +251,9 @@ public class CalendarState internal constructor(
 
     /**
      * Animates to the month after [firstVisibleMonth]; stays on the last
-     * month when already there (clamped to [startMonth]..[endMonth]).
+     * month when already there (clamped to [startMonth]..[endMonth]). While a
+     * programmatic scroll runs, steps on from its target, so quick repeated
+     * calls each move one month.
      */
     public suspend fun animateScrollToNextMonth() {
         animateScrollToMonth(relativeMonth(1))
@@ -220,9 +274,9 @@ public class CalendarState internal constructor(
         scrollToMonth(relativeMonth(-1))
     }
 
-    /** The month [offset] pages from the first visible one, clamped to `0 until monthCount`. */
+    /** The month [offset] pages from the running scroll's target or the first visible one, within the range. */
     private fun relativeMonth(offset: Int): YearMonth {
-        val page = listState.firstVisibleItemIndex / itemsPerMonth
+        val page = indexOf(runningScrollTarget ?: firstVisibleMonth) / itemsPerMonth
         return CalendarPages.monthAt(effectiveStartMonth, (page + offset).coerceIn(0, monthCount - 1))
     }
 
@@ -272,7 +326,7 @@ public class CalendarState internal constructor(
         return item.offset >= info.viewportStartOffset && item.offset + item.size <= info.viewportEndOffset
     }
 
-    private fun indexOf(month: YearMonth): Int =
+    internal fun indexOf(month: YearMonth): Int =
         CalendarPages.monthIndex(effectiveStartMonth, month).coerceIn(0, monthCount - 1) * itemsPerMonth
 
     private fun monthAtIndex(index: Int): YearMonth = CalendarPages.monthAt(effectiveStartMonth, index / itemsPerMonth)
@@ -308,6 +362,15 @@ public class CalendarState internal constructor(
                     )
                 },
             )
+    }
+}
+
+/** Tells [state] that the calling calendar shows it. */
+@Composable
+internal fun AttachedEffect(state: CalendarState) {
+    DisposableEffect(state) {
+        state.attach()
+        onDispose { state.detach() }
     }
 }
 

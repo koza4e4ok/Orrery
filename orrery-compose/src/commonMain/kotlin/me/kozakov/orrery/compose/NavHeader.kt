@@ -92,7 +92,8 @@ public fun CalendarNavHeader(
     },
 ) {
     val scope = rememberCoroutineScope()
-    val visibleMonth = state.firstVisibleMonth
+    // The target of a running scroll, so the title changes with the tap instead of when the page lands.
+    val visibleMonth = state.headerMonth
     val startBound = state.startMonth
     val endBound = state.endMonth
     val todayInRange = (startBound == null || today >= startBound) && (endBound == null || today <= endBound)
@@ -105,7 +106,7 @@ public fun CalendarNavHeader(
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(
             onClick = {
-                scope.launch { state.animateScrollToMonth(CalendarPages.monthAt(state.firstVisibleMonth, -1)) }
+                scope.launch { state.animateScrollToMonth(CalendarPages.monthAt(state.headerMonth, -1)) }
             },
             enabled = startBound == null || visibleMonth > startBound,
         ) {
@@ -158,7 +159,7 @@ public fun CalendarNavHeader(
         }
         IconButton(
             onClick = {
-                scope.launch { state.animateScrollToMonth(CalendarPages.monthAt(state.firstVisibleMonth, 1)) }
+                scope.launch { state.animateScrollToMonth(CalendarPages.monthAt(state.headerMonth, 1)) }
             },
             enabled = endBound == null || visibleMonth < endBound,
         ) {

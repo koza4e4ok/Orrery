@@ -1,10 +1,13 @@
 package me.kozakov.orrery.compose
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
@@ -16,6 +19,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 import me.kozakov.orrery.core.OutDateStyle
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -81,5 +85,38 @@ class CalendarStateTest {
         rule.waitForIdle()
         assertEquals(YearMonth(2026, 7), state.firstVisibleMonth)
         assertEquals(24, state.monthCount)
+    }
+
+    @Test
+    fun scrollStartedBeforeASubcomposedCalendarAppearsStillAnimates() {
+        var animated = false
+        rule.setContent {
+            state = rememberCalendarState(firstVisibleMonth = YearMonth(2026, 7))
+            LaunchedEffect(Unit) {
+                snapshotFlow { state.listState.firstVisibleItemScrollOffset }.collect { if (it > 0) animated = true }
+            }
+            LaunchedEffect(Unit) { state.animateScrollToMonth(YearMonth(2026, 8)) }
+            BoxWithConstraints { HorizontalCalendar(state = state) { Box(Modifier.size(40.dp)) } }
+        }
+        rule.waitForIdle()
+        assertEquals(YearMonth(2026, 8), state.firstVisibleMonth)
+        assertTrue("the scroll must animate, not jump", animated)
+    }
+
+    @Test
+    fun scrollingWithoutACalendarOnScreenFinishes() {
+        var finished = false
+        rule.setContent {
+            scope = rememberCoroutineScope()
+            state = rememberCalendarState(firstVisibleMonth = YearMonth(2026, 7))
+        }
+        scope.launch {
+            state.scrollToMonth(YearMonth(2027, 3))
+            state.animateScrollToNextMonth()
+            finished = true
+        }
+        rule.waitForIdle()
+        assertTrue("the scroll must not wait for a layout", finished)
+        assertEquals(YearMonth(2027, 4), state.firstVisibleMonth)
     }
 }

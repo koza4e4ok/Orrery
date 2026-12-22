@@ -172,7 +172,8 @@ internal fun TripsScreen() {
             endMonth = CalendarPages.monthAt(startMonth, 5),
         )
 
-    val range = selection.selection.range
+    // A drag starts as a one-day range, which is not a stay yet.
+    val range = selection.selection.range?.takeIf { it.start < it.endInclusive }
     val activeDate = selection.selection.rangeStart ?: today
     val heroSubtitle =
         if (range != null) {
@@ -205,9 +206,9 @@ internal fun TripsScreen() {
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
             TripSummaryBar(
-                range = selection.selection.range,
+                range = range,
                 onConfirm = {
-                    selection.selection.range?.let { selectedRange ->
+                    range?.let { selectedRange ->
                         val nights = selectedRange.start.daysUntil(selectedRange.endInclusive)
                         scope.launch {
                             snackbar.showSnackbar(

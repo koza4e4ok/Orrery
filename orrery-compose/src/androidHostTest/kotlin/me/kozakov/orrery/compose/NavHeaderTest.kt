@@ -151,4 +151,23 @@ class NavHeaderTest {
         )
         rule.onNodeWithText("Back to now").assertIsDisplayed()
     }
+
+    @Test
+    fun titleChangesWithTheTapAndASecondTapMovesOnAnotherMonth() {
+        val state = content(firstVisible = YearMonth(2026, 7))
+        rule.waitForIdle()
+        rule.mainClock.autoAdvance = false
+        rule.onNodeWithContentDescription("Next month").performClick()
+        repeat(3) { rule.mainClock.advanceTimeByFrame() }
+        assertEquals("setup: the page must still be moving", YearMonth(2026, 7), state().firstVisibleMonth)
+        // Unmerged: the outgoing title is still fading out next to the new one.
+        rule.onNodeWithText("2026-08", useUnmergedTree = true).assertExists()
+
+        rule.onNodeWithContentDescription("Next month").performClick()
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+        assertEquals(YearMonth(2026, 9), state().firstVisibleMonth)
+        rule.onNodeWithText("2026-09", useUnmergedTree = true).assertExists()
+        rule.onNodeWithText("2026-08", useUnmergedTree = true).assertDoesNotExist()
+    }
 }

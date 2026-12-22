@@ -1,6 +1,10 @@
 package me.kozakov.orrery.compose
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHasNoClickAction
@@ -139,5 +143,36 @@ class HeatmapCalendarTest {
         val expected = rule.runOnIdle { state.firstVisibleWeekStart }
         restorationTester.emulateSavedInstanceStateRestore()
         rule.runOnIdle { assertEquals(expected, state.firstVisibleWeekStart) }
+    }
+
+    @Test
+    fun summaryFollowsTheDataAndIsKeptOnOtherRecompositions() {
+        var active by mutableStateOf(false)
+        var showLegend by mutableStateOf(true)
+        var walks = 0
+        // Only the summary asks for the range start: its cell is scrolled out of view.
+        val data: (LocalDate) -> Float? = { date ->
+            if (date == start) walks++
+            if (active) 1f else null
+        }
+        rule.setContent {
+            MaterialTheme {
+                HeatmapCalendar(
+                    intensity = data,
+                    state = rememberHeatmapCalendarState(startDate = start, endDate = end),
+                    showLegend = showLegend,
+                    summary = { Text("active: ${it.activeDays}") },
+                )
+            }
+        }
+        rule.onNodeWithText("active: 0").assertExists()
+        active = true
+        rule.waitForIdle()
+        rule.onNodeWithText("active: 365").assertExists()
+
+        val before = walks
+        showLegend = false
+        rule.waitForIdle()
+        assertEquals(before, walks)
     }
 }

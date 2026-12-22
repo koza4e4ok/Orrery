@@ -166,6 +166,8 @@ internal fun AgendaTab(
 ) {
     val selectedDay = ui.agendaSelection.selection.single ?: ui.today
     LaunchedEffect(selectedDay) {
+        if (ui.agendaSyncedDay == selectedDay) return@LaunchedEffect
+        ui.agendaSyncedDay = selectedDay
         // The week strip is the row the calendar collapses into, so it follows the selection;
         // otherwise picking Dec 17 and collapsing showed the week of Dec 20.
         ui.agendaWeekState.scrollToDate(selectedDay)

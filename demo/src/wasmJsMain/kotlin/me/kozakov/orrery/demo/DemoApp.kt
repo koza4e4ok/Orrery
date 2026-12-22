@@ -139,6 +139,8 @@ internal class DemoUiState(
     var events: List<CalendarEvent<Nothing>> by mutableStateOf(initialEvents)
     var tab: DemoTab by mutableStateOf(DemoTab.Month)
     var selectedDay: LocalDate by mutableStateOf(today)
+    /** The day the Agenda tab last scrolled to, so that coming back to the tab keeps the paging. */
+    var agendaSyncedDay: LocalDate? by mutableStateOf(null)
     var weekMode: Boolean by mutableStateOf(false)
     var stackedOverlap: Boolean by mutableStateOf(false)
     var editing: Boolean by mutableStateOf(false)

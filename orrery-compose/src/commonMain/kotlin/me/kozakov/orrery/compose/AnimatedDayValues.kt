@@ -28,7 +28,8 @@ public fun rememberAnimatedDayValues(
         (animatables.keys - values.keys).forEach { animatables.remove(it) }
         values.forEach { (date, target) ->
             val animatable = animatables.getOrPut(date) { Animatable(0f) }
-            if (animatable.targetValue != target) {
+            // Not targetValue: a new map cancels running animations, which keep their unreached target.
+            if (animatable.value != target) {
                 launch { animatable.animateTo(target, animationSpec) }
             }
         }

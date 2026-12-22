@@ -8,6 +8,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,5 +40,26 @@ class AnimatedDayValuesTest {
         values = mapOf(tue to 0.5f)
         rule.waitForIdle()
         assertNull(lookup(mon))
+    }
+
+    @Test
+    fun valueStillReachesItsTargetWhenAnotherDayChangesMidway() {
+        lateinit var lookup: (LocalDate) -> Float?
+        var values by mutableStateOf(mapOf(mon to 0f, tue to 0f))
+        rule.setContent { lookup = rememberAnimatedDayValues(values) }
+        rule.waitForIdle()
+        rule.mainClock.autoAdvance = false
+        rule.runOnIdle { values = mapOf(mon to 1f, tue to 1f) }
+        rule.waitForIdle()
+        rule.mainClock.advanceTimeBy(150)
+        rule.waitForIdle()
+        val midway = lookup(tue)!!
+        assertTrue("setup: tue must be midway but is $midway", midway > 0f && midway < 1f)
+        rule.runOnIdle { values = mapOf(mon to 0.5f, tue to 1f) }
+        rule.waitForIdle()
+        rule.mainClock.advanceTimeBy(5_000)
+        rule.waitForIdle()
+        assertEquals(0.5f, lookup(mon)!!, 0.001f)
+        assertEquals(1f, lookup(tue)!!, 0.001f)
     }
 }

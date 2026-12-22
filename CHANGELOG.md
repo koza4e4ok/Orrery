@@ -17,7 +17,7 @@
 - `CollapsibleCalendarScaffold` settles on the nearest anchor once nested scrolling stops
   without a fling (mouse wheels and trackpads on desktop and web, or a content fling that
   runs into the calendar) instead of staying between two rows, and a new scroll cancels a
-  running settle instead of fighting it.
+  running settle instead of fighting it. An `expand()` or `collapse()` called in between wins.
 - `OrreryDatePickerDialog` fades between its calendar and the month picker instead of
   switching, and the dialog height follows.
 - `CollapsibleCalendarScaffold`: paging the expanded month away and back returns to the week
@@ -27,6 +27,8 @@
 
 ### Fixed
 
+- `CollapsibleCalendarScaffold` follows `visibleDaysOfWeek`: with hidden weekdays its week
+  header had too many columns and the morph counted rows the month does not show.
 - `CalendarNavHeader` names the month it is moving to as soon as an arrow is tapped, and quick
   repeated taps each move one month.
 - `HorizontalCalendar` no longer grows to a taller month that a button or programmatic scroll

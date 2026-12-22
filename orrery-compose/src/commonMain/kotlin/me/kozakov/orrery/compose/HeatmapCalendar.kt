@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -207,8 +208,12 @@ public fun HeatmapCalendar(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (summary != null) {
-                    val computed =
-                        heatmapSummary(state.startDate..state.endDate) { (intensity(it) ?: 0f) > 0f }
+                    // Walks the whole range, so only when the data changes, not on every recomposition.
+                    val computed by remember(state, intensity) {
+                        derivedStateOf {
+                            heatmapSummary(state.startDate..state.endDate) { (intensity(it) ?: 0f) > 0f }
+                        }
+                    }
                     summary(computed)
                 }
                 Spacer(Modifier.weight(1f))

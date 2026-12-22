@@ -18,6 +18,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -92,6 +93,7 @@ internal fun TripsTab(ui: DemoUiState) {
             minRangeDays = if (rules) MIN_STAY_DAYS else 1,
             maxRangeDays = if (rules) MAX_STAY_DAYS else null,
         )
+    SideEffect { TourHooks.trips = selection }
     val startMonth = YearMonth(today.year, today.month)
     val calendarState = rememberCalendarState(startMonth = startMonth, endMonth = CalendarPages.monthAt(startMonth, 5))
 

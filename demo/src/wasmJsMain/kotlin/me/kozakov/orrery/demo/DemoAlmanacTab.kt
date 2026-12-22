@@ -15,6 +15,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -103,6 +104,7 @@ internal fun AlmanacTab(
     val labels = remember(provider) { dayInfo + provider }
     val calendarState = rememberCalendarState(firstVisibleMonth = YearMonth(ui.today.year, ui.today.month))
     val selection = rememberCalendarSelectionState(mode = ui.almanacMode.mode)
+    SideEffect { TourHooks.almanac = selection }
     var activeDate by remember { mutableStateOf(ui.today) }
     var showJump by remember { mutableStateOf(false) }
     val fullScreen = ui.almanacStyle == AlmanacStyle.FullScreen

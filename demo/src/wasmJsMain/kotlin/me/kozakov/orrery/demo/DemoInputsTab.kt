@@ -17,6 +17,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -69,6 +70,7 @@ internal fun InputsTab(ui: DemoUiState) {
 private fun BirthDateCard(today: LocalDate) {
     // The state is the single source of truth: read value and validation from it.
     val birthDate = rememberOrreryDateFieldState(maxDate = today)
+    SideEffect { TourHooks.birthDate = birthDate }
     InputCard("Date of birth", "Locale pattern, not after today") {
         OrreryOutlinedDateField(
             state = birthDate,
@@ -109,6 +111,10 @@ private fun AppointmentCard(today: LocalDate) {
 private fun StayCard(today: LocalDate) {
     val checkIn = rememberOrreryDateFieldState(minDate = today)
     val checkOut = rememberOrreryDateFieldState(minDate = today)
+    SideEffect {
+        TourHooks.checkIn = checkIn
+        TourHooks.checkOut = checkOut
+    }
     var ownPicker by rememberSaveable { mutableStateOf(false) }
     val inValue = checkIn.value
     val outValue = checkOut.value

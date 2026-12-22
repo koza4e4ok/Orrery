@@ -84,7 +84,10 @@ class AnimatedMonthHeightTest {
             )
         }
         rule.waitForIdle()
-        val height = { rule.onRoot().fetchSemanticsNode().size.height }
+        val height = {
+            val root = rule.onRoot().fetchSemanticsNode()
+            root.size.height
+        }
         val before = height()
 
         rule.mainClock.autoAdvance = false

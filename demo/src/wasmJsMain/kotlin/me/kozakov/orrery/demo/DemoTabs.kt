@@ -335,7 +335,8 @@ internal fun StaysTab(ui: DemoUiState) {
 @Composable
 private fun StaySummary(ui: DemoUiState) {
     // A drag starts as a one-day range, which is not a stay yet.
-    val range = ui.staysSelection.selection.range?.takeIf { it.start < it.endInclusive }
+    val selection = ui.staysSelection.selection
+    val range = selection.range?.takeIf { it.start < it.endInclusive }
     val summary =
         if (range == null) {
             "Drag to pick check-in and check-out"

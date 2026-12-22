@@ -42,6 +42,25 @@ class DeviceCheck {
     @Test
     fun slowMotion() = walk("x5", 5)
 
+    /** Picks a day outside today's week, then collapses: the strip must show the picked day's week. */
+    @Test
+    fun pickedDayCollapse() {
+        prefix = "pick"
+        out.mkdirs()
+        val picked = By.desc(Pattern.compile(".*December 8, 2026.*"))
+        scenario("agenda_pick", "Agenda") {
+            val w = device.displayWidth
+            val h = device.displayHeight
+            tap(picked)
+            pause(1500)
+            shot("picked")
+            device.swipe(w / 2, h * 3 / 4, w / 2, h / 4, 60)
+            pause(1500)
+            shot("collapsed")
+        }
+        File(out, "pick_problems.txt").writeText(problems.joinToString("\n").ifEmpty { "none" })
+    }
+
     private fun walk(
         name: String,
         scale: Int,

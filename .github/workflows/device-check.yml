@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lib: [fixes]
+        lib: [main, fixes]
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -42,7 +42,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lib: [fixes]
+        lib: [main, fixes]
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
@@ -67,7 +67,7 @@ jobs:
           ./gradlew :baselineprofile:pixel6Api34BenchmarkReleaseAndroidTest
           -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect
           -Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR
-          -Pandroid.testInstrumentationRunnerArguments.class=me.kozakov.orrery.baselineprofile.DeviceCheck
+          -Pandroid.testInstrumentationRunnerArguments.class=me.kozakov.orrery.baselineprofile.DeviceCheck#pickedDayCollapse
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

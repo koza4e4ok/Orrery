@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 env:
-  FIXES: 48100180500ab03432e311376317e701046f23b0
+  FIXES: 796b3bd20df05cd7ba36efdca4e384ea1a33f692
 
 jobs:
   component:

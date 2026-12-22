@@ -707,7 +707,13 @@ private fun WeekCalendarContent(
     // Per page, since paging back to a page that is already laid out does not measure it again.
     val pageHeights = remember(state, visibleWeeksCount) { mutableStateMapOf<Int, Int>() }
     val targetHeightPx by remember(state, pageHeights) {
-        derivedStateOf { pageHeights[state.listState.firstVisibleItemIndex] ?: 0 }
+        derivedStateOf {
+            // While paging, the tallest page on screen, so that none is clipped.
+            val listState = state.listState
+            val first = listState.firstVisibleItemIndex
+            val pages = (if (listState.isScrollInProgress) listState.visibleIndexSpan() else null) ?: first..first
+            pages.maxOf { pageHeights[it] ?: 0 }
+        }
     }
     val animatedHeight = remember(state) { Animatable(Float.NaN) }
     LaunchedEffect(targetHeightPx, animateHeight) {

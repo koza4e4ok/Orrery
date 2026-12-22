@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
@@ -137,6 +138,26 @@ class WeekCalendarTest {
                 .date,
         )
         rule.onNodeWithTag("week").assertHeightIsEqualTo(120.dp)
+    }
+
+    @Test
+    fun aTallWeekKeepsItsHeightWhileDraggedTowardAShorterOne() {
+        setWithTallSecondWeek()
+        scope.launch { state.scrollToNextWeek() }
+        rule.waitForIdle()
+        rule.onNodeWithTag("week").performTouchInput {
+            down(center)
+            moveBy(Offset(viewConfiguration.touchSlop + 20f, 0f))
+        }
+        rule.waitForIdle()
+        assertEquals(
+            LocalDate(2026, 7, 6),
+            state.firstVisibleWeek.days
+                .first()
+                .date,
+        )
+        rule.onNodeWithTag("week").assertHeightIsEqualTo(120.dp)
+        rule.onNodeWithTag("week").performTouchInput { up() }
     }
 
     @Test

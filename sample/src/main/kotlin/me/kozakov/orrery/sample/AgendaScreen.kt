@@ -109,9 +109,9 @@ private val ZoomedHourHeight = 104.dp
 
 /**
  * Personal agenda: a collapsible calendar (Month / TwoWeeks / Week stops, direct drag and a
- * grab handle) with event dots, count badges and a synchronized [Agenda]; a month grid with
- * multi-day [WeekEventBanners]; or the same events in a [DaySchedule] / [WeekSchedule] time
- * grid limited to working hours, with side-by-side or stacked overlapping events, page
+ * grab handle) with event dots, count badges, a Mon–Fri filter and a synchronized [Agenda];
+ * a month grid with multi-day [WeekEventBanners]; or the same events in a [DaySchedule] /
+ * [WeekSchedule] time grid limited to working hours, with side-by-side or stacked overlapping events, page
  * chevrons, an animated zoom and an Edit mode that creates, moves and resizes events by drag.
  */
 @Composable
@@ -122,6 +122,7 @@ internal fun AgendaScreen() {
     var stackedOverlap by rememberSaveable { mutableStateOf(false) }
     var zoomed by rememberSaveable { mutableStateOf(false) }
     var editing by rememberSaveable { mutableStateOf(false) }
+    var workWeekOnly by rememberSaveable { mutableStateOf(false) }
     var now by remember { mutableStateOf(systemTimeOfDay()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -137,6 +138,12 @@ internal fun AgendaScreen() {
             startDate = LocalDate(today.year - 1, 1, 1),
             endDate = LocalDate(today.year + 1, 12, 31),
         )
+    // The Month grid shares calendarState, so the filter applies only while the agenda is shown.
+    LaunchedEffect(workWeekOnly, mode) {
+        val days = if (workWeekOnly && mode == AgendaMode.List) WORK_WEEK else ALL_DAYS
+        calendarState.visibleDaysOfWeek = days
+        weekState.visibleDaysOfWeek = days
+    }
     val yearState = rememberYearCalendarState(firstVisibleYear = today.year)
     val agendaState =
         rememberAgendaState(
@@ -266,6 +273,13 @@ internal fun AgendaScreen() {
                         mode = option
                     },
                     label = { Text(option.label) },
+                )
+            }
+            if (!showYearOverview && mode == AgendaMode.List) {
+                FilterChip(
+                    selected = workWeekOnly,
+                    onClick = { workWeekOnly = !workWeekOnly },
+                    label = { Text("Mon–Fri") },
                 )
             }
         }

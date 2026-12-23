@@ -66,7 +66,7 @@ android {
 }
 
 dependencies {
-    implementation("me.kozakov.orrery:orrery-views:1.1.0")
+    implementation("me.kozakov.orrery:orrery-views:1.1.1")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }
 ```

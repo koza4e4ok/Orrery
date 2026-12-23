@@ -159,11 +159,11 @@ The library ships these artifacts on **Maven Central** under the group
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("me.kozakov.orrery:orrery-compose:1.1.0")
+    implementation("me.kozakov.orrery:orrery-compose:1.1.1")
     // Optional DayInfoProvider modules:
-    implementation("me.kozakov.orrery:orrery-lunar:1.1.0")
-    implementation("me.kozakov.orrery:orrery-calendars:1.1.0")
-    implementation("me.kozakov.orrery:orrery-holidays:1.1.0")
+    implementation("me.kozakov.orrery:orrery-lunar:1.1.1")
+    implementation("me.kozakov.orrery:orrery-calendars:1.1.1")
+    implementation("me.kozakov.orrery:orrery-holidays:1.1.1")
 }
 ```
 
@@ -173,7 +173,7 @@ of `orrery-compose`; it brings `orrery-compose` and the Compose runtime with it:
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("me.kozakov.orrery:orrery-views:1.1.0")
+    implementation("me.kozakov.orrery:orrery-views:1.1.1")
 }
 ```
 
@@ -182,7 +182,7 @@ Using a [version catalog](https://docs.gradle.org/current/userguide/version_cata
 
 ```toml
 [versions]
-orrery = "1.1.0"
+orrery = "1.1.1"
 
 [libraries]
 orrery-compose   = { module = "me.kozakov.orrery:orrery-compose",   version.ref = "orrery" }
@@ -254,7 +254,7 @@ release, so API changes are always deliberate.
 
 | Orrery | Kotlin | Compose Multiplatform | Compose BOM (Android) | kotlinx-datetime | Android `compileSdk` |
 | --- | --- | --- | --- | --- | --- |
-| 1.1.0 | 2.5.0 | 1.13.0 | 2026.12.00 | 0.8.0 | 37.1 |
+| 1.1.0, 1.1.1 | 2.5.0 | 1.13.0 | 2026.12.00 | 0.8.0 | 37.1 |
 | 1.0.0-rc.1, 1.0.0 | 2.4.21 | 1.12.2 | 2026.11.01 | 0.8.0 | 37.1 |
 | 0.7.0 – 0.9.2 | 2.4.21 | 1.12.2 | 2026.09.00 | 0.8.0 | 37 |
 | 0.6.0 | 2.4.0 | 1.11.1 | 2026.06.01 | 0.8.0 | 36 |
@@ -272,7 +272,7 @@ These are the versions each release was built against. From 1.0.0-rc.1, Android 
 > From 1.0, [API-STABILITY.md](docs/API-STABILITY.md) describes what is stable and how CI
 > keeps it compatible.
 
-> **Snapshots:** development builds are published as `1.1.1-SNAPSHOT` to the Central
+> **Snapshots:** development builds are published as `1.1.2-SNAPSHOT` to the Central
 > snapshots repository. To use them, add
 > `maven("https://central.sonatype.com/repository/maven-snapshots/")` to your repositories
 > and depend on the `-SNAPSHOT` version.

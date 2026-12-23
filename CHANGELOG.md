@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-23
+
 ### Changed
 
 - `CollapsibleCalendarScaffold` collapses and expands more smoothly. Settles now spring the
@@ -1067,7 +1069,8 @@ maxVisibleLanes = 3)` in `orrery-core` packs the events overlapping a week row
   is replaced by `decorators: List<DayDecorator>`. Migrate
   `decorator = { day -> ... }` to `decorators = listOf(DayDecorator { day -> ... })`.
 
-[Unreleased]: https://github.com/koza4e4ok/Orrery/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/koza4e4ok/Orrery/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/koza4e4ok/Orrery/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/koza4e4ok/Orrery/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/koza4e4ok/Orrery/compare/v1.0.0-rc.1...v1.0.0
 [1.0.0-rc.1]: https://github.com/koza4e4ok/Orrery/compare/v0.9.2...v1.0.0-rc.1

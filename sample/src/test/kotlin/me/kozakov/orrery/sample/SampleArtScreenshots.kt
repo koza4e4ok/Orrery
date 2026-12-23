@@ -302,7 +302,8 @@ class SampleArtScreenshots {
 
     @Test
     fun scheduleDayStacked() {
-        selectInMonth(busiestDay())
+        // Wednesdays have the standup and the PR review that overlap.
+        selectInMonth(busiestWednesday())
         chip("Day")
         chip("Stacked overlap")
         shot("schedule_week_stacked")
@@ -371,7 +372,18 @@ class SampleArtScreenshots {
         date: LocalDate,
     ) = attempt("type $tag") {
         val field = rule.onNode(hasTestTag(tag))
-        field.performScrollTo()
+        val scroller =
+            rule.onNode(
+                SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange) and
+                    hasAnyDescendant(hasTestTag(tag)),
+            )
+        val node = field.fetchSemanticsNode()
+        val hidden =
+            node.positionInRoot.y + node.size.height + px(56) - scroller.fetchSemanticsNode().boundsInRoot.bottom
+        if (hidden > 0f) {
+            scroller.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, hidden) }
+            settle()
+        }
         field.performClick()
         settle(320)
         field.performTextInput("%02d%02d%04d".format(date.month.number, date.day, date.year))

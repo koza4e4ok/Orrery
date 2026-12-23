@@ -29,9 +29,9 @@ jobs:
           mkdir -p demo/src/desktopMain/kotlin/me/kozakov/orrery/demo
           cp demo/recording/desktopMain/*.kt demo/src/desktopMain/kotlin/me/kozakov/orrery/demo/
       - name: Install Xvfb and ffmpeg
-        run: sudo apt-get update -q && sudo apt-get install -yq xvfb ffmpeg libgl1-mesa-dri
+        run: sudo apt-get update -q && sudo apt-get install -yq xvfb ffmpeg libgl1-mesa-dri fonts-noto-cjk
       - name: Build desktop and web demos
-        run: ./gradlew :demo:desktopMainClasses :demo:wasmJsBrowserDistribution
+        run: ./gradlew :demo:desktopMainClasses
       - name: Record desktop (features)
         timeout-minutes: 12
         run: |
@@ -42,26 +42,6 @@ jobs:
             ffmpeg -nostdin -y -loglevel error -f x11grab -draw_mouse 0 -video_size 800x1640 -framerate 30 -i :99 -pix_fmt yuv420p
           pkill -f DesktopMainKt || true
           pkill Xvfb || true
-      - name: Serve the web demo
-        run: |
-          dist=demo/build/dist/wasmJs/productionExecutable
-          ls -l "$dist"
-          (cd "$dist" && python3 -m http.server 8080 > /dev/null 2>&1 &)
-          which google-chrome
-      # Chrome's GPU process fails under Xvfb and SwiftShader cannot compile Skia's shaders,
-      # so the web demo is recorded on ANGLE's desktop-GL backend (Mesa llvmpipe), as in #99.
-      - name: Record web (Chrome, ANGLE GL)
-        timeout-minutes: 12
-        run: |
-          # Chrome will not open a window narrower than ~500 DIP, so the viewport is 500x1025 DIP at 1.6x.
-          Xvfb :97 -screen 0 800x1640x24 +extension GLX &
-          sleep 3
-          DISPLAY=:97 google-chrome --no-sandbox --no-first-run --no-default-browser-check \
-            --user-data-dir=/tmp/chrome --kiosk --window-position=0,0 --window-size=500,1025 --force-device-scale-factor=1.6 \
-            --use-gl=angle --use-angle=gl --ignore-gpu-blocklist --enable-logging=stderr --v=0 \
-            http://localhost:8080/ > web-chrome.log 2>&1 &
-          demo/record.sh web-chrome.log web-chrome.mp4 \
-            ffmpeg -nostdin -y -loglevel error -f x11grab -draw_mouse 0 -video_size 800x1640 -framerate 30 -i :97 -pix_fmt yuv420p
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -84,7 +64,7 @@ jobs:
       - name: Record the sample tour and screenshots (Robolectric)
         run: |
           timeout 1200 ./gradlew :sample:testDebugUnitTest --tests '*SampleTourRecorder*' -i > android.log 2>&1 || true
-          timeout 4800 ./gradlew :sample:testDebugUnitTest --tests '*SampleArtScreenshots*' -i > android-shots.log 2>&1 || true
+          timeout 4800 ./gradlew :sample:testDebugUnitTest --tests '*SampleArtScreenshots.inputFields' --tests '*SampleArtScreenshots.scheduleDayStacked' -i > android-shots.log 2>&1 || true
           grep -E 'TOUR:|SHOT:|A11Y|BUILD|FAILED|Exception' android.log android-shots.log | head -200
       - name: Frames to video
         run: |
@@ -107,61 +87,8 @@ jobs:
           name: art-screens
           path: sample/build/art-screens/
 
-  ios:
-    runs-on: macos-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: 17
-      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-      - name: Move the demo UI to commonMain (temporary)
-        run: |
-          mkdir -p demo/src/commonMain/kotlin/me/kozakov/orrery/demo
-          mv demo/src/wasmJsMain/kotlin/me/kozakov/orrery/demo/Demo*.kt demo/src/commonMain/kotlin/me/kozakov/orrery/demo/
-          mkdir -p demo/src/iosMain/kotlin/me/kozakov/orrery/demo
-          cp demo/recording/iosMain/*.kt demo/src/iosMain/kotlin/me/kozakov/orrery/demo/
-      - name: Build the demo framework
-        run: ./gradlew :demo:linkReleaseFrameworkIosSimulatorArm64
-      - name: Build the demo app
-        run: |
-          fw=demo/build/bin/iosSimulatorArm64/releaseFramework
-          app=build/OrreryDemoApp.app
-          mkdir -p "$app/Frameworks"
-          cp demo/ios/Info.plist "$app/"
-          cp -R "$fw/OrreryDemo.framework" "$app/Frameworks/"
-          xcrun -sdk iphonesimulator swiftc -target arm64-apple-ios16.0-simulator \
-            -F "$fw" -framework OrreryDemo \
-            -Xlinker -rpath -Xlinker @executable_path/Frameworks \
-            demo/ios/main.swift -o "$app/OrreryDemoApp"
-          codesign --force --sign - "$app/Frameworks/OrreryDemo.framework"
-          codesign --force --sign - "$app"
-      - name: Boot a simulator
-        run: |
-          udid=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | test("^iPhone [0-9]+( Pro)?$"))] | last | .udid')
-          echo "UDID=$udid" >> "$GITHUB_ENV"
-          xcrun simctl boot "$udid"
-          xcrun simctl bootstatus "$udid" -b
-          xcrun simctl status_bar "$udid" override --time 9:41 --dataNetwork wifi --wifiBars 3 --cellularBars 4 --batteryState charged --batteryLevel 100
-          xcrun simctl install "$udid" build/OrreryDemoApp.app
-      - name: Record iOS
-        timeout-minutes: 12
-        run: |
-          xcrun simctl launch --console-pty "$UDID" me.kozakov.orrery.demo > ios.log 2>&1 &
-          demo/record.sh ios.log ios.mov xcrun simctl io "$UDID" recordVideo --codec=h264 --force
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: ios-video
-          path: |
-            ios.mov
-            ios.log
-            ios.mov.loop
-
   gifs:
-    needs: [linux, ios, android]
+    needs: [linux, android]
     if: always()
     runs-on: ubuntu-latest
     steps:

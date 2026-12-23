@@ -2,8 +2,12 @@ package me.kozakov.orrery.sample
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.ScrollAxisRange
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -11,7 +15,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
@@ -67,11 +71,42 @@ class SampleTourRecorder {
 
     private fun tab(label: String) = attempt("tab $label") { rule.onNode(hasText(label) and isTab).performClick() }
 
+    /**
+     * Scrolls the innermost scroller on [axis] until [target] is fully inside it. performScrollTo
+     * needs autoAdvance, and a tap on a chip past the screen edge hits nothing without failing.
+     */
+    private fun reveal(
+        target: SemanticsMatcher,
+        axis: SemanticsPropertyKey<ScrollAxisRange>,
+        marginDp: Int = 16,
+    ) {
+        val horizontal = axis == SemanticsProperties.HorizontalScrollAxisRange
+        val scrollers = rule.onAllNodes(SemanticsMatcher.keyIsDefined(axis) and hasAnyDescendant(target))
+        val boxes = scrollers.fetchSemanticsNodes().map { it.boundsInRoot }
+        val index = boxes.indices.minByOrNull { boxes[it].width * boxes[it].height } ?: return
+        val node = rule.onAllNodes(target).onFirst().fetchSemanticsNode()
+        val start = if (horizontal) node.positionInRoot.x else node.positionInRoot.y
+        val end = start + if (horizontal) node.size.width else node.size.height
+        val boxStart = if (horizontal) boxes[index].left else boxes[index].top
+        val boxEnd = if (horizontal) boxes[index].right else boxes[index].bottom
+        val margin = px(marginDp)
+        val delta =
+            when {
+                end + margin > boxEnd -> end + margin - boxEnd
+                start - margin < boxStart -> start - margin - boxStart
+                else -> return
+            }
+        scrollers[index].performSemanticsAction(SemanticsActions.ScrollBy) {
+            if (horizontal) it(delta, 0f) else it(0f, delta)
+        }
+        hold(400)
+    }
+
     private fun chip(label: String) =
         attempt("chip $label") {
-            val node = rule.onAllNodes(hasText(label) and hasClickAction() and !isTab).onFirst()
-            runCatching { node.performScrollTo() }
-            node.performClick()
+            val target = hasText(label) and hasClickAction() and !isTab
+            reveal(target, SemanticsProperties.HorizontalScrollAxisRange)
+            rule.onAllNodes(target).onFirst().performSemanticsAction(SemanticsActions.OnClick)
         }
 
     /** Types [date] digit by digit into the masked field tagged [tag] (US pattern, MM/dd/yyyy). */
@@ -80,7 +115,7 @@ class SampleTourRecorder {
         date: LocalDate,
     ) = attempt("type $tag") {
         val field = rule.onNode(hasTestTag(tag))
-        field.performScrollTo()
+        reveal(hasTestTag(tag), SemanticsProperties.VerticalScrollAxisRange, marginDp = 48)
         field.performClick()
         hold(160)
         "%02d%02d%04d".format(date.month.number, date.day, date.year).forEach {

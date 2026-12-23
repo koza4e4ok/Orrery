@@ -35,7 +35,8 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -233,8 +234,10 @@ internal fun AgendaScreen() {
     val lunarSubtitle = remember(selectedDay) { lunarProvider.info(selectedDay)?.label ?: "Schedule" }
 
     // Short windows (landscape phones) drop the big date header so the time grid keeps its room.
-    val compactHeight = LocalConfiguration.current.screenHeightDp < COMPACT_HEIGHT_DP
-    val weekDays = if (LocalConfiguration.current.screenWidthDp < COMPACT_WIDTH_DP) COMPACT_WEEK_DAYS else 7
+    val window = LocalWindowInfo.current.containerSize
+    val density = LocalDensity.current.density
+    val compactHeight = window.height / density < COMPACT_HEIGHT_DP
+    val weekDays = if (window.width / density < COMPACT_WIDTH_DP) COMPACT_WEEK_DAYS else 7
     Column(Modifier.fillMaxSize()) {
         if (!compactHeight) {
             SampleHeroHeader(

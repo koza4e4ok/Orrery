@@ -49,10 +49,10 @@ class YearMonthTransitionHostTest {
             scope = rememberCoroutineScope()
             TestTransitionHost(
                 state,
-                policy,
-                Modifier.fillMaxWidth(widthFraction).fillMaxHeight().testTag(HOST),
-                onYearCell,
-                onMonthLayer,
+                reducedMotionPolicy = policy,
+                modifier = Modifier.fillMaxWidth(widthFraction).fillMaxHeight().testTag(HOST),
+                onYearCell = onYearCell,
+                onMonthLayer = onMonthLayer,
             )
         }
     }
@@ -196,7 +196,7 @@ class YearMonthTransitionHostTest {
         rule.setContent {
             state = rememberYearMonthTransitionState(initialMonth = July2026)
             scope = rememberCoroutineScope()
-            TestTransitionHost(state, ReducedMotionPolicy.Always)
+            TestTransitionHost(state, reducedMotionPolicy = ReducedMotionPolicy.Always)
             SideEffect { frames += state.progress }
         }
         rule.mainClock.autoAdvance = false

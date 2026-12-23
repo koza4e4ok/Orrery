@@ -32,6 +32,8 @@
   web versions. In Arabic, for example, they mixed two digit styles (#220).
 - README and the 0.9 to 1.0 migration guide: Android apps with `minSdk` 24 or 25 need core
   library desugaring, or they crash on those versions (#222).
+- Widget guide: a minified app with `glance-appwidget:1.2.0` crashes at start; the guide now has
+  two ways to fix it (#223).
 - `CollapsibleCalendarScaffold` follows `visibleDaysOfWeek`: with hidden weekdays its week
   header had too many columns and the morph counted rows the month does not show.
 - `CalendarNavHeader` names the month it is moving to as soon as an arrow is tapped, and quick

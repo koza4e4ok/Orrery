@@ -2,7 +2,10 @@
 
 ## [Unreleased]
 
-## [1.1.1] - 2026-12-23
+## [1.1.1] - 2027-01-01
+
+The first 1.1 release on Maven Central. 1.1.0 was tagged but never published there, so 1.1.1
+also includes everything listed under 1.1.0 below.
 
 ### Changed
 
@@ -45,6 +48,8 @@
 - `HeatmapCalendar` computes its summary only when the data changes.
 
 ## [1.1.0] - 2026-12-18
+
+Tagged on GitHub only, never published to Maven Central. Use 1.1.1 instead.
 
 ### Added
 

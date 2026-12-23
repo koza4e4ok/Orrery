@@ -158,7 +158,7 @@ The library ships these artifacts on **Maven Central** under the group
 | `me.kozakov.orrery:orrery-calendars` | Hijri (Umm al-Qura, tabular) and Persian calendars as DayInfoProviders |
 | `me.kozakov.orrery:orrery-holidays` | Rule-based public holidays for US, GB, DE and UA as a DayInfoProvider |
 | `me.kozakov.orrery:orrery-widget` | **Experimental (`@ExperimentalOrreryApi`, #89).** Headless calendar snapshots for app widgets and share images |
-| `me.kozakov.orrery:orrery-views` | From 1.1.0, Android only. `OrreryCalendarView`: the month calendar as an Android View for XML layouts and Java ([guide](docs/migration/from-calendarview-views.md)) |
+| `me.kozakov.orrery:orrery-views` | From 1.1.1, Android only. `OrreryCalendarView`: the month calendar as an Android View for XML layouts and Java ([guide](docs/migration/from-calendarview-views.md)) |
 
 > **Multiplatform:** `orrery-compose` also publishes Desktop (JVM), iOS
 > and Web (`wasmJs`) variants. In a Kotlin Multiplatform project, add it to
@@ -178,7 +178,7 @@ dependencies {
 }
 ```
 
-An Android app built with Views and XML layouts uses `orrery-views` (from 1.1.0) instead
+An Android app built with Views and XML layouts uses `orrery-views` (from 1.1.1) instead
 of `orrery-compose`; it brings `orrery-compose` and the Compose runtime with it:
 
 ```kotlin
@@ -265,7 +265,7 @@ release, so API changes are always deliberate.
 
 | Orrery | Kotlin | Compose Multiplatform | Compose BOM (Android) | kotlinx-datetime | Android `compileSdk` |
 | --- | --- | --- | --- | --- | --- |
-| 1.1.0, 1.1.1 | 2.5.0 | 1.13.0 | 2026.12.00 | 0.8.0 | 37.1 |
+| 1.1.0 (not on Maven Central), 1.1.1 | 2.5.0 | 1.13.0 | 2026.12.00 | 0.8.0 | 37.1 |
 | 1.0.0-rc.1, 1.0.0 | 2.4.21 | 1.12.2 | 2026.11.01 | 0.8.0 | 37.1 |
 | 0.7.0 – 0.9.2 | 2.4.21 | 1.12.2 | 2026.09.00 | 0.8.0 | 37 |
 | 0.6.0 | 2.4.0 | 1.11.1 | 2026.06.01 | 0.8.0 | 36 |

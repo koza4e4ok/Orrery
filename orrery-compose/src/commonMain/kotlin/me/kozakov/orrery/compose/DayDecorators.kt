@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -622,6 +623,9 @@ public object DayDecorators {
      * <= 0 draw nothing; counts above [maxCount] render as "[maxCount]+".
      * Draws over the day content.
      *
+     * The bubble does not grow with a system font size above 100 %, so it
+     * leaves the larger day number readable.
+     *
      * In [DefaultDay], the bubble on a selected day gets a 1 dp outline in
      * [selectedOutlineColor] (null uses the cell's selected content color)
      * that separates it from the selection fill it overlaps.
@@ -649,10 +653,12 @@ public object DayDecorators {
                 val value = count(day.date)
                 if (value <= 0) return
                 val text = if (value > maxCount) "$maxCount+" else value.toString()
-                val layout = textMeasurer.measure(text, textStyle)
+                val textDensity = Density(density, fontScale.coerceAtMost(1f))
+                val layout = textMeasurer.measure(text, textStyle, density = textDensity)
                 val bubbleHeight = layout.size.height + 2.dp.toPx()
                 val bubbleWidth = maxOf(bubbleHeight, layout.size.width + 8.dp.toPx())
-                val inset = 2.dp.toPx()
+                // Closer to the corner as the day number grows.
+                val inset = 2.dp.toPx() / fontScale.coerceAtLeast(1f)
                 val left =
                     if (layoutDirection == LayoutDirection.Rtl) {
                         inset

@@ -41,6 +41,7 @@
 - Drag selection updates the current `dragSelection` after it is replaced by another state.
 - `VerticalCalendar` no longer shows another month for a frame when sticky headers are toggled.
 - `HeatmapCalendar` computes its summary only when the data changes.
+- `DayDecorators.badge` no longer grows with a large system font until it covers the day number (#227).
 
 ## [1.1.0] - 2026-12-18
 

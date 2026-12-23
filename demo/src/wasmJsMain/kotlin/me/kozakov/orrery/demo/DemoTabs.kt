@@ -159,7 +159,7 @@ private val BannerDayDescription =
         year()
     }
 
-/** A Month / TwoWeeks / Week collapsible calendar with a drag handle over the agenda. */
+/** A Month / TwoWeeks / Week collapsible calendar with a drag handle and a Mon–Fri filter over the agenda. */
 @Composable
 internal fun AgendaTab(
     ui: DemoUiState,
@@ -184,27 +184,36 @@ internal fun AgendaTab(
             DayDecorators.eventDotsForEvents(eventsByDate = eventsOn),
             DayDecorators.badge { date -> eventsOn(date).size },
         )
-    CollapsibleCalendarScaffold(
-        calendarState = ui.agendaMonthState,
-        weekState = ui.agendaWeekState,
-        state = ui.collapsible,
-        enableDirectDrag = true,
-        dragHandle = { CalendarDefaults.CollapsibleDragHandle() },
-        dayContent = { day ->
-            DefaultDay(
-                day = day,
-                selectionState = ui.agendaSelection,
-                today = ui.today,
-                decorators = decorators,
-            )
-        },
-    ) {
-        Agenda(
-            events = eventsOn,
-            state = ui.agendaState,
-            today = ui.today,
-            modifier = Modifier.fillMaxSize(),
+    Column(Modifier.fillMaxSize()) {
+        FilterChip(
+            selected = ui.workWeekOnly,
+            onClick = { ui.workWeekOnly = !ui.workWeekOnly },
+            label = { Text("Mon-Fri") },
+            modifier = Modifier.align(Alignment.End).padding(horizontal = 12.dp),
         )
+        CollapsibleCalendarScaffold(
+            calendarState = ui.agendaMonthState,
+            weekState = ui.agendaWeekState,
+            state = ui.collapsible,
+            enableDirectDrag = true,
+            modifier = Modifier.weight(1f),
+            dragHandle = { CalendarDefaults.CollapsibleDragHandle() },
+            dayContent = { day ->
+                DefaultDay(
+                    day = day,
+                    selectionState = ui.agendaSelection,
+                    today = ui.today,
+                    decorators = decorators,
+                )
+            },
+        ) {
+            Agenda(
+                events = eventsOn,
+                state = ui.agendaState,
+                today = ui.today,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
     }
 }
 

@@ -242,8 +242,8 @@ private fun rememberDemoUiState(today: LocalDate): DemoUiState {
 
 /**
  * Interactive tour of Orrery: a month grid with multi-day event banners and recurring
- * series, a collapsible Month / TwoWeeks / Week calendar over the agenda, a working-hours
- * Day / Week schedule with stacked overlaps and drag-to-create / move / resize, hotel stays
+ * series, a collapsible Month / TwoWeeks / Week calendar over the agenda with a Mon–Fri
+ * filter, a working-hours Day / Week schedule with stacked overlaps and drag-to-create / move / resize, hotel stays
  * with split check-in / check-out days, and the style presets under a two-week strip with a
  * Mon–Fri filter, and a year overview that zooms into a tapped month and back. Also a
  * vertical trip planner with week / month stays, the picker dialogs, masked date and month
@@ -266,6 +266,8 @@ internal fun DemoApp(
         val eventsOn: (LocalDate) -> List<CalendarEvent<Nothing>> = { eventsByDate[it].orEmpty() }
         LaunchedEffect(ui.workWeekOnly) {
             val days = if (ui.workWeekOnly) WORK_WEEK else ALL_DAYS
+            ui.agendaMonthState.visibleDaysOfWeek = days
+            ui.agendaWeekState.visibleDaysOfWeek = days
             ui.stripState.visibleDaysOfWeek = days
             ui.stylesState.visibleDaysOfWeek = days
         }

@@ -66,7 +66,8 @@ android {
 }
 
 dependencies {
-    implementation("me.kozakov.orrery:orrery-views:1.1.0")
+    // Not on Maven Central yet: 1.1.1 is planned for January 2027.
+    implementation("me.kozakov.orrery:orrery-views:1.1.1")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }
 ```

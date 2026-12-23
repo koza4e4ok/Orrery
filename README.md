@@ -2,9 +2,9 @@
 
 [![Maven Central](https://img.shields.io/maven-central/v/me.kozakov.orrery/orrery-compose?label=Maven%20Central)](https://central.sonatype.com/artifact/me.kozakov.orrery/orrery-compose)
 [![CI](https://github.com/koza4e4ok/Orrery/actions/workflows/ci.yml/badge.svg)](https://github.com/koza4e4ok/Orrery/actions/workflows/ci.yml)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.4-7F52FF.svg?logo=kotlin&logoColor=white)](https://kotlinlang.org)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.5-7F52FF.svg?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 ![Platforms](https://img.shields.io/badge/platforms-Android%20%7C%20iOS%20%7C%20Desktop%20%7C%20Web-4285F4.svg)
-[![API](https://img.shields.io/badge/API-23%2B-brightgreen.svg)](https://developer.android.com/studio/releases/platforms)
+[![API](https://img.shields.io/badge/API-24%2B-brightgreen.svg)](https://developer.android.com/studio/releases/platforms)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 **Compose Multiplatform calendars and date pickers for Android, iOS, Desktop and Web.**
@@ -21,38 +21,40 @@ theme, and dates are [`kotlinx-datetime`](https://github.com/Kotlin/kotlinx-date
 </p>
 
 <p align="center">
-  <img src="art/orrery-demo.gif" width="300" alt="Sample app walkthrough: month calendar with multi-day week event banners and a recurring series, collapsible Month/TwoWeeks/Week agenda, working-hours Day/Week schedule with stacked overlaps and Edit mode (drag to create and move events), hospitality trip range selection with split check-in/check-out endpoints, habit heatmaps, style presets, and Material 3 date picker dialogs" />
+  <img src="art/orrery-demo.gif" width="300" alt="Sample app walkthrough: month calendar with multi-day week event banners and a recurring series, collapsible Month/TwoWeeks/Week agenda with a Mon–Fri filter, working-hours Day/Week schedule with Edit mode (drag an event to move and resize it), hospitality trip range selection with split check-in/check-out endpoints, habit heatmaps, Galaxy and Full-screen almanac styles, masked date input fields, and Material 3 date picker dialogs" />
 </p>
 
 The shared Compose Multiplatform demo on Desktop (JVM), iOS and Web (Kotlin/Wasm):
 multi-day week event banners, a collapsible Month / TwoWeeks / Week calendar over the
-Agenda (including a recurring series), a working-hours Day / Week schedule with stacked
-overlaps and an Edit mode where you drag empty time to create an event and drag events to
-move them, hotel stays with split check-in / check-out endpoints, the range picker, and the
-style presets under a Mon–Fri two-week strip.
+Agenda (including a recurring series and a Mon–Fri filter), a working-hours Day / Week
+schedule with stacked overlaps and an Edit mode where you drag empty time to create an event
+and drag events to move them, hotel stays with split check-in / check-out endpoints, the
+range picker, a vertical trip planner, masked date input fields, habit rings, an almanac in
+the Galaxy and Full-screen styles, and the style presets under a Mon–Fri two-week strip.
 
 <p align="center">
-  <img src="art/orrery-features-demo.gif" width="250" alt="Desktop demo: multi-day week event banners, collapsible Month/TwoWeeks/Week agenda with a recurring series, working-hours schedule with stacked overlaps and drag-to-edit, hospitality range selection, and style presets" />
-  <img src="art/orrery-ios-demo.gif" width="250" alt="iOS simulator demo: month event banners, agenda with a recurring series, Day schedule with stacked overlaps and drag-to-create in Edit mode, hotel stay styles, range picker, and style presets" />
-  <img src="art/orrery-web-demo.gif" width="250" alt="Web demo on Kotlin/Wasm in Chrome: month event banners, agenda with a recurring series, Day and Week schedules with drag-to-edit, hotel stay styles, range picker, and style presets" />
+  <img src="art/orrery-features-demo.gif" width="250" alt="Desktop demo: multi-day week event banners, collapsible Month/TwoWeeks/Week agenda with a recurring series and a Mon–Fri filter, working-hours schedule with stacked overlaps and drag-to-edit, hospitality range selection, trip planner, date input fields, habit rings, Galaxy and Full-screen almanac, and style presets" />
+  <img src="art/orrery-ios-demo.gif" width="250" alt="iOS simulator demo: month event banners, agenda with a recurring series and a Mon–Fri filter, Day schedule with stacked overlaps and drag-to-create in Edit mode, hotel stay styles, range picker, trip planner, date input fields, habit rings, Galaxy and Full-screen almanac, and style presets" />
+  <img src="art/orrery-web-demo.gif" width="250" alt="Web demo on Kotlin/Wasm in Chrome: month event banners, agenda with a recurring series and a Mon–Fri filter, Day and Week schedules with drag-to-edit, hotel stay styles, range picker, trip planner, date input fields, habit rings, Galaxy and Full-screen almanac, and style presets" />
 </p>
 
 <details>
-<summary><b>📸 Feature Screenshots Gallery (Collapsible Calendar, Event Banners, Range Styles, Progress Rings, Schedules, Schedule Editing, Heatmaps, Theme Presets, Pickers, Widgets)</b></summary>
+<summary><b>📸 Feature Screenshots Gallery (Collapsible Calendar, Event Banners, Range Styles, Progress Rings, Schedules, Schedule Editing, Heatmaps, Theme Presets, Pickers, Input Fields, Widgets)</b></summary>
 <br />
 
 ### Collapsible Calendar & Multi-Day Event Banners
-Expanded `Month` with spanning `WeekEventBanners` (`+N` overflow), `TwoWeeks` mode with event count badges, event dots and drag handle, collapsed `Week` strip, and the Dark theme month over the agenda:
+Expanded `Month` with spanning `WeekEventBanners` (`+N` overflow), `TwoWeeks` mode with event count badges, event dots and drag handle, collapsed `Week` strip, a `Mon–Fri` month (`visibleDaysOfWeek`), and the Dark theme month over the agenda:
 
 <p align="center">
   <img src="art/screenshots/agenda_month_banners.png" width="230" alt="Expanded month calendar with spanning multi-day week event banners and agenda list" />&nbsp;&nbsp;
   <img src="art/screenshots/agenda_twoweeks.png" width="230" alt="CollapsibleCalendarScaffold at the TwoWeeks stop with event count badges, event dots, and drag handle" />&nbsp;&nbsp;
   <img src="art/screenshots/agenda_week_collapsed.png" width="230" alt="Collapsed single-week strip over the scrollable agenda list" />&nbsp;&nbsp;
+  <img src="art/screenshots/agenda_work_week.png" width="230" alt="Collapsible calendar filtered to Monday to Friday: a five-column month over the agenda list" />&nbsp;&nbsp;
   <img src="art/screenshots/agenda_dark.png" width="230" alt="Dark theme month calendar with event count badges and event dots over the agenda list" />
 </p>
 
 ### Hospitality & Range Selection Styles
-`SplitDiagonal` check-in/check-out triangles and `SplitHorizontal` half-cell endpoints (check-in today, check-out `Dec 2`) and nightly pricing sub-labels:
+`SplitDiagonal` check-in/check-out triangles and `SplitHorizontal` half-cell endpoints (check-in today) and nightly pricing sub-labels:
 
 <p align="center">
   <img src="art/screenshots/range_diagonal.png" width="240" alt="Hospitality range selection with SplitDiagonal check-in/check-out triangles and nightly prices" />&nbsp;&nbsp;
@@ -83,11 +85,13 @@ Working-hours `WeekSchedule` (`07:00–22:00`) with spanning all-day banners and
 </p>
 
 ### Contribution Heatmaps & Theme Presets
-GitHub-style `HeatmapCalendar` year in review with a `HeatmapMonth` color scale, and the Almanac's theme presets (here Meizu Badges: `W`/`H`/`N` corner badges with lunisolar and festival sub-labels):
+GitHub-style `HeatmapCalendar` year in review with a `HeatmapMonth` color scale, and the Almanac's theme presets (here Meizu Badges: `W`/`H`/`N` corner badges with lunisolar and festival sub-labels, the Galaxy style with planets orbiting the days that have events, and the Full-screen colourful grid):
 
 <p align="center">
   <img src="art/screenshots/year_and_heatmap.png" width="240" alt="GitHub-style HeatmapCalendar year in review with empty rest days and a current streak, and HeatmapMonth grid with a color scale" />&nbsp;&nbsp;
-  <img src="art/screenshots/style_presets.png" width="240" alt="Almanac month with the Meizu Badges theme preset: W/H/N corner badges, lunisolar sub-labels and festival labels" />
+  <img src="art/screenshots/style_presets.png" width="240" alt="Almanac month with the Meizu Badges theme preset: W/H/N corner badges, lunisolar sub-labels and festival labels" />&nbsp;&nbsp;
+  <img src="art/screenshots/almanac_galaxy.png" width="240" alt="Almanac month in the Galaxy style: event planets orbiting day numbers, with lunar sub-labels" />&nbsp;&nbsp;
+  <img src="art/screenshots/almanac_fullscreen.png" width="240" alt="Almanac month in the Full-screen colourful style, with event bars inside tall day cells" />
 </p>
 
 ### Material 3 Date & Date-Range Picker Dialogs
@@ -96,6 +100,13 @@ Modal `OrreryDatePickerDialog` and full-screen `OrreryDateRangePickerDialog` wit
 <p align="center">
   <img src="art/screenshots/picker_date_modal.png" width="240" alt="Material 3 OrreryDatePickerDialog modal date picker" />&nbsp;&nbsp;
   <img src="art/screenshots/picker_range_modal.png" width="240" alt="Material 3 OrreryDateRangePickerDialog full-screen range picker with quick preset chips" />
+</p>
+
+### Date Input Fields (1.1, experimental)
+Masked `OrreryOutlinedDateField` / `OrreryDateField` in the locale's own order, with bounds checks and a form-level error on the check-out date:
+
+<p align="center">
+  <img src="art/screenshots/input_fields.png" width="240" alt="Date input fields with typed dates and calendar buttons; check-out shows the error Check-out must be after check-in" />
 </p>
 
 ### Home-Screen Widgets (`orrery-widget`, 1.0)
@@ -291,7 +302,6 @@ These are the versions each release was built against. From 1.0.0-rc.1, Android 
 - Supported ranges: lunar 1900–2099, Umm al-Qura 1300–1600 AH (the tabular Hijri
   calendar is unbounded).
 - Built-in public holidays cover the US, GB, DE and UA; other countries need custom rules.
-- Schedule events can't be dragged or resized by the user.
 
 ## Sample apps
 

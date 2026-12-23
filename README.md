@@ -158,7 +158,7 @@ The library ships these artifacts on **Maven Central** under the group
 | `me.kozakov.orrery:orrery-calendars` | Hijri (Umm al-Qura, tabular) and Persian calendars as DayInfoProviders |
 | `me.kozakov.orrery:orrery-holidays` | Rule-based public holidays for US, GB, DE and UA as a DayInfoProvider |
 | `me.kozakov.orrery:orrery-widget` | **Experimental (`@ExperimentalOrreryApi`, #89).** Headless calendar snapshots for app widgets and share images |
-| `me.kozakov.orrery:orrery-views` | From 1.1.0, Android only. `OrreryCalendarView`: the month calendar as an Android View for XML layouts and Java ([guide](docs/migration/from-calendarview-views.md)) |
+| `me.kozakov.orrery:orrery-views` | From 1.1.1 (not released yet), Android only. `OrreryCalendarView`: the month calendar as an Android View for XML layouts and Java ([guide](docs/migration/from-calendarview-views.md)) |
 
 > **Multiplatform:** `orrery-compose` also publishes Desktop (JVM), iOS
 > and Web (`wasmJs`) variants. In a Kotlin Multiplatform project, add it to
@@ -170,21 +170,26 @@ The library ships these artifacts on **Maven Central** under the group
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("me.kozakov.orrery:orrery-compose:1.1.0")
+    implementation("me.kozakov.orrery:orrery-compose:1.0.0")
     // Optional DayInfoProvider modules:
-    implementation("me.kozakov.orrery:orrery-lunar:1.1.0")
-    implementation("me.kozakov.orrery:orrery-calendars:1.1.0")
-    implementation("me.kozakov.orrery:orrery-holidays:1.1.0")
+    implementation("me.kozakov.orrery:orrery-lunar:1.0.0")
+    implementation("me.kozakov.orrery:orrery-calendars:1.0.0")
+    implementation("me.kozakov.orrery:orrery-holidays:1.0.0")
 }
 ```
 
-An Android app built with Views and XML layouts uses `orrery-views` (from 1.1.0) instead
-of `orrery-compose`; it brings `orrery-compose` and the Compose runtime with it:
+> **1.0.0 is the latest version on Maven Central.** 1.1.0 was tagged but never published there.
+> Its features ship in 1.1.1, planned for January 2027. This README describes `main`, so some
+> of what it shows needs 1.1.1; the [CHANGELOG](CHANGELOG.md) lists what is new since 1.0.0.
+
+An Android app built with Views and XML layouts uses `orrery-views` instead of
+`orrery-compose`; it brings `orrery-compose` and the Compose runtime with it. The first
+version on Maven Central will be 1.1.1, so this line does not resolve until then:
 
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("me.kozakov.orrery:orrery-views:1.1.0")
+    implementation("me.kozakov.orrery:orrery-views:1.1.1")
 }
 ```
 
@@ -193,7 +198,7 @@ Using a [version catalog](https://docs.gradle.org/current/userguide/version_cata
 
 ```toml
 [versions]
-orrery = "1.1.0"
+orrery = "1.0.0"
 
 [libraries]
 orrery-compose   = { module = "me.kozakov.orrery:orrery-compose",   version.ref = "orrery" }
@@ -265,7 +270,7 @@ release, so API changes are always deliberate.
 
 | Orrery | Kotlin | Compose Multiplatform | Compose BOM (Android) | kotlinx-datetime | Android `compileSdk` |
 | --- | --- | --- | --- | --- | --- |
-| 1.1.0 | 2.5.0 | 1.13.0 | 2026.12.00 | 0.8.0 | 37.1 |
+| 1.1.0 (not on Maven Central) | 2.5.0 | 1.13.0 | 2026.12.00 | 0.8.0 | 37.1 |
 | 1.0.0-rc.1, 1.0.0 | 2.4.21 | 1.12.2 | 2026.11.01 | 0.8.0 | 37.1 |
 | 0.7.0 – 0.9.2 | 2.4.21 | 1.12.2 | 2026.09.00 | 0.8.0 | 37 |
 | 0.6.0 | 2.4.0 | 1.11.1 | 2026.06.01 | 0.8.0 | 36 |

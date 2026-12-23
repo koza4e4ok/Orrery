@@ -279,6 +279,23 @@ These are the versions each release was built against. From 1.0.0-rc.1, Android 
 `compileSdk 37.1` and `minSdk 24` (Compose 1.13 requires both); 0.7.0 to 0.9.2 need
 `compileSdk 37` and `minSdk 23`. Releases before 0.6.0 are Android-only.
 
+**Android apps with `minSdk` below 26 need core library desugaring.** Dates use `java.time`,
+which Android has from API 26. Without desugaring the app crashes on older versions with
+`NoClassDefFoundError`, for example for `java.time.ZoneOffset`:
+
+```kotlin
+// app/build.gradle.kts
+android {
+    compileOptions {
+        isCoreLibraryDesugaringEnabled = true
+    }
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+}
+```
+
 > **1.0 is a breaking release.** 1.0.0 (first as `1.0.0-rc.1`) removes the hidden
 > binary-compatibility bridges, `CalendarDefaults.DaysOfWeekHeader` (use `WeekHeader`) and
 > the `componentN` functions of the growth-prone data classes, and on Android needs

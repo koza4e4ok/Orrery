@@ -1,6 +1,8 @@
 package me.kozakov.orrery.compose
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
@@ -22,6 +24,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -52,11 +55,19 @@ class WeekStripDaySnapshotTest {
             LocalDate(2026, 11, 25) to 0.65f,
             LocalDate(2026, 11, 26) to 0f,
             LocalDate(2026, 11, 29) to 0.5f,
+            LocalDate(2026, 11, 30) to 0.8f,
+            LocalDate(2026, 12, 1) to 1f,
+            LocalDate(2026, 12, 2) to 0.65f,
+            LocalDate(2026, 12, 6) to 0.5f,
         )
 
     private fun showStrip(
         layoutDirection: LayoutDirection = LayoutDirection.Ltr,
         fontScale: Float = 1f,
+        firstDate: LocalDate = monday,
+        inCard: Boolean = false,
+        mode: SelectionMode = SelectionMode.Single(),
+        initialSelection: Selection = Selection(single = firstDate),
         colors: @Composable () -> WeekStripDayColors = { CalendarDefaults.weekStripDayColors() },
     ) {
         rule.setContent {
@@ -68,7 +79,13 @@ class WeekStripDaySnapshotTest {
                     LocalLayoutDirection provides layoutDirection,
                     LocalDensity provides Density(LocalDensity.current.density, fontScale),
                 ) {
-                    Surface { Strip(colors()) }
+                    Surface {
+                        if (inCard) {
+                            Card(Modifier.padding(16.dp)) { Strip(colors(), firstDate, mode, initialSelection) }
+                        } else {
+                            Strip(colors(), firstDate, mode, initialSelection)
+                        }
+                    }
                 }
             }
         }
@@ -76,25 +93,27 @@ class WeekStripDaySnapshotTest {
 
     @Suppress("TestFunctionName")
     @Composable
-    private fun Strip(colors: WeekStripDayColors) {
+    private fun Strip(
+        colors: WeekStripDayColors,
+        firstDate: LocalDate,
+        mode: SelectionMode,
+        initialSelection: Selection,
+    ) {
         val selection =
-            rememberCalendarSelectionState(
-                mode = SelectionMode.Single(),
-                initialSelection = Selection(single = monday),
-            )
+            rememberCalendarSelectionState(mode = mode, initialSelection = initialSelection)
         WeekCalendar(
-            state = rememberWeekCalendarState(firstVisibleDate = monday, firstDayOfWeek = DayOfWeek.MONDAY),
+            state = rememberWeekCalendarState(firstVisibleDate = firstDate, firstDayOfWeek = DayOfWeek.MONDAY),
             weekHeader = null,
             dayContent = { day ->
                 WeekStripDay(
                     day = day,
+                    progress = { date -> progress[date] },
                     modifier = Modifier.testTag("day-${day.date}"),
                     selectionState = selection,
                     today = LocalDate(2026, 11, 25),
                     colors = colors,
                     enabled = day.date.dayOfWeek != DayOfWeek.SUNDAY,
                     animateSelection = false,
-                    progress = { date -> progress[date] },
                 )
             },
         )
@@ -122,6 +141,43 @@ class WeekStripDaySnapshotTest {
     @Test
     fun largeFont() {
         showStrip(fontScale = 2f)
+        rule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun defaultCard() {
+        showStrip(inCard = true)
+        rule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun defaultCardDark() {
+        showStrip(inCard = true)
+        rule.onRoot().captureRoboImage()
+    }
+
+    /** One- and two-digit days in the narrowest supported window: all rings are the same size. */
+    @Test
+    @Config(qualifiers = "de-$NARROW_WINDOW_QUALIFIERS")
+    fun narrow() {
+        showStrip(firstDate = LocalDate(2026, 11, 30), inCard = true)
+        rule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "de-$NARROW_WINDOW_QUALIFIERS")
+    fun narrowLargeFont() {
+        showStrip(fontScale = 2f, firstDate = LocalDate(2026, 11, 30), inCard = true)
+        rule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun range() {
+        showStrip(
+            mode = SelectionMode.Range(),
+            initialSelection = Selection(rangeStart = monday, rangeEnd = LocalDate(2026, 11, 26)),
+        )
         rule.onRoot().captureRoboImage()
     }
 

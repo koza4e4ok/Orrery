@@ -878,7 +878,7 @@ public final class me/kozakov/orrery/compose/WeekStripDayColors {
 }
 
 public final class me/kozakov/orrery/compose/WeekStripDayKt {
-	public static final fun WeekStripDay-hk94Hps (Lme/kozakov/orrery/core/CalendarDay;Landroidx/compose/ui/Modifier;Lme/kozakov/orrery/compose/CalendarSelectionState;Lkotlinx/datetime/LocalDate;Lme/kozakov/orrery/compose/WeekStripDayColors;Landroidx/compose/ui/graphics/Shape;FFFZZZLme/kozakov/orrery/compose/CalendarDayStrings;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;III)V
+	public static final fun WeekStripDay-y3gyobQ (Lme/kozakov/orrery/core/CalendarDay;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lme/kozakov/orrery/compose/CalendarSelectionState;Lkotlinx/datetime/LocalDate;Lme/kozakov/orrery/compose/WeekStripDayColors;Landroidx/compose/ui/graphics/Shape;FFFZZZLme/kozakov/orrery/compose/CalendarDayStrings;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class me/kozakov/orrery/compose/YearCalendarKt {

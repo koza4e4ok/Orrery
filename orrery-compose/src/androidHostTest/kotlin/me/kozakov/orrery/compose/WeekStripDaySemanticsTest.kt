@@ -56,6 +56,7 @@ class WeekStripDaySemanticsTest {
         selected: Boolean = false,
         enabled: Boolean = true,
         disabled: DisabledDates = DisabledDates.None,
+        progressDescription: String? = null,
         describeDay: ((DayAnnouncement) -> String)? = null,
         onClick: ((CalendarDay) -> Unit)? = null,
     ) {
@@ -68,13 +69,14 @@ class WeekStripDaySemanticsTest {
                 )
             WeekStripDay(
                 day = CalendarDay(date, DayPosition.MonthDate),
+                progress = { progress },
                 modifier = Modifier.width(52.dp).testTag("day"),
                 selectionState = selection,
+                progressDescription = progressDescription ?: CalendarDefaults.weekStripProgressDescription(),
                 today = today,
                 enabled = enabled,
                 describeDay = describeDay,
                 onClick = onClick,
-                progress = { progress },
             )
         }
     }
@@ -111,6 +113,12 @@ class WeekStripDaySemanticsTest {
     }
 
     @Test
+    fun strayPercentSignInTheTemplateIsAnnouncedAsIs() {
+        show(progress = 0.4f, progressDescription = "%1\$d% done")
+        day.assert(hasContent("Monday, November 23, 2026, 40% done"))
+    }
+
+    @Test
     fun zeroProgressIsAnnounced() {
         show(progress = 0f)
         day.assert(hasContent("Monday, November 23, 2026, Progress: 0%"))
@@ -136,9 +144,9 @@ class WeekStripDaySemanticsTest {
         rule.setContent {
             WeekStripDay(
                 day = CalendarDay(date, DayPosition.MonthDate),
+                progress = rememberAnimatedDayValues(values),
                 modifier = Modifier.width(52.dp).testTag("day"),
                 today = farAway,
-                progress = rememberAnimatedDayValues(values),
             )
         }
         day.assert(hasContent("Monday, November 23, 2026, Progress: 20%"))

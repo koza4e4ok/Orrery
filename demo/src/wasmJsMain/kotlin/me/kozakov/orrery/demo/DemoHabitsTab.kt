@@ -88,10 +88,10 @@ internal fun HabitsTab(ui: DemoUiState) {
                 dayContent = { day ->
                     WeekStripDay(
                         day = day,
+                        progress = stripProgress,
                         selectionState = stripSelection,
                         today = today,
                         colors = CalendarDefaults.weekStripDayColors(progressColor = habit.color),
-                        progress = stripProgress,
                     )
                 },
             )

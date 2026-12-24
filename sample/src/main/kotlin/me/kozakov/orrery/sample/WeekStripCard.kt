@@ -54,10 +54,10 @@ internal fun WeekStripCard(
                 dayContent = { day ->
                     WeekStripDay(
                         day = day,
+                        progress = animatedProgress,
                         selectionState = selection,
                         today = today,
                         colors = colors,
-                        progress = animatedProgress,
                     )
                 },
             )

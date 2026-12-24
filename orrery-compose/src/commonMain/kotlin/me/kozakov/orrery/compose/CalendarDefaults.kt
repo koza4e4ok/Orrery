@@ -428,7 +428,8 @@ public object CalendarDefaults {
 
     /**
      * Builds [WeekStripDayColors] from the current [MaterialTheme] color scheme; override any
-     * parameter to replace a color. See [WeekStripDayColors] for what each color paints.
+     * parameter to replace a color. See [WeekStripDayColors] for what each color paints. The track
+     * is translucent, so it stays visible on every surface container color and on the pill.
      */
     @Composable
     public fun weekStripDayColors(
@@ -440,7 +441,7 @@ public object CalendarDefaults {
         selectedWeekdayColor: Color = weekdayColor,
         selectedContentColor: Color = contentColor,
         progressColor: Color = MaterialTheme.colorScheme.primary,
-        trackColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+        trackColor: Color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.32f),
         unavailableContentColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
         focusedBorderColor: Color = MaterialTheme.colorScheme.primary,
         hoverContainerColor: Color = contentColor.copy(alpha = 0.08f),
@@ -462,7 +463,7 @@ public object CalendarDefaults {
 
     /**
      * Localized template of the progress [WeekStripDay] announces ("Progress: %1$d%%"); `%1$d` is
-     * the percentage.
+     * the percentage and `%%` a percent sign.
      */
     @Composable
     @ReadOnlyComposable

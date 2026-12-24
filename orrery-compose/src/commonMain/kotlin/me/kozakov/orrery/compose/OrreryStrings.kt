@@ -52,6 +52,7 @@ internal enum class OrreryString(
     DaySelected("orrery_day_state_selected"),
     DayHoliday("orrery_day_state_holiday"),
     DayEvents("orrery_day_events"),
+    DayProgress("orrery_day_progress"),
     AgendaTodayPrefix("orrery_agenda_today_prefix"),
     AgendaAllDay("orrery_agenda_all_day"),
     AgendaNoEvents("orrery_agenda_no_events"),

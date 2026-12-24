@@ -65,7 +65,7 @@ internal val WORK_WEEK =
 internal val ALL_DAYS = DayOfWeek.entries.toSet()
 
 /**
- * Habit tracker: per-habit animated progress rings, a two-week strip, a Mon–Fri work-week
+ * Habit tracker: a week strip and month with animated progress rings, a two-week strip, a Mon–Fri work-week
  * filter, streaks and an overall heatmap.
  */
 @Composable
@@ -159,6 +159,7 @@ internal fun HabitsScreen() {
                     label = { Text("Mon–Fri") },
                 )
             }
+            WeekStripCard(today = today, color = selectedHabit.color, progress = recentProgress)
             Card(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),

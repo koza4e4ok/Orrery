@@ -25,6 +25,7 @@ import kotlinx.datetime.YearMonth
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
+import me.kozakov.orrery.compose.CalendarDefaults
 import me.kozakov.orrery.compose.CalendarNavHeader
 import me.kozakov.orrery.compose.DayDecorators
 import me.kozakov.orrery.compose.DefaultDay
@@ -32,9 +33,14 @@ import me.kozakov.orrery.compose.HeatmapCalendar
 import me.kozakov.orrery.compose.HeatmapDefaults
 import me.kozakov.orrery.compose.HeatmapMonth
 import me.kozakov.orrery.compose.HorizontalCalendar
+import me.kozakov.orrery.compose.WeekCalendar
+import me.kozakov.orrery.compose.WeekStripDay
 import me.kozakov.orrery.compose.rememberAnimatedDayValues
+import me.kozakov.orrery.compose.rememberCalendarSelectionState
 import me.kozakov.orrery.compose.rememberCalendarState
 import me.kozakov.orrery.compose.rememberHeatmapCalendarState
+import me.kozakov.orrery.compose.rememberWeekCalendarState
+import me.kozakov.orrery.core.Selection
 import me.kozakov.orrery.core.heatmapSummary
 
 internal enum class DemoHabit(
@@ -47,7 +53,7 @@ internal enum class DemoHabit(
 }
 
 /**
- * Habit tracker: animated progress rings for the chosen habit, then every habit together
+ * Habit tracker: a week strip and a month with animated progress rings for the chosen habit, then every habit together
  * as a year-long contribution graph and a single-month heatmap with a legend.
  */
 @Composable
@@ -60,6 +66,12 @@ internal fun HabitsTab(ui: DemoUiState) {
     val animated = rememberAnimatedDayValues(progress)
     val ringDecorators = listOf(DayDecorators.progressRing(color = habit.color, progress = animated))
     val currentProgress = remember(habit, today) { habitProgress(habit, YearMonth(today.year, today.month), today) }
+    val previousMonth = YearMonth(today.year, today.month).plus(-1, DateTimeUnit.MONTH)
+    val stripProgress =
+        rememberAnimatedDayValues(
+            remember(habit, today) { habitProgress(habit, previousMonth, today) + currentProgress },
+        )
+    val stripSelection = rememberCalendarSelectionState(initialSelection = Selection(single = today))
     val yearHeat = remember(today) { overallHeat(today) }
     var pickedDay by remember { mutableStateOf<LocalDate?>(null) }
 
@@ -68,6 +80,22 @@ internal fun HabitsTab(ui: DemoUiState) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         ChipRow(DemoHabit.entries, habit, { it.label }) { ui.habit = it }
+        Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+            WeekCalendar(
+                state = rememberWeekCalendarState(firstVisibleDate = today),
+                modifier = Modifier.padding(vertical = 8.dp),
+                weekHeader = null,
+                dayContent = { day ->
+                    WeekStripDay(
+                        day = day,
+                        selectionState = stripSelection,
+                        today = today,
+                        colors = CalendarDefaults.weekStripDayColors(progressColor = habit.color),
+                        progress = stripProgress,
+                    )
+                },
+            )
+        }
         Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
             Column(Modifier.padding(vertical = 8.dp)) {
                 Text(

@@ -104,6 +104,8 @@ public final class me/kozakov/orrery/compose/CalendarDefaults {
 	public final fun roundedSquareStyle-Kz89ssw (FLme/kozakov/orrery/compose/CalendarDensity;Lme/kozakov/orrery/compose/CalendarDayColors;Landroidx/compose/runtime/Composer;II)Lme/kozakov/orrery/compose/CalendarStyle;
 	public final fun segmentedRangeStyle-Kz89ssw (FLme/kozakov/orrery/compose/CalendarDensity;Lme/kozakov/orrery/compose/CalendarDayColors;Landroidx/compose/runtime/Composer;II)Lme/kozakov/orrery/compose/CalendarStyle;
 	public final fun style-7BrvoEM (Lme/kozakov/orrery/compose/CalendarDensity;Lme/kozakov/orrery/compose/CalendarDayColors;Lme/kozakov/orrery/compose/CalendarDayShapes;FJFLandroidx/compose/runtime/Composer;II)Lme/kozakov/orrery/compose/CalendarStyle;
+	public final fun weekStripDayColors-XqyqHi0 (JJJJJJJJJJJJLandroidx/compose/runtime/Composer;III)Lme/kozakov/orrery/compose/WeekStripDayColors;
+	public final fun weekStripProgressDescription (Landroidx/compose/runtime/Composer;I)Ljava/lang/String;
 }
 
 public final class me/kozakov/orrery/compose/CalendarDensity : java/lang/Enum {
@@ -856,6 +858,27 @@ public final class me/kozakov/orrery/compose/WeekCalendarStateKt {
 public final class me/kozakov/orrery/compose/WeekEventBannersKt {
 	public static final fun WeekEventBanners--sl8hsU (Lme/kozakov/orrery/core/WeekBannerPackResult;Landroidx/compose/ui/Modifier;FFFLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
 	public static final fun WeekEventBanners-R4twsVI (Lme/kozakov/orrery/core/CalendarWeek;Ljava/util/List;Landroidx/compose/ui/Modifier;IFFFLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class me/kozakov/orrery/compose/WeekStripDayColors {
+	public static final field $stable I
+	public synthetic fun <init> (JJJJJJJJJJJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getContentColor-0d7_KjU ()J
+	public final fun getFocusedBorderColor-0d7_KjU ()J
+	public final fun getHoverContainerColor-0d7_KjU ()J
+	public final fun getProgressColor-0d7_KjU ()J
+	public final fun getSelectedBorderColor-0d7_KjU ()J
+	public final fun getSelectedContainerColor-0d7_KjU ()J
+	public final fun getSelectedContentColor-0d7_KjU ()J
+	public final fun getSelectedWeekdayColor-0d7_KjU ()J
+	public final fun getTodayContentColor-0d7_KjU ()J
+	public final fun getTrackColor-0d7_KjU ()J
+	public final fun getUnavailableContentColor-0d7_KjU ()J
+	public final fun getWeekdayColor-0d7_KjU ()J
+}
+
+public final class me/kozakov/orrery/compose/WeekStripDayKt {
+	public static final fun WeekStripDay-hk94Hps (Lme/kozakov/orrery/core/CalendarDay;Landroidx/compose/ui/Modifier;Lme/kozakov/orrery/compose/CalendarSelectionState;Lkotlinx/datetime/LocalDate;Lme/kozakov/orrery/compose/WeekStripDayColors;Landroidx/compose/ui/graphics/Shape;FFFZZZLme/kozakov/orrery/compose/CalendarDayStrings;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class me/kozakov/orrery/compose/YearCalendarKt {

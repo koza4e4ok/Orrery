@@ -427,6 +427,48 @@ public object CalendarDefaults {
         )
 
     /**
+     * Builds [WeekStripDayColors] from the current [MaterialTheme] color scheme; override any
+     * parameter to replace a color. See [WeekStripDayColors] for what each color paints.
+     */
+    @Composable
+    public fun weekStripDayColors(
+        weekdayColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+        contentColor: Color = MaterialTheme.colorScheme.onSurface,
+        todayContentColor: Color = MaterialTheme.colorScheme.primary,
+        selectedContainerColor: Color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        selectedBorderColor: Color = MaterialTheme.colorScheme.onSurface,
+        selectedWeekdayColor: Color = weekdayColor,
+        selectedContentColor: Color = contentColor,
+        progressColor: Color = MaterialTheme.colorScheme.primary,
+        trackColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+        unavailableContentColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+        focusedBorderColor: Color = MaterialTheme.colorScheme.primary,
+        hoverContainerColor: Color = contentColor.copy(alpha = 0.08f),
+    ): WeekStripDayColors =
+        WeekStripDayColors(
+            weekdayColor = weekdayColor,
+            contentColor = contentColor,
+            todayContentColor = todayContentColor,
+            selectedContainerColor = selectedContainerColor,
+            selectedBorderColor = selectedBorderColor,
+            selectedWeekdayColor = selectedWeekdayColor,
+            selectedContentColor = selectedContentColor,
+            progressColor = progressColor,
+            trackColor = trackColor,
+            unavailableContentColor = unavailableContentColor,
+            focusedBorderColor = focusedBorderColor,
+            hoverContainerColor = hoverContainerColor,
+        )
+
+    /**
+     * Localized template of the progress [WeekStripDay] announces ("Progress: %1$d%%"); `%1$d` is
+     * the percentage.
+     */
+    @Composable
+    @ReadOnlyComposable
+    public fun weekStripProgressDescription(): String = orreryString(OrreryString.DayProgress)
+
+    /**
      * Weekday header row with localized short names in [contentColor];
      * labels of [weekendDays] use [weekendContentColor] (the same color by
      * default). The names stay on one line: when a short name does not fit

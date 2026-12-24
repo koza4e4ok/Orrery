@@ -17,6 +17,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
+import me.kozakov.orrery.core.Selection
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -29,14 +30,17 @@ import org.robolectric.annotation.GraphicsMode
 class BadgeSnapshotTest {
     @get:Rule val rule = createComposeRule()
 
-    private fun content(layoutDirection: LayoutDirection = LayoutDirection.Ltr) {
+    private fun content(
+        layoutDirection: LayoutDirection = LayoutDirection.Ltr,
+        selected: LocalDate? = null,
+    ) {
         rule.setContent {
             MaterialTheme(
                 colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme(),
             ) {
                 Surface {
                     CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
-                        BadgedCalendar()
+                        BadgedCalendar(selected)
                     }
                 }
             }
@@ -45,7 +49,8 @@ class BadgeSnapshotTest {
 
     @Suppress("TestFunctionName")
     @Composable
-    private fun BadgedCalendar() {
+    private fun BadgedCalendar(selected: LocalDate?) {
+        val selection = rememberCalendarSelectionState(initialSelection = Selection(single = selected))
         val badges = listOf(DayDecorators.badge { date -> date.day % 12 })
         HorizontalCalendar(
             state =
@@ -58,6 +63,7 @@ class BadgeSnapshotTest {
             dayContent = { day ->
                 DefaultDay(
                     day = day,
+                    selectionState = selection,
                     today = LocalDate(2026, 7, 15),
                     animateSelection = false,
                     decorators = badges,
@@ -75,6 +81,14 @@ class BadgeSnapshotTest {
     @Test
     fun badgeRtl() {
         content(layoutDirection = LayoutDirection.Rtl)
+        rule.onRoot().captureRoboImage()
+    }
+
+    /** The day numbers stay readable; the selected 23rd has a "9+" badge. */
+    @Test
+    @Config(fontScale = 2f)
+    fun badgeLargeFont() {
+        content(selected = LocalDate(2026, 7, 23))
         rule.onRoot().captureRoboImage()
     }
 }

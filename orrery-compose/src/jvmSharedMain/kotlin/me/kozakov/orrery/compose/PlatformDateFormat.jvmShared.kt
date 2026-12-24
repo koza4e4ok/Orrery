@@ -113,4 +113,5 @@ private fun localizedTime(
     return LocalTime.of(hour, minute).format(formatter)
 }
 
-internal actual fun String.formatTemplate(vararg args: Any): String = format(*args)
+// Locale.ROOT keeps Latin digits in every locale, like the day cells and the other targets.
+internal actual fun String.formatTemplate(vararg args: Any): String = format(Locale.ROOT, *args)

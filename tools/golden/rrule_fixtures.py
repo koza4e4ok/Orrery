@@ -23,7 +23,7 @@ import signal
 import dateutil
 from dateutil.rrule import rrulestr
 
-assert dateutil.__version__ == "3.0.0", dateutil.__version__
+assert dateutil.__version__ == "2.9.0.post0", dateutil.__version__
 
 OUT = pathlib.Path(__file__).resolve().parents[2] / "orrery-core/src/jvmTest/resources/golden"
 DAYS = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"]

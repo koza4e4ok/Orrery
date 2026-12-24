@@ -47,6 +47,29 @@ kotlin {
 }
 ```
 
+### Minified builds
+
+`glance-appwidget:1.2.0` brings in WorkManager 2.7.1 with an old Room version, which creates its
+database by reflection. When R8 minifies the app it removes the constructor that needs, and the
+app crashes at start with "Failed to create an instance of androidx.work.impl.WorkDatabase".
+Use a newer WorkManager:
+
+```kotlin
+// app/build.gradle.kts
+dependencies {
+    implementation("androidx.work:work-runtime:2.12.0")
+}
+```
+
+or keep the constructor:
+
+```proguard
+# app/proguard-rules.pro
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+```
+
+This concerns only apps that add Glance; Orrery itself does not depend on it.
+
 ## What to draw: `CalendarSnapshotSpec`
 
 ```kotlin

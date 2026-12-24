@@ -86,7 +86,8 @@ public class JavaViewsDemoActivity extends ComponentActivity {
         } else if (selection.getSingle() != null) {
             return getString(R.string.views_status_single, selection.getSingle());
         } else if (!selection.getMulti().isEmpty()) {
-            return getString(R.string.views_status_multi, selection.getMulti().size());
+            int days = selection.getMulti().size();
+            return getResources().getQuantityString(R.plurals.views_status_multi, days, days);
         }
         return getString(R.string.views_status_nothing);
     }

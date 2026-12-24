@@ -30,6 +30,10 @@ internal fun MacrobenchmarkScope.openTab(label: String) {
 /** Pages the Almanac tab's HorizontalCalendar forward and back. */
 internal fun MacrobenchmarkScope.scrollHorizontalCalendar() {
     val calendar = findCalendar("almanac_calendar")
+    // The tag also covers the detail list below the month. Flings run through the middle of the
+    // gesture area, so cut off the lower half: they must hit the month grid, even a short one.
+    val margin = device.displayWidth / 5
+    calendar.setGestureMargins(margin, margin, margin, calendar.visibleBounds.height() / 2)
     fling(calendar, Direction.RIGHT)
     fling(calendar, Direction.LEFT)
 }

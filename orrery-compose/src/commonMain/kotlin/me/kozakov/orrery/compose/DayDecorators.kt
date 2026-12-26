@@ -64,6 +64,42 @@ private const val DAYS_PER_WEEK = 7
 
 private val ProgressRingInset = 3.dp
 
+/**
+ * Draws a full [trackColor] circle and, unless [value] is null, a clockwise arc from 12 o'clock over
+ * it. Both share the center line of the [side] x [side] square at [topLeft].
+ */
+@Suppress("LongParameterList")
+internal fun DrawScope.drawProgressRing(
+    value: Float?,
+    topLeft: Offset,
+    side: Float,
+    color: Color,
+    strokeWidth: Float,
+    trackColor: Color,
+    trackStrokeWidth: Float,
+) {
+    val arcSize = Size(side, side)
+    drawArc(
+        color = trackColor,
+        startAngle = 0f,
+        sweepAngle = 360f,
+        useCenter = false,
+        topLeft = topLeft,
+        size = arcSize,
+        style = Stroke(width = trackStrokeWidth, cap = StrokeCap.Round),
+    )
+    if (value == null) return
+    drawArc(
+        color = color,
+        startAngle = -90f,
+        sweepAngle = 360f * value.coerceIn(0f, 1f),
+        useCenter = false,
+        topLeft = topLeft,
+        size = arcSize,
+        style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
+    )
+}
+
 /** What [DefaultDay] knows about the cell when a built-in decorator draws. */
 internal class DayCellDrawState(
     val selected: Boolean,
@@ -505,28 +541,16 @@ public object DayDecorators {
         DayDecorator { day ->
             val value = progress(day.date)
             if (value != null) {
-                val stroke = Stroke(width = strokeWidth.toPx(), cap = StrokeCap.Round)
                 // Inset so the ring never overlaps the cell's today/selection outline.
                 val side = size.minDimension - 2 * ProgressRingInset.toPx() - strokeWidth.toPx()
-                val topLeft = Offset((size.width - side) / 2f, (size.height - side) / 2f)
-                val arcSize = Size(side, side)
-                drawArc(
-                    color = trackColor,
-                    startAngle = 0f,
-                    sweepAngle = 360f,
-                    useCenter = false,
-                    topLeft = topLeft,
-                    size = arcSize,
-                    style = stroke,
-                )
-                drawArc(
+                drawProgressRing(
+                    value = value,
+                    topLeft = Offset((size.width - side) / 2f, (size.height - side) / 2f),
+                    side = side,
                     color = color,
-                    startAngle = -90f,
-                    sweepAngle = 360f * value.coerceIn(0f, 1f),
-                    useCenter = false,
-                    topLeft = topLeft,
-                    size = arcSize,
-                    style = stroke,
+                    strokeWidth = strokeWidth.toPx(),
+                    trackColor = trackColor,
+                    trackStrokeWidth = strokeWidth.toPx(),
                 )
             }
         }

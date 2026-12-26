@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added
+
+- `WeekStripDay`, a day cell for week strips (`WeekCalendar` with `weekHeader = null`): the
+  short weekday name above the day number, a progress ring around the number and an outlined
+  pill around both on the selected day. Colors (`CalendarDefaults.weekStripDayColors`), stroke
+  widths and the pill shape are configurable, and `rememberAnimatedDayValues` animates the
+  ring. Screen readers hear the progress after the date ("Progress: 40%"), translated into all
+  six built-in languages.
+
 ### Changed
 
 - `CollapsibleCalendarScaffold` collapses and expands more smoothly. Settles now spring the

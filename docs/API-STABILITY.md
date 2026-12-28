@@ -40,6 +40,7 @@ rest and covered by the gate.
 | Calendar snapshots and widgets | `orrery-widget` | 1.0.0-rc.1 | every declaration of the module | planned for 1.1, see above |
 | [Year ↔ month zoom](guide/year-month-zoom.md) (#142) | `orrery-compose` | 1.1.0 | see the list below | considered for 1.2 |
 | [Date and month input fields](guide/input-fields.md) (#198) | `orrery-core`, `orrery-compose`, `orrery-views` | 1.1.0 | see the list below | considered for 1.2 |
+| [Date range field](guide/input-fields.md#date-range), date range and time validation (#214) | `orrery-core`, `orrery-compose` | 1.1.1 | see the list below | not decided yet |
 
 The year ↔ month zoom (#142) adds these declarations to `me.kozakov.orrery.compose`, all
 `@ExperimentalOrreryApi`. They are filtered out of the ABI dumps, so `orrery-compose.api`
@@ -67,6 +68,17 @@ and likewise filtered out of the ABI dumps of the three modules:
 - `orrery-views` (`me.kozakov.orrery.views`): `OrreryDateInputView` and
   `OrreryMonthInputView` with their listener interfaces, `OrreryFieldStyle`, `OrreryImeAction`,
   and the XML attributes listed in the [guide](guide/input-fields.md#xml-attributes)
+
+The date range field and the date range and time validation (#214) add these declarations in
+1.1.1, all `@ExperimentalOrreryApi` and likewise filtered out of the ABI dumps:
+
+- `orrery-core` (`me.kozakov.orrery.core`): `DateRangeInputValidation` and
+  `TimeInputValidation` with their subtypes, `validateDateRangeInput`, `validateTimeInput`,
+  `TimeInputPattern` (`Colon`, `Dot`, `of`), `TimeInput`, `DayPeriod`
+- `orrery-compose` (`me.kozakov.orrery.compose`): `OrreryOutlinedDateRangeField`,
+  `OrreryDateRangeField`, `OrreryDateRangeFieldState`, `rememberOrreryDateRangeFieldState`,
+  `DateRangeFieldLayout` (`Adaptive`, `SideBySide`, `Stacked`), `DateRangeFieldStrings`,
+  `DateFieldDefaults.rangeStrings`
 
 ## The rules for the 1.0 API
 

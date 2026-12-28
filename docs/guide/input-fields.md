@@ -1,6 +1,6 @@
-# Date and month input fields
+# Date, date range and month input fields
 
-> **Experimental in 1.1 (`@ExperimentalOrreryApi`, #198).** The fields, their state and the
+> **Experimental in 1.1 (`@ExperimentalOrreryApi`, #198; the date range field from 1.1.1, #214).** The fields, their state and the
 > input engine below can change in any release, see [API stability](../API-STABILITY.md).
 > Opt in once per file with `@file:OptIn(ExperimentalOrreryApi::class)` (or the
 > `-opt-in=me.kozakov.orrery.ExperimentalOrreryApi` compiler flag).
@@ -11,12 +11,12 @@ digits only; the field inserts the separators of the locale's numeric format, va
 result against min/max bounds and `DisabledDates`, and has a calendar button that opens the
 matching Orrery picker dialog.
 
-| Module | Date | Month |
-| --- | --- | --- |
-| `orrery-compose` (Outlined) | `OrreryOutlinedDateField` | `OrreryOutlinedMonthField` |
-| `orrery-compose` (Filled) | `OrreryDateField` | `OrreryMonthField` |
-| `orrery-views` (XML, Android) | `OrreryDateInputView` | `OrreryMonthInputView` |
-| `orrery-core` (engine) | `DateInputPattern`, `validateDateInput` | `MonthInputPattern`, `validateMonthInput` |
+| Module | Date | Date range (from 1.1.1) | Month |
+| --- | --- | --- | --- |
+| `orrery-compose` (Outlined) | `OrreryOutlinedDateField` | `OrreryOutlinedDateRangeField` | `OrreryOutlinedMonthField` |
+| `orrery-compose` (Filled) | `OrreryDateField` | `OrreryDateRangeField` | `OrreryMonthField` |
+| `orrery-views` (XML, Android) | `OrreryDateInputView` | not yet | `OrreryMonthInputView` |
+| `orrery-core` (engine) | `DateInputPattern`, `validateDateInput` | `DateInputPattern`, `validateDateRangeInput` | `MonthInputPattern`, `validateMonthInput` |
 
 All snippets come from the sample app: the **Inputs** tab
 ([`InputFieldsScreen.kt`](../../sample/src/main/kotlin/me/kozakov/orrery/sample/InputFieldsScreen.kt))
@@ -159,15 +159,101 @@ Month patterns: `MonthInputPattern.MmYyyy` (`MM/yyyy`), `MmYy` (`MM/yy`) and `Is
 (`yyyy-MM`), or `MonthInputPattern.parse(pattern, twoDigitYearBase)`. A two-digit year is read
 in the century window that starts at `twoDigitYearBase`.
 
+### Date range
+
+`OrreryOutlinedDateRangeField` / `OrreryDateRangeField` (from 1.1.1) are two linked date fields,
+start and end, with one calendar button. Each end takes typing and pasting like a date field:
+
+<!-- snippet: sample/src/main/kotlin/me/kozakov/orrery/sample/InputFieldsScreen.kt -->
+```kotlin
+    val trip = rememberOrreryDateRangeFieldState(minDate = today, minRangeDays = 2, maxRangeDays = 14)
+    InputCard("Trip", "One date range field, 2 to 14 days") {
+        OrreryOutlinedDateRangeField(
+            state = trip,
+            modifier = Modifier.fillMaxWidth().testTag("input-trip"),
+        )
+        Status(describe(trip.validation))
+    }
+```
+
+**State.** `value` is a `ClosedRange<LocalDate>`, or null until both dates are complete and the
+range keeps every rule. `startDate` and `endDate` are each end's date when that date is valid by
+itself, `startState` and `endState` its full state. `setRange(start, end)`, `clear()` and
+`validate()` work as in a date field. `onRangeChange` on the field reports changes of `value` made
+by typing or the picker, not by `setRange`.
+
+**Range rules** are parameters of `rememberOrreryDateRangeFieldState`; a changed value applies to
+the existing state:
+
+| Parameter | Rule |
+| --- | --- |
+| `minDate` / `maxDate` | Bounds for both ends, inclusive |
+| `disabledDates` | Dates that neither end accepts |
+| `disallowDisabledInRange` | Also rejects a disabled date between the ends (default `false`) |
+| `minRangeDays` / `maxRangeDays` | Length limits that count both ends, so a range that starts and ends on the same day has 1 day (default 1 and no limit) |
+
+`validation` is a `DateRangeInputValidation` that names the first broken rule. It may gain
+subtypes too, so keep the `else` branch:
+
+<!-- snippet: sample/src/main/kotlin/me/kozakov/orrery/sample/InputFieldsScreen.kt -->
+```kotlin
+private fun describe(validation: DateRangeInputValidation): String =
+    when (validation) {
+        is DateRangeInputValidation.Valid -> "Trip: ${validation.start} to ${validation.end}"
+        is DateRangeInputValidation.Partial -> "Enter both dates"
+        is DateRangeInputValidation.EndBeforeStart -> "The end is before the start"
+        is DateRangeInputValidation.RangeTooShort -> "${validation.actualDays} of ${validation.minRangeDays} days"
+        is DateRangeInputValidation.RangeTooLong -> "${validation.actualDays} days, over ${validation.maxRangeDays}"
+        DateRangeInputValidation.Empty -> "Empty"
+        else -> "Not accepted"
+    }
+```
+
+The other two subtypes are `InvalidEndpoint` (an end is no real date, out of bounds or disabled)
+and `ContainsDisabled`.
+
+**Layout.** `DateRangeFieldLayout.Adaptive`, the default, puts the ends side by side when the field
+itself is at least 360 dp wide, and more with a larger font, and stacks them otherwise. A 360 dp
+phone with screen margins therefore shows them stacked. `SideBySide` and `Stacked` fix the
+arrangement.
+
+**Picker.** The calendar button opens `OrreryDateRangePickerDialog` with the same bounds, disabled
+dates and length limits. Confirming writes both dates, and focus returns to where it was.
+`pickerPresets` adds [preset ranges](pickers.md), and `showPickerButton = false` hides the button.
+
+**Your own picker.** `onPickerClick` replaces the built-in dialog; write the result with
+`state.setRange(start, end)`, and the field checks it like typed dates. If your picker takes focus,
+that counts as leaving the field, so an unfinished or missing date shows as an error until
+`setRange` clears it.
+
+**Errors.** When an error appears depends on its kind:
+
+- A complete date that is not accepted, and a complete range that breaks a rule: at once.
+- An unfinished date: when focus moves to the other end or leaves the field, or on that end's
+  keyboard action.
+- A missing date next to an entered one: when focus leaves the whole field, or on the end field's
+  keyboard action.
+- `validate()` shows unfinished and missing dates at once. An empty field is not an error, but
+  `validate()` returns `false` for it.
+
+An error of the whole range colours both ends and is printed once. `externalError` is shown the
+same way, and the field's own error wins.
+
+**State saving.** The typed digits of both ends, their pending errors and an open built-in picker
+survive configuration changes and process death. The rules are not saved; they come from your code
+again. `initialStartDate` and `initialEndDate` are read only when the state is first created.
+
 ### Customising
 
-Every field also takes `enabled`, `readOnly`, `label`, `placeholder`, `supportingText`
+The date and month fields also take `enabled`, `readOnly`, `label`, `placeholder`, `supportingText`
 (the format hint by default; pass null to hide a slot), `keyboardOptions`
 (`DateFieldDefaults.keyboardOptions(imeAction)`, a number keyboard), `keyboardActions`,
 `colors`, `shape`, `strings` / `pickerStrings` and `today`. `DateFieldDefaults.strings()`
 and `monthStrings()` return the built-in `DateFieldStrings` / `MonthFieldStrings` (label,
 picker button description, format hint, error messages) for you to change one of them. The
-built-in picker covers `DateFieldDefaults.PickerYearRange` (1900..2100).
+built-in picker covers `DateFieldDefaults.PickerYearRange` (1900..2100). The date range field has
+`startLabel` and `endLabel` instead of `label`, no `placeholder` or `supportingText` slot, and takes
+its texts from `DateFieldDefaults.rangeStrings()` (`DateRangeFieldStrings`).
 
 For a completely custom text field, `DateMaskVisualTransformation(pattern)` draws the
 separators over the raw digits of a `BasicTextField` or `TextField`, and the core functions
@@ -321,8 +407,9 @@ order; partial digits are kept only if the field order stays the same, never tra
 
 Built-in strings come in English, Ukrainian, German, Spanish, Simplified Chinese and Japanese.
 
-## Not in 1.1
+## Not available yet
 
-Range input (two dates in one field), time input and date-time input are deferred to 1.2. For
-a range today, compose two date fields and check them with `externalError`, as the Stay card in
-the sample does.
+There is no time field, no date-time field and no XML view for a date range yet; they come in a
+later release. `orrery-core` already has the experimental time parsing and validation
+(`TimeInputPattern`, `validateTimeInput`) for a text field of your own. In XML layouts, use two
+`OrreryDateInputView`s and check them with `externalError`, as the sample's XML screen does.

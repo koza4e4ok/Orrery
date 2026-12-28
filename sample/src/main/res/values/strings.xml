@@ -12,7 +12,10 @@
     <string name="views_status_single">Selected %1$s</string>
     <string name="views_status_range_start">Range from %1$s, tap the last day</string>
     <string name="views_status_range">Range %1$s to %2$s</string>
-    <string name="views_status_multi">%1$d days selected</string>
+    <plurals name="views_status_multi">
+        <item quantity="one">%1$d day selected</item>
+        <item quantity="other">%1$d days selected</item>
+    </plurals>
     <string name="views_status_rejected">Rejected %1$s: %2$s</string>
     <string name="views_status_month">Showing %1$d-%2$02d</string>
     <string name="views_mode_single">Single</string>

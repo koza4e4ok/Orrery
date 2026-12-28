@@ -265,7 +265,8 @@ release, so API changes are always deliberate.
 
 | Orrery | Kotlin | Compose Multiplatform | Compose BOM (Android) | kotlinx-datetime | Android `compileSdk` |
 | --- | --- | --- | --- | --- | --- |
-| 1.1.0 (not on Maven Central), 1.1.1 | 2.5.0 | 1.13.0 | 2026.12.00 | 0.8.0 | 37.1 |
+| 1.1.1 | 2.5.0 | 1.13.0 | 2026.12.00 | 0.9.1 | 37.1 |
+| 1.1.0 (not on Maven Central) | 2.5.0 | 1.13.0 | 2026.12.00 | 0.8.0 | 37.1 |
 | 1.0.0-rc.1, 1.0.0 | 2.4.21 | 1.12.2 | 2026.11.01 | 0.8.0 | 37.1 |
 | 0.7.0 – 0.9.2 | 2.4.21 | 1.12.2 | 2026.09.00 | 0.8.0 | 37 |
 | 0.6.0 | 2.4.0 | 1.11.1 | 2026.06.01 | 0.8.0 | 36 |
@@ -273,6 +274,23 @@ release, so API changes are always deliberate.
 These are the versions each release was built against. From 1.0.0-rc.1, Android apps need
 `compileSdk 37.1` and `minSdk 24` (Compose 1.13 requires both); 0.7.0 to 0.9.2 need
 `compileSdk 37` and `minSdk 23`. Releases before 0.6.0 are Android-only.
+
+**Android apps with `minSdk` below 26 need core library desugaring.** Dates use `java.time`,
+which Android has from API 26. Without desugaring the app crashes on older versions with
+`NoClassDefFoundError`, for example for `java.time.ZoneOffset`:
+
+```kotlin
+// app/build.gradle.kts
+android {
+    compileOptions {
+        isCoreLibraryDesugaringEnabled = true
+    }
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+}
+```
 
 > **1.0 is a breaking release.** 1.0.0 (first as `1.0.0-rc.1`) removes the hidden
 > binary-compatibility bridges, `CalendarDefaults.DaysOfWeekHeader` (use `WeekHeader`) and
@@ -282,11 +300,6 @@ These are the versions each release was built against. From 1.0.0-rc.1, Android 
 > can fail with `NoSuchMethodError`. See the [0.9 to 1.0 migration guide](docs/migration/0.9-to-1.0.md).
 > From 1.0, [API-STABILITY.md](docs/API-STABILITY.md) describes what is stable and how CI
 > keeps it compatible.
-
-> **Snapshots:** development builds are published as `1.1.2-SNAPSHOT` to the Central
-> snapshots repository. To use them, add
-> `maven("https://central.sonatype.com/repository/maven-snapshots/")` to your repositories
-> and depend on the `-SNAPSHOT` version.
 
 ## Limitations
 

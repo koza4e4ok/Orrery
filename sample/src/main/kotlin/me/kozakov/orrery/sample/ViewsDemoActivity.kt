@@ -61,7 +61,8 @@ class ViewsDemoActivity : ComponentActivity() {
             range != null -> getString(R.string.views_status_range, range.start, range.endInclusive)
             start != null -> getString(R.string.views_status_range_start, start)
             single != null -> getString(R.string.views_status_single, single)
-            selection.multi.isNotEmpty() -> getString(R.string.views_status_multi, selection.multi.size)
+            selection.multi.isNotEmpty() ->
+                resources.getQuantityString(R.plurals.views_status_multi, selection.multi.size, selection.multi.size)
             else -> getString(R.string.views_status_nothing)
         }
     }

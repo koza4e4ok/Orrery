@@ -1,6 +1,8 @@
 package me.kozakov.orrery.sample;
 
 import android.widget.TextView;
+import androidx.annotation.OptIn;
+import me.kozakov.orrery.ExperimentalOrreryApi;
 import me.kozakov.orrery.views.OrreryDateInputView;
 import me.kozakov.orrery.views.OrreryFieldStyle;
 import me.kozakov.orrery.views.OrreryImeAction;
@@ -10,6 +12,7 @@ import me.kozakov.orrery.views.OrreryMonthInputView;
  * The input fields (#198) from Java. Compiled by the sample build, so the Java snippet in
  * docs/guide/input-fields.md cannot drift from the orrery-views API.
  */
+@OptIn(markerClass = ExperimentalOrreryApi.class)
 final class JavaInputFields {
     private JavaInputFields() {
     }

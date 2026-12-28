@@ -2,6 +2,7 @@
 <!-- Month snapshot, 2×2 and larger. Hourly updates pick up theme and wallpaper colour changes;
      OrreryWidgetRefreshReceiver re-renders at midnight and on clock, zone and locale changes. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:description="@string/widget_month_description"
     android:initialLayout="@layout/glance_default_loading_layout"
     android:minWidth="110dp"
@@ -12,4 +13,5 @@
     android:targetCellHeight="2"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="3600000"
-    android:widgetCategory="home_screen" />
+    android:widgetCategory="home_screen"
+    tools:targetApi="31" />

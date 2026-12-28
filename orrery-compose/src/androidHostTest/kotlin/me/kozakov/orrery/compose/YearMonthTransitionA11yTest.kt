@@ -57,7 +57,12 @@ class YearMonthTransitionA11yTest {
             state = rememberYearMonthTransitionState(initialMonth = July2026)
             scope = rememberCoroutineScope()
             yearState = rememberYearCalendarState(years.first, years.last, firstVisibleYear = 2026)
-            TestTransitionHost(state, policy, Modifier.fillMaxSize(), yearState = yearState)
+            TestTransitionHost(
+                state,
+                reducedMotionPolicy = policy,
+                modifier = Modifier.fillMaxSize(),
+                yearState = yearState,
+            )
         }
     }
 

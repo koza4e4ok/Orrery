@@ -34,6 +34,8 @@ android {
         versionName = "0.1.0"
     }
     compileOptions {
+        // kotlinx-datetime uses java.time, which Android has from API 26; minSdk is 24.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -50,6 +52,7 @@ kotlin {
 }
 
 dependencies {
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
     // The Zoom screen and the year overview pieces, shared with the iOS sample app (#185).
     implementation(project(":sample-shared"))
     implementation(project(":orrery-compose"))

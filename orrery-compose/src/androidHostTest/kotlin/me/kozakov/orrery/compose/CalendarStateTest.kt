@@ -1,7 +1,6 @@
 package me.kozakov.orrery.compose
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.material3.Text
@@ -9,6 +8,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -96,7 +96,13 @@ class CalendarStateTest {
                 snapshotFlow { state.listState.firstVisibleItemScrollOffset }.collect { if (it > 0) animated = true }
             }
             LaunchedEffect(Unit) { state.animateScrollToMonth(YearMonth(2026, 8)) }
-            BoxWithConstraints { HorizontalCalendar(state = state) { Box(Modifier.size(40.dp)) } }
+            SubcomposeLayout { constraints ->
+                val calendar =
+                    subcompose(Unit) { HorizontalCalendar(state = state) { Box(Modifier.size(40.dp)) } }
+                        .single()
+                        .measure(constraints)
+                layout(calendar.width, calendar.height) { calendar.place(0, 0) }
+            }
         }
         rule.waitForIdle()
         assertEquals(YearMonth(2026, 8), state.firstVisibleMonth)

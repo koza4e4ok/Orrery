@@ -22,6 +22,8 @@ jobs:
       API_COMPAT_ENFORCE: "true"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -43,6 +45,7 @@ jobs:
           :orrery-widget:testAndroidHostTest :orrery-widget:desktopTest :orrery-widget:wasmJsTest
           :orrery-views:testAndroidHostTest
           :sample:assembleDebug :sample:testDebugUnitTest :baselineprofile:compileBenchmarkReleaseKotlin
+          :sample:lintDebug :orrery-views:test-theme:lintDebug
       - name: ABI gate selftest
         run: python3 tools/api-compat-selftest.py
       # checkKotlinAbi above proves the dumps match the code; this proves they only add to the
@@ -131,6 +134,13 @@ jobs:
           name: test-results
           path: "*/build/test-results/"
           if-no-files-found: ignore
+      - name: Upload Android lint reports on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-lint
+          path: "**/build/reports/lint-results-*"
+          if-no-files-found: ignore
       - name: Upload screenshot diffs on failure
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -147,6 +157,8 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin

@@ -7,6 +7,15 @@
 The first 1.1 release on Maven Central. 1.1.0 was tagged but never published there, so 1.1.1
 also includes everything listed under 1.1.0 below.
 
+### Added
+
+- `WeekStripDay`, a day cell for week strips (`WeekCalendar` with `weekHeader = null`): the
+  short weekday name above the day number, a progress ring around the number and an outlined
+  pill around both on the selected day. Colors (`CalendarDefaults.weekStripDayColors`), stroke
+  widths and the pill shape are configurable, and `rememberAnimatedDayValues` animates the
+  ring. Screen readers hear the progress after the date ("Progress: 40%"), translated into all
+  six built-in languages.
+
 ### Changed
 
 - `CollapsibleCalendarScaffold` collapses and expands more smoothly. Settles now spring the
@@ -29,9 +38,20 @@ also includes everything listed under 1.1.0 below.
   chosen before, not to the first week of the month.
 - `CalendarState` and `WeekCalendarState` next/previous scroll functions called while a
   programmatic scroll runs step on from its target instead of the page on screen.
+- Build: kotlinx-datetime 0.9.1 (was 0.8.0). Orrery exposes it as an `api` dependency, so apps
+  get it too: it deprecates `TimeZone.currentSystemDefault()`, `TimeZone.of()` and
+  `LocalDateTime.toInstant(timeZone)`, and `TimeZone.toString()` no longer returns just the ID.
+  See the [0.9.0 release notes](https://github.com/Kotlin/kotlinx-datetime/releases/tag/v0.9.0) (#232).
 
 ### Fixed
 
+- Android and desktop: built-in texts (event counts, heatmap descriptions, the decade label and
+  the year announcement) use Latin digits in every locale, like the day cells and the iOS and
+  web versions. In Arabic, for example, they mixed two digit styles (#220).
+- README and the 0.9 to 1.0 migration guide: Android apps with `minSdk` 24 or 25 need core
+  library desugaring, or they crash on those versions (#222).
+- Widget guide: a minified app with `glance-appwidget:1.2.0` crashes at start; the guide now has
+  two ways to fix it (#223).
 - `CollapsibleCalendarScaffold` follows `visibleDaysOfWeek`: with hidden weekdays its week
   header had too many columns and the morph counted rows the month does not show.
 - `CalendarNavHeader` names the month it is moving to as soon as an arrow is tapped, and quick
@@ -46,6 +66,7 @@ also includes everything listed under 1.1.0 below.
 - Drag selection updates the current `dragSelection` after it is replaced by another state.
 - `VerticalCalendar` no longer shows another month for a frame when sticky headers are toggled.
 - `HeatmapCalendar` computes its summary only when the data changes.
+- `DayDecorators.badge` no longer grows with a large system font until it covers the day number (#227).
 
 ## [1.1.0] - 2026-12-18
 

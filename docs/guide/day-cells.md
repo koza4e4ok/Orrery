@@ -57,6 +57,50 @@ HorizontalCalendar(
 and month title are also slots — the defaults are `CalendarDefaults.WeekHeader`,
 `CalendarDefaults.WeekNumber` (ISO week), and `CalendarDefaults.MonthTitle`.
 
+### Week strip with progress rings
+
+`WeekStripDay` is a ready-made cell for a one-week strip: the short weekday name above the
+day number, a progress ring around the number, and an outlined pill around both on the
+selected day. The cell names its weekday, so switch the week header off:
+
+```kotlin
+val selection = rememberCalendarSelectionState(mode = SelectionMode.Single())
+val progress = rememberAnimatedDayValues(habitProgress) // Map<LocalDate, Float>
+
+WeekCalendar(
+    state = rememberWeekCalendarState(),
+    weekHeader = null,
+    dayContent = { day ->
+        WeekStripDay(
+            day = day,
+            progress = progress, // (LocalDate) -> Float?, 0f..1f
+            selectionState = selection,
+            colors = CalendarDefaults.weekStripDayColors(progressColor = Color(0xFFC8681E)),
+            pillShape = RoundedCornerShape(16.dp),
+            progressStrokeWidth = 4.dp,
+        )
+    },
+)
+```
+
+`WeekStripDay` is for week strips only. It does not treat out-of-month days differently and has no
+holiday info or decorators; use `DefaultDay` for those.
+
+Every day draws the pale track; `null` and `0f` draw no arc. Selection, today, unavailable days,
+hover, keyboard focus and the announced states work as in `DefaultDay`. If a short weekday name does
+not fit its column, for example at a large font size, the whole week shows narrow names. All rings
+of a week have the same size; in a narrow column their strokes get thinner before the numbers shrink.
+
+A selected range shows one separate pill per day, with no band joining them.
+
+Screen readers hear the date and the progress: "Monday, November 23, 2026, Progress: 40%". The
+weekday is not read twice, and a `null` progress is not announced. Change the wording with
+`progressDescription` (`%1$d` is the percentage, `%%` a percent sign), or replace the whole text
+with `describeDay`.
+
+`DayDecorators.progressRing` (below) draws around a whole `DefaultDay` cell instead; use it for
+month grids.
+
 ### What screen readers announce
 
 A `DefaultDay` cell reports two texts to TalkBack and VoiceOver:

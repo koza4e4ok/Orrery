@@ -14,7 +14,7 @@ Coming from 0.9.x? 1.0.0 itself is a one-time break; see the
 The promise covers the **stable** public declarations of Orrery's own modules:
 `orrery-core`, `orrery-compose`, `orrery-lunar`, `orrery-calendars`, `orrery-holidays`,
 `orrery-views` (from 1.1.0; every public declaration, including its XML attributes, is
-stable) and `orrery-widget` (which has no stable declarations in 1.0.x, see below).
+stable) and `orrery-widget` (which has no stable declarations yet, see below).
 
 A declaration is stable unless it carries one of the two opt-in markers from
 `orrery-core` (package `me.kozakov.orrery`):
@@ -22,14 +22,14 @@ A declaration is stable unless it carries one of the two opt-in markers from
 | Marker | Opt-in level | Meaning |
 | --- | --- | --- |
 | none | - | **Stable.** Source and binary compatible within 1.x (new entries of enums and sealed types excepted, see rule 3). |
-| `@ExperimentalOrreryApi` | warning | **Experimental.** Public and documented, but it can change or disappear in any release, including a patch release, without a deprecation cycle. Every declaration of `orrery-widget` is experimental in 1.0.x. Changes are listed under "Experimental" in the [CHANGELOG](../CHANGELOG.md). |
+| `@ExperimentalOrreryApi` | warning | **Experimental.** Public and documented, but it can change or disappear in any release, including a patch release, without a deprecation cycle. Every declaration of `orrery-widget` is still experimental. Changes are listed under "Experimental" in the [CHANGELOG](../CHANGELOG.md). |
 | `@InternalOrreryApi` | error | **Internal.** Public only so that one `orrery-*` module can use it from another. Not part of the API: no promise, not in the API reference, and unsupported outside this repository. It only works when every `orrery-*` artifact has the same version. |
 
 Opting in (`@OptIn(ExperimentalOrreryApi::class)` or the `-opt-in` compiler flag) is how you
 acknowledge that the experimental API may change under you.
 
 **Experimental API graduates** by removing the marker after an API review. For
-`orrery-widget` there is no promise until it graduates (planned for 1.1, once it has been used
+`orrery-widget` there is no promise until it graduates (planned for a later 1.x release, once it has been used
 by the sample and at least one real app for a release). From then on it is stable like the
 rest and covered by the gate.
 
@@ -37,7 +37,7 @@ rest and covered by the gate.
 
 | Area | Module | Experimental since | Declarations | Graduation |
 | --- | --- | --- | --- | --- |
-| Calendar snapshots and widgets | `orrery-widget` | 1.0.0-rc.1 | every declaration of the module | planned for 1.1, see above |
+| Calendar snapshots and widgets | `orrery-widget` | 1.0.0-rc.1 | every declaration of the module | planned for a later 1.x release, see above |
 | [Year ↔ month zoom](guide/year-month-zoom.md) (#142) | `orrery-compose` | 1.1.0 | see the list below | considered for 1.2 |
 | [Date and month input fields](guide/input-fields.md) (#198) | `orrery-core`, `orrery-compose`, `orrery-views` | 1.1.0 | see the list below | considered for 1.2 |
 
@@ -137,7 +137,7 @@ The promise covers Orrery's own API only. Orrery 1.1 is built and tested with:
 
 | Kotlin | Compose Multiplatform | Compose Multiplatform material3 | Compose BOM (Android) | kotlinx-datetime | Android `compileSdk` / `minSdk` |
 | --- | --- | --- | --- | --- | --- |
-| 2.5.0 | 1.13.0 | 1.13.0 | 2026.12.00 | 0.8.0 | 37.1 / 24 |
+| 2.5.0 | 1.13.0 | 1.13.0 | 2026.12.00 | 0.9.1 | 37.1 / 24 |
 
 These "tested with" versions are updated with each release and listed in the
 [README](../README.md#stability-and-compatibility). Orrery does not promise a range of

@@ -27,7 +27,7 @@ attributes or from Java and Kotlin. You get:
 - a built-in header with previous and next buttons and a Today button;
 - TalkBack, keyboard and D-pad support.
 
-Not in 1.1.0 (each may come later as an addition):
+Not in 1.1.1 (each may come later as an addition):
 
 - a week strip, the collapsible month and week layout (`CalendarLayout`), a vertical list,
   the year view, schedules, agendas and heatmaps;
@@ -78,7 +78,7 @@ dependencies {
 - **Core library desugaring on API 24 and 25.** Dates are
   [kotlinx-datetime](https://github.com/Kotlin/kotlinx-datetime) `LocalDate`s, which use
   `java.time` (API 26) on Android. With `minSdk` 26 or higher you can leave desugaring off.
-- **Kotlin.** Orrery 1.1.0 is built with Kotlin 2.5.0. A Kotlin app needs Kotlin 2.4 or
+- **Kotlin.** Orrery 1.1.1 is built with Kotlin 2.5.0. A Kotlin app needs Kotlin 2.4 or
   newer to read its metadata (the compiler reads metadata at most one version newer than
   itself). A Java-only app needs no Kotlin plugin; the Kotlin standard library comes in as a
   dependency.
@@ -113,7 +113,7 @@ Replace the `com.haibin.calendarview.CalendarView` tag with
 | `selected_theme_color`, `selected_text_color`, `current_day_text_color`, `current_month_text_color`, `other_month_text_color` | the theme's colours (`colorPrimary`, `colorOnPrimary`, `colorOnSurface`, ...) or a `ThemeOverlay` on the view; `orreryShowOutDates` hides the other months' days |
 | `day_text_size`, `lunar_text_size`, `calendar_height`, `calendar_padding*` | `orreryDensity` (`compact`, `comfortable`, `expanded`), layout params and the font scale; lunar text needs Compose and `orrery-lunar` |
 | `month_view`, `week_view`, `year_view` (custom View classes) | not supported; use the Compose calendar for custom cells |
-| `default_status`, `calendar_content_view_id`, `gesture_mode`, `calendar_show_mode` | not in 1.1.0; the Compose `CollapsibleCalendarScaffold` has the collapsible layout |
+| `default_status`, `calendar_content_view_id`, `gesture_mode`, `calendar_show_mode` | not in 1.1.1; the Compose `CollapsibleCalendarScaffold` has the collapsible layout |
 | `year_view_*` | not supported (`YearCalendar` is Compose) |
 
 orrery-views also has `orreryAllowClear`, `orreryStylePreset` (`materialCircle`,
@@ -149,9 +149,9 @@ The sample's layout:
 | `onCalendarOutOfRange(Calendar)`, `onCalendarSelectOutOfRange(Calendar)`, `onCalendarMultiSelectOutOfRange(Calendar)` | `OnSelectionRejectedListener.onSelectionRejected(view, event)` with `SelectionEvent.OutOfRange` |
 | `onSelectOutOfRange(Calendar, isOutOfMinRange)` | `OnSelectionRejectedListener` with `SelectionEvent.RangeTooShort` or `RangeTooLong` |
 | `onMultiSelectOutOfSize(Calendar, maxSize)` | `OnSelectionRejectedListener` with `SelectionEvent.TooManyDays` (`maxCount`) |
-| `OnCalendarInterceptListener.onCalendarIntercept(Calendar)`, `onCalendarInterceptClick(Calendar, isClick)` | not in 1.1.0: `setDateRange`, or the Compose `DisabledDates` |
+| `OnCalendarInterceptListener.onCalendarIntercept(Calendar)`, `onCalendarInterceptClick(Calendar, isClick)` | not in 1.1.1: `setDateRange`, or the Compose `DisabledDates` |
 | `OnMonthChangeListener.onMonthChange(year, month)` | `OnMonthChangedListener.onMonthChanged(view, year, month)` |
-| `OnYearChangeListener`, `OnViewChangeListener`, `OnWeekChangeListener`, `OnYearViewChangeListener`, `OnClickCalendarPaddingListener`, `OnCalendarLongClickListener` | no equivalent (no year, week or collapsible views and no long-press callback in 1.1.0) |
+| `OnYearChangeListener`, `OnViewChangeListener`, `OnWeekChangeListener`, `OnYearViewChangeListener`, `OnClickCalendarPaddingListener`, `OnCalendarLongClickListener` | no equivalent (no year, week or collapsible views and no long-press callback in 1.1.1) |
 | `getSelectedCalendar()` | `getSelection().getSingle()` |
 | `getSelectCalendarRange()` (a list of every day) | `getSelection().getRange()` (the first and last day) |
 | `getMultiSelectCalendars()` | `getSelection().getMulti()` |

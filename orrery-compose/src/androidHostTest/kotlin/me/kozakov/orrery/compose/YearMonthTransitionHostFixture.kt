@@ -23,8 +23,8 @@ internal val LinearTestSpec = tween<Float>(durationMillis = 1000, easing = Linea
 @Composable
 internal fun TestTransitionHost(
     state: YearMonthTransitionState,
-    reducedMotionPolicy: ReducedMotionPolicy = ReducedMotionPolicy.Never,
     modifier: Modifier = Modifier,
+    reducedMotionPolicy: ReducedMotionPolicy = ReducedMotionPolicy.Never,
     onYearCell: () -> Unit = {},
     onMonthLayer: () -> Unit = {},
     yearState: YearCalendarState = rememberYearCalendarState(startYear = 2026, endYear = 2026, firstVisibleYear = 2026),

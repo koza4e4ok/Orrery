@@ -712,7 +712,7 @@ private fun DefaultDayContent(
 }
 
 /** Forwards only [PressInteraction]s from [source]. */
-private class PressOnlyInteractionSource(
+internal class PressOnlyInteractionSource(
     source: InteractionSource,
 ) : InteractionSource {
     override val interactions: Flow<Interaction> = source.interactions.filter { it is PressInteraction }

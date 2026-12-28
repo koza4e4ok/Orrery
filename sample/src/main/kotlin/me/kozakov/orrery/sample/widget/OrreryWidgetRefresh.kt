@@ -1,5 +1,6 @@
 package me.kozakov.orrery.sample.widget
 
+import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -21,7 +22,10 @@ import kotlin.time.Duration.Companion.seconds
  * Re-renders the calendar widgets when "today" changes: at local midnight (an alarm set by
  * [scheduleMidnightRefresh]) and when the clock, the time zone or the locale changes.
  * Theme and wallpaper colour changes are picked up by the hourly update in the widget info.
+ *
+ * Not exported, and every action means the same refresh, so there is no action to check.
  */
+@SuppressLint("UnsafeProtectedBroadcastReceiver")
 class OrreryWidgetRefreshReceiver : BroadcastReceiver() {
     // An exception that escapes this scope would kill the app process on a background
     // broadcast, so log it instead. The timeout and finally make sure finish() runs before

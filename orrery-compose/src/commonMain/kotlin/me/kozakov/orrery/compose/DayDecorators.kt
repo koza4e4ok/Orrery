@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -62,6 +63,42 @@ public fun interface DayDecorator {
 private const val DAYS_PER_WEEK = 7
 
 private val ProgressRingInset = 3.dp
+
+/**
+ * Draws a full [trackColor] circle and, unless [value] is null, a clockwise arc from 12 o'clock over
+ * it. Both share the center line of the [side] x [side] square at [topLeft].
+ */
+@Suppress("LongParameterList")
+internal fun DrawScope.drawProgressRing(
+    value: Float?,
+    topLeft: Offset,
+    side: Float,
+    color: Color,
+    strokeWidth: Float,
+    trackColor: Color,
+    trackStrokeWidth: Float,
+) {
+    val arcSize = Size(side, side)
+    drawArc(
+        color = trackColor,
+        startAngle = 0f,
+        sweepAngle = 360f,
+        useCenter = false,
+        topLeft = topLeft,
+        size = arcSize,
+        style = Stroke(width = trackStrokeWidth, cap = StrokeCap.Round),
+    )
+    if (value == null) return
+    drawArc(
+        color = color,
+        startAngle = -90f,
+        sweepAngle = 360f * value.coerceIn(0f, 1f),
+        useCenter = false,
+        topLeft = topLeft,
+        size = arcSize,
+        style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
+    )
+}
 
 /** What [DefaultDay] knows about the cell when a built-in decorator draws. */
 internal class DayCellDrawState(
@@ -504,28 +541,16 @@ public object DayDecorators {
         DayDecorator { day ->
             val value = progress(day.date)
             if (value != null) {
-                val stroke = Stroke(width = strokeWidth.toPx(), cap = StrokeCap.Round)
                 // Inset so the ring never overlaps the cell's today/selection outline.
                 val side = size.minDimension - 2 * ProgressRingInset.toPx() - strokeWidth.toPx()
-                val topLeft = Offset((size.width - side) / 2f, (size.height - side) / 2f)
-                val arcSize = Size(side, side)
-                drawArc(
-                    color = trackColor,
-                    startAngle = 0f,
-                    sweepAngle = 360f,
-                    useCenter = false,
-                    topLeft = topLeft,
-                    size = arcSize,
-                    style = stroke,
-                )
-                drawArc(
+                drawProgressRing(
+                    value = value,
+                    topLeft = Offset((size.width - side) / 2f, (size.height - side) / 2f),
+                    side = side,
                     color = color,
-                    startAngle = -90f,
-                    sweepAngle = 360f * value.coerceIn(0f, 1f),
-                    useCenter = false,
-                    topLeft = topLeft,
-                    size = arcSize,
-                    style = stroke,
+                    strokeWidth = strokeWidth.toPx(),
+                    trackColor = trackColor,
+                    trackStrokeWidth = strokeWidth.toPx(),
                 )
             }
         }
@@ -622,6 +647,9 @@ public object DayDecorators {
      * <= 0 draw nothing; counts above [maxCount] render as "[maxCount]+".
      * Draws over the day content.
      *
+     * The bubble does not grow with a system font size above 100 %, so it
+     * leaves the larger day number readable.
+     *
      * In [DefaultDay], the bubble on a selected day gets a 1 dp outline in
      * [selectedOutlineColor] (null uses the cell's selected content color)
      * that separates it from the selection fill it overlaps.
@@ -649,10 +677,12 @@ public object DayDecorators {
                 val value = count(day.date)
                 if (value <= 0) return
                 val text = if (value > maxCount) "$maxCount+" else value.toString()
-                val layout = textMeasurer.measure(text, textStyle)
+                val textDensity = Density(density, fontScale.coerceAtMost(1f))
+                val layout = textMeasurer.measure(text, textStyle, density = textDensity)
                 val bubbleHeight = layout.size.height + 2.dp.toPx()
                 val bubbleWidth = maxOf(bubbleHeight, layout.size.width + 8.dp.toPx())
-                val inset = 2.dp.toPx()
+                // Closer to the corner as the day number grows.
+                val inset = 2.dp.toPx() / fontScale.coerceAtLeast(1f)
                 val left =
                     if (layoutDirection == LayoutDirection.Rtl) {
                         inset

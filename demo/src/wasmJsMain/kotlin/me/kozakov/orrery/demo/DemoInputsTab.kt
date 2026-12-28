@@ -35,9 +35,11 @@ import me.kozakov.orrery.compose.OrreryDateField
 import me.kozakov.orrery.compose.OrreryDatePickerDialog
 import me.kozakov.orrery.compose.OrreryMonthField
 import me.kozakov.orrery.compose.OrreryOutlinedDateField
+import me.kozakov.orrery.compose.OrreryOutlinedDateRangeField
 import me.kozakov.orrery.compose.OrreryOutlinedMonthField
 import me.kozakov.orrery.compose.rememberOrreryDateFieldState
 import me.kozakov.orrery.compose.rememberOrreryDatePickerState
+import me.kozakov.orrery.compose.rememberOrreryDateRangeFieldState
 import me.kozakov.orrery.compose.rememberOrreryMonthFieldState
 import me.kozakov.orrery.core.DateInputPattern
 import me.kozakov.orrery.core.DateInputValidation
@@ -45,7 +47,7 @@ import me.kozakov.orrery.core.DisabledDates
 import me.kozakov.orrery.core.MonthInputPattern
 
 /**
- * The experimental masked date and month input fields (#198), as on the Android sample's Input
+ * The experimental masked date, date range and month input fields (#198, #214), as on the Android sample's Input
  * fields screen: bounds and disabled dates, a form-level error passed in as `externalError`, the
  * built-in, a custom and no picker button, and state hoisted out of the fields.
  */
@@ -59,6 +61,7 @@ internal fun InputsTab(ui: DemoUiState) {
         BirthDateCard(today)
         AppointmentCard(today)
         StayCard(today)
+        TripCard(today)
         HoistedStateCard(today)
         MonthFieldsCard(today)
     }
@@ -157,6 +160,16 @@ private fun StayCard(today: LocalDate) {
             dismissButton = { TextButton(onClick = { ownPicker = false }) { Text("Cancel") } },
             state = picker,
         )
+    }
+}
+
+/** One range field instead of two date fields: it checks the order and the length by itself. */
+@Composable
+private fun TripCard(today: LocalDate) {
+    val trip = rememberOrreryDateRangeFieldState(minDate = today, minRangeDays = 2, maxRangeDays = 14)
+    InputCard("Trip", "One date range field, 2 to 14 days") {
+        OrreryOutlinedDateRangeField(state = trip, modifier = Modifier.fillMaxWidth())
+        Status(trip.value?.let { "Trip: ${it.start} to ${it.endInclusive}" } ?: "Enter 2 to 14 days")
     }
 }
 

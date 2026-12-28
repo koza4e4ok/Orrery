@@ -7,6 +7,7 @@ import kotlinx.datetime.YearMonth
 import me.kozakov.orrery.ExperimentalOrreryApi
 import me.kozakov.orrery.InternalOrreryApi
 import me.kozakov.orrery.compose.OrreryDateFieldState
+import me.kozakov.orrery.compose.OrreryDateRangeFieldState
 import me.kozakov.orrery.compose.OrreryMonthFieldState
 import me.kozakov.orrery.compose.localeDateInputPattern
 import me.kozakov.orrery.compose.localeMonthInputPattern
@@ -44,6 +45,35 @@ public fun updateOrreryDateFieldBounds(
 @InternalOrreryApi
 public fun updateOrreryDateFieldPattern(
     state: OrreryDateFieldState,
+    pattern: DateInputPattern?,
+) {
+    state.updatePattern(pattern ?: localeDateInputPattern())
+}
+
+/** A new empty date range field state; [pattern] null uses the default locale's numeric date format. */
+@InternalOrreryApi
+public fun newOrreryDateRangeFieldState(pattern: DateInputPattern?): OrreryDateRangeFieldState =
+    OrreryDateRangeFieldState(pattern ?: localeDateInputPattern())
+
+/** Applies the bounds, disabled dates and range rules of a view to [state]. */
+@Suppress("LongParameterList")
+@InternalOrreryApi
+public fun updateOrreryDateRangeFieldRules(
+    state: OrreryDateRangeFieldState,
+    minDate: LocalDate?,
+    maxDate: LocalDate?,
+    disabledDates: DisabledDates,
+    disallowDisabledInRange: Boolean,
+    minRangeDays: Int,
+    maxRangeDays: Int?,
+) {
+    state.updateRules(minDate, maxDate, disabledDates, disallowDisabledInRange, minRangeDays, maxRangeDays)
+}
+
+/** Like [updateOrreryDateFieldPattern] for both ends of a range. */
+@InternalOrreryApi
+public fun updateOrreryDateRangeFieldPattern(
+    state: OrreryDateRangeFieldState,
     pattern: DateInputPattern?,
 ) {
     state.updatePattern(pattern ?: localeDateInputPattern())

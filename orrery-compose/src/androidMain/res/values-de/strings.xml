@@ -74,4 +74,16 @@
     <string name="orrery_month_input_out_of_range_error">Monat außerhalb des zulässigen Bereichs</string>
     <string name="orrery_input_picker_confirm">OK</string>
     <string name="orrery_input_picker_cancel">Abbrechen</string>
+    <string name="orrery_date_range_input_open_picker">Zeitraumauswahl öffnen</string>
+    <string name="orrery_date_range_input_missing_start_error">Startdatum eingeben</string>
+    <string name="orrery_date_range_input_missing_end_error">Enddatum eingeben</string>
+    <string name="orrery_date_range_input_end_before_start_error">Enddatum darf nicht vor dem Startdatum liegen</string>
+    <string name="orrery_date_range_input_too_short_error">Mindestens %1$d Tage wählen</string>
+    <string name="orrery_date_range_input_too_long_error">Höchstens %1$d Tage wählen</string>
+    <string name="orrery_date_range_input_contains_disabled_error">Zeitraum enthält ein nicht verfügbares Datum</string>
+    <string name="orrery_time_input_label">Uhrzeit</string>
+    <string name="orrery_time_input_open_picker">Uhrzeitauswahl öffnen</string>
+    <string name="orrery_time_input_invalid_error">Gültige Uhrzeit eingeben</string>
+    <string name="orrery_time_input_missing_period_error">AM oder PM wählen</string>
+    <string name="orrery_time_input_out_of_range_error">Uhrzeit außerhalb des zulässigen Bereichs</string>
 </resources>

@@ -15,6 +15,18 @@ also includes everything listed under 1.1.0 below.
   widths and the pill shape are configurable, and `rememberAnimatedDayValues` animates the
   ring. Screen readers hear the progress after the date ("Progress: 40%"), translated into all
   six built-in languages.
+- Experimental (`@ExperimentalOrreryApi`) Compose date range field (#214):
+  `OrreryOutlinedDateRangeField` / `OrreryDateRangeField` with `OrreryDateRangeFieldState`,
+  remembered saveably via `rememberOrreryDateRangeFieldState`. Start and end are two linked masked
+  date fields, side by side or stacked depending on the width (`DateRangeFieldLayout`), with
+  min/max dates, `DisabledDates` and a minimum and maximum length. One calendar button opens
+  `OrreryDateRangePickerDialog` (`onPickerClick` replaces it). Texts come in all six built-in
+  languages (`DateRangeFieldStrings`, `DateFieldDefaults.rangeStrings`). There is no XML view for
+  a date range yet. See the [input fields guide](docs/guide/input-fields.md#date-range).
+- Experimental (`@ExperimentalOrreryApi`) date range and time validation in `orrery-core` (#214):
+  `validateDateRangeInput` returns a `DateRangeInputValidation`; `TimeInputPattern` formats,
+  parses and masks 12-hour and 24-hour times and reads pasted ones, and `validateTimeInput`
+  returns a `TimeInputValidation`. This is the engine only: there is no time field yet.
 
 ### Changed
 

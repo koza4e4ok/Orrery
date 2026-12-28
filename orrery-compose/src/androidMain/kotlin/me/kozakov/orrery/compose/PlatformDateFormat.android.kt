@@ -25,6 +25,8 @@ internal actual fun localeTimePattern(
     is24Hour: Boolean,
 ): String = DateFormat.getBestDateTimePattern(locale, if (is24Hour) "Hm" else "hm")
 
+internal actual fun localeDayPeriodPattern(locale: Locale): String = localeTimePattern(locale, is24Hour = false)
+
 /** The system "Use 24-hour format" setting, which falls back to the locale when unset (as M3's TimePicker does). */
 @Composable
 internal actual fun systemUses24HourClock(): Boolean = DateFormat.is24HourFormat(LocalContext.current)

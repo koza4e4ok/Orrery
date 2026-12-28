@@ -87,4 +87,16 @@ private val OrreryString.resId: Int
             OrreryString.MonthInputOutOfRangeError -> R.string.orrery_month_input_out_of_range_error
             OrreryString.InputPickerConfirm -> R.string.orrery_input_picker_confirm
             OrreryString.InputPickerCancel -> R.string.orrery_input_picker_cancel
+            OrreryString.DateRangeInputOpenPicker -> R.string.orrery_date_range_input_open_picker
+            OrreryString.DateRangeInputMissingStartError -> R.string.orrery_date_range_input_missing_start_error
+            OrreryString.DateRangeInputMissingEndError -> R.string.orrery_date_range_input_missing_end_error
+            OrreryString.DateRangeInputEndBeforeStartError -> R.string.orrery_date_range_input_end_before_start_error
+            OrreryString.DateRangeInputTooShortError -> R.string.orrery_date_range_input_too_short_error
+            OrreryString.DateRangeInputTooLongError -> R.string.orrery_date_range_input_too_long_error
+            OrreryString.DateRangeInputContainsDisabledError -> R.string.orrery_date_range_input_contains_disabled_error
+            OrreryString.TimeInputLabel -> R.string.orrery_time_input_label
+            OrreryString.TimeInputOpenPicker -> R.string.orrery_time_input_open_picker
+            OrreryString.TimeInputInvalidError -> R.string.orrery_time_input_invalid_error
+            OrreryString.TimeInputMissingPeriodError -> R.string.orrery_time_input_missing_period_error
+            OrreryString.TimeInputOutOfRangeError -> R.string.orrery_time_input_out_of_range_error
         }

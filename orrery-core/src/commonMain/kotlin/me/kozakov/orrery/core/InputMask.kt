@@ -1,7 +1,7 @@
 package me.kozakov.orrery.core
 
 /*
- * Shared engine behind DateInputPattern and MonthInputPattern (#198): a pattern is a
+ * Shared engine behind DateInputPattern, MonthInputPattern (#198) and TimeInputPattern (#214): a pattern is a
  * leading literal followed by numeric fields, each with the literal that follows it.
  * Everything here is hand-written single-pass code over bounded input; no regular
  * expressions and no exceptions on the typing path. Entered digits and dates are never
@@ -30,6 +30,8 @@ internal enum class InputField(
     YEAR('y'),
     MONTH('M'),
     DAY('d'),
+    HOUR('H'),
+    MINUTE('m'),
 }
 
 /** One numeric field of a mask and the literal shown after it (the trailing literal for the last field). */
@@ -252,6 +254,8 @@ private class MaskTokenizer(
             'y', 'u' -> InputField.YEAR
             'M', 'L' -> InputField.MONTH
             'd' -> InputField.DAY
+            'H' -> InputField.HOUR
+            'm' -> InputField.MINUTE
             else -> null
         }?.takeIf { it in required }
 
@@ -324,7 +328,7 @@ internal fun isForbiddenPatternChar(c: Char): Boolean =
  * Text made only of apostrophes is written as doubled apostrophes without outer quotes:
  * `''''` would read back as two apostrophes, `''` reads back as one.
  */
-private fun quoteLiteral(text: String): String =
+internal fun quoteLiteral(text: String): String =
     when {
         text.isNotEmpty() && text.all { it == '\'' } -> text.replace("'", "''")
         text.any { it in 'a'..'z' || it in 'A'..'Z' || it in "'[]{}#" } -> "'" + text.replace("'", "''") + "'"

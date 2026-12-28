@@ -816,6 +816,9 @@ internal fun PickerButton(
  * text is the digit buffer, shown through [visualTransformation]; [onInput] gets every edit.
  * With [showErrorMessage] false an [errorMessage] is only reported to screen readers, and the
  * caller shows it elsewhere.
+ *
+ * [validate] runs on focus loss, Enter and any IME action. With [submitOnly] it runs only on a
+ * submit (an IME action, or Enter pressed in this field), once each, and the caller handles focus loss.
  */
 @Suppress("LongParameterList", "LongMethod")
 @Composable
@@ -839,6 +842,7 @@ internal fun MaskedTextField(
     colors: TextFieldColors?,
     shape: Shape?,
     showErrorMessage: Boolean = true,
+    submitOnly: Boolean = false,
 ) {
     var editing by remember { mutableStateOf(TextFieldValue(rawDigits, TextRange(rawDigits.length))) }
     // A write from outside (setDate, the picker, a locale change) puts the cursor at the end.
@@ -861,17 +865,37 @@ internal fun MaskedTextField(
                 TextFieldValue(digits, TextRange(cursor))
             }
     }
-    val actions = remember(keyboardActions, validate) { keyboardActions.validating(validate) }
+    // Enter runs the IME action when pressed, except in a read-only field, and that may move focus:
+    // its release then arrives here a second time, or in another field that nobody submitted.
+    var enterPending by remember { mutableStateOf(false) }
+    val actions =
+        remember(keyboardActions, validate) {
+            keyboardActions.validating {
+                enterPending = false
+                validate()
+            }
+        }
     val textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
     val supporting: (@Composable () -> Unit)? =
         if (errorMessage != null && showErrorMessage) ({ Text(errorMessage) }) else supportingText
     val fieldModifier =
         modifier
             .onFocusChanged {
-                if (focused && !it.isFocused) validate()
+                if (focused && !it.isFocused) {
+                    enterPending = false
+                    if (!submitOnly) validate()
+                }
                 focused = it.isFocused
             }.onPreviewKeyEvent {
-                if (it.type == KeyEventType.KeyUp && (it.key == Key.Enter || it.key == Key.NumPadEnter)) validate()
+                if (it.key == Key.Enter || it.key == Key.NumPadEnter) {
+                    if (it.type == KeyEventType.KeyDown) {
+                        // Enter on the trailing button passes through here too.
+                        enterPending = focused
+                    } else if (it.type == KeyEventType.KeyUp) {
+                        if (enterPending || !submitOnly) validate()
+                        enterPending = false
+                    }
+                }
                 false
             }.semantics {
                 stateDescription?.let { this.stateDescription = it }

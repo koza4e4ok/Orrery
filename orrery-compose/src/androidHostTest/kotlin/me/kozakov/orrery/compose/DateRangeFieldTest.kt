@@ -4,16 +4,31 @@ package me.kozakov.orrery.compose
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.MutableIntState
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
+import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -24,7 +39,6 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.StateRestorationTester
@@ -35,7 +49,12 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -62,6 +81,8 @@ class DateRangeFieldTest {
 
     private lateinit var state: OrreryDateRangeFieldState
     private lateinit var strings: DateRangeFieldStrings
+    private lateinit var colors: TextFieldColors
+    private lateinit var focusManager: FocusManager
     private val ranges = mutableListOf<ClosedRange<LocalDate>?>()
     private var width by mutableStateOf(300.dp)
 
@@ -78,10 +99,15 @@ class DateRangeFieldTest {
         maxRangeDays: Int? = null,
         layoutDirection: LayoutDirection = LayoutDirection.Ltr,
         externalError: String? = null,
+        enabled: Boolean = true,
+        readOnly: Boolean = false,
+        fieldColors: TextFieldColors = OutlinedTextFieldDefaults.colors(),
         onPickerClick: (() -> Unit)? = null,
     ) {
         MaterialTheme {
             strings = DateFieldDefaults.rangeStrings()
+            colors = fieldColors
+            focusManager = LocalFocusManager.current
             state =
                 rememberOrreryDateRangeFieldState(
                     initialStartDate = start,
@@ -98,8 +124,11 @@ class DateRangeFieldTest {
                         state = state,
                         modifier = Modifier.width(width).testTag(FIELD),
                         onRangeChange = { ranges += it },
+                        enabled = enabled,
+                        readOnly = readOnly,
                         externalError = externalError,
                         onPickerClick = onPickerClick,
+                        colors = fieldColors,
                         today = LocalDate(2026, 3, 1),
                     )
                     OutlinedTextField(value = "", onValueChange = {}, modifier = Modifier.testTag(OTHER))
@@ -108,7 +137,10 @@ class DateRangeFieldTest {
         }
     }
 
-    private fun ends() = rule.onAllNodes(hasSetTextAction() and hasAnyAncestor(hasTestTag(FIELD)))
+    private fun ends() =
+        rule.onAllNodes(
+            SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText) and hasAnyAncestor(hasTestTag(FIELD)),
+        )
 
     private fun start() = ends()[0]
 
@@ -174,6 +206,80 @@ class DateRangeFieldTest {
         end().performImeAction()
         rule.waitForIdle()
         assertEquals(strings.missingStartError, start().error())
+        assertNull(end().error())
+    }
+
+    @Test
+    fun hardwareEnterOnTheEndFlagsTheMissingStart() = submittingTheEndFlagsTheMissingStart(Key.Enter)
+
+    @Test
+    fun numPadEnterOnTheEndFlagsTheMissingStart() = submittingTheEndFlagsTheMissingStart(Key.NumPadEnter)
+
+    private fun submittingTheEndFlagsTheMissingStart(key: Key) {
+        rule.setContent { Content() }
+        end().performClick()
+        end().performTextReplacement("03202026")
+        end().performKeyInput { pressKey(key) }
+        rule.waitForIdle()
+        assertEquals(strings.missingStartError, start().error())
+        assertNull(end().error())
+    }
+
+    @Test
+    fun hardwareEnterOnAReadOnlyEndFlagsTheMissingStart() {
+        rule.setContent { Content(end = march20, readOnly = true) }
+        end().performClick()
+        end().performKeyInput { pressKey(Key.Enter) }
+        rule.waitForIdle()
+        assertEquals(strings.missingStartError, start().error())
+    }
+
+    @Test
+    fun eachSubmitValidatesOnce() {
+        var validations = 0
+        rule.setContent {
+            MaterialTheme {
+                MaskedTextField(
+                    outlined = true,
+                    rawDigits = "0314",
+                    onInput = { it },
+                    validate = { validations++ },
+                    visualTransformation = VisualTransformation.None,
+                    modifier = Modifier.testTag(FIELD),
+                    enabled = true,
+                    readOnly = false,
+                    label = null,
+                    placeholder = null,
+                    supportingText = null,
+                    errorMessage = null,
+                    stateDescription = null,
+                    trailingIcon = null,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = {}),
+                    colors = null,
+                    shape = null,
+                    submitOnly = true,
+                )
+            }
+        }
+        val field = rule.onNodeWithTag(FIELD)
+        field.performClick()
+        field.performImeAction()
+        rule.runOnIdle { assertEquals(1, validations) }
+        field.performKeyInput { pressKey(Key.Enter) }
+        rule.runOnIdle { assertEquals(2, validations) }
+        field.performKeyInput { pressKey(Key.NumPadEnter) }
+        rule.runOnIdle { assertEquals(3, validations) }
+    }
+
+    @Test
+    fun hardwareEnterOnTheStartDoesNotFlagTheMissingEnd() {
+        rule.setContent { Content() }
+        start().performClick()
+        start().performTextReplacement("03142026")
+        start().performKeyInput { pressKey(Key.Enter) }
+        rule.waitForIdle()
+        assertFalse(state.isError)
         assertNull(end().error())
     }
 
@@ -273,6 +379,49 @@ class DateRangeFieldTest {
         rule.onNode(isDialog()).assertDoesNotExist()
         assertEquals("0314", state.startState.rawDigits)
         assertEquals(emptyList<Any?>(), ranges)
+        assertFalse(state.isError)
+    }
+
+    @Test
+    fun pickerDoesNotFlagAHalfTypedStart() = pickerDoesNotFlagAHalfTyped(::start) { openPickerLosingFocus() }
+
+    @Test
+    fun pickerDoesNotFlagAHalfTypedEnd() = pickerDoesNotFlagAHalfTyped(::end) { openPickerLosingFocus() }
+
+    @Test
+    fun pickerOpenedWithTheKeyboardDoesNotFlagAHalfTypedEnd() =
+        pickerDoesNotFlagAHalfTyped(::end) {
+            end().performKeyInput { pressKey(Key.Tab) }
+            val button = rule.onNodeWithContentDescription(strings.openPickerDescription)
+            button.assertIsFocused()
+            button.performKeyInput { pressKey(Key.Enter) }
+        }
+
+    /** The open dialog takes the focus on desktop, but not under Robolectric. */
+    private fun openPickerLosingFocus() {
+        openPicker()
+        rule.runOnIdle { focusManager.clearFocus() }
+    }
+
+    private fun pickerDoesNotFlagAHalfTyped(
+        field: () -> SemanticsNodeInteraction,
+        open: () -> Unit,
+    ) {
+        rule.setContent { Content() }
+        field().performClick()
+        field().performTextReplacement("0314")
+        open()
+        rule.waitForIdle()
+        rule.onNode(isDialog()).assertExists()
+        assertFalse(state.isError)
+        Espresso.pressBack()
+        rule.waitForIdle()
+        rule.onNode(isDialog()).assertDoesNotExist()
+        assertFalse(state.isError)
+        assertNull(field().error())
+        rule.onNodeWithTag(OTHER).performClick()
+        rule.waitForIdle()
+        assertTrue(field().error()!!, "MM/DD/YYYY" in field().error()!!)
     }
 
     @Test
@@ -339,6 +488,97 @@ class DateRangeFieldTest {
         rule.onNodeWithText(strings.pickerConfirm).performClick()
         rule.onNode(isDialog()).assertDoesNotExist()
         assertEquals(march14..march20, state.value)
+    }
+
+    @Test
+    fun savedStateHoldsNoEnums() {
+        lateinit var registry: SaveableStateRegistry
+        rule.setContent {
+            registry = remember { SaveableStateRegistry(emptyMap()) { true } }
+            CompositionLocalProvider(LocalSaveableStateRegistry provides registry) { Content() }
+        }
+        val saved = rule.runOnIdle { registry.performSave() }.values.flatten()
+        assertEquals(emptyList<Any?>(), saved.map { (it as? State<*>)?.value ?: it }.filterIsInstance<Enum<*>>())
+    }
+
+    @Test
+    fun unknownSavedFocusTargetFallsBackToThePickerButton() {
+        var registry by mutableStateOf(SaveableStateRegistry(emptyMap()) { true })
+        var shown by mutableStateOf(true)
+        rule.setContent {
+            CompositionLocalProvider(LocalSaveableStateRegistry provides registry) {
+                if (shown) Content(march14, march20)
+            }
+        }
+        start().performClick()
+        openPicker()
+        rule.runOnIdle {
+            val saved =
+                registry.performSave().mapValues { (_, values) ->
+                    values.map { if (it is MutableIntState) mutableIntStateOf(99) else it }
+                }
+            assertEquals(1, saved.values.flatten().count { it is MutableIntState })
+            shown = false
+            registry = SaveableStateRegistry(saved) { true }
+        }
+        rule.waitForIdle()
+        shown = true
+        rule.onNodeWithText(strings.pickerConfirm).performClick()
+        rule.waitForIdle()
+        rule.onNode(isDialog()).assertDoesNotExist()
+        start().assertIsNotFocused()
+        end().assertIsNotFocused()
+    }
+
+    @Test
+    fun disabledFieldDimsTheSharedError() {
+        width = 400.dp
+        rule.setContent { Content(march20, march14, enabled = false) }
+        assertEquals(colors.disabledSupportingTextColor, textColor(strings.endBeforeStartError))
+    }
+
+    @Test
+    fun enabledFieldKeepsTheSharedErrorColor() {
+        width = 400.dp
+        rule.setContent { Content(march20, march14) }
+        assertEquals(colors.errorSupportingTextColor, textColor(strings.endBeforeStartError))
+    }
+
+    @Test
+    fun disabledStackedFieldDimsTheStartHint() {
+        rule.setContent { Content(march20, march14, enabled = false) }
+        assertEquals(colors.disabledSupportingTextColor, textColor("Format: MM/DD/YYYY"))
+    }
+
+    @Test
+    fun stackedStartHintFollowsItsFocus() {
+        // The default focused and unfocused colors are the same.
+        val focused = Color.Blue
+        rule.setContent {
+            Content(
+                march20,
+                march14,
+                fieldColors = OutlinedTextFieldDefaults.colors(focusedSupportingTextColor = focused),
+            )
+        }
+        assertEquals(colors.unfocusedSupportingTextColor, textColor("Format: MM/DD/YYYY"))
+        start().performClick()
+        assertEquals(focused, textColor("Format: MM/DD/YYYY"))
+        end().performClick()
+        assertEquals(colors.unfocusedSupportingTextColor, textColor("Format: MM/DD/YYYY"))
+    }
+
+    private fun textColor(text: String): Color {
+        rule.waitForIdle()
+        val layouts = mutableListOf<TextLayoutResult>()
+        rule
+            .onNodeWithText(text, useUnmergedTree = true)
+            .fetchSemanticsNode()
+            .config[SemanticsActions.GetTextLayoutResult]
+            .action!!(layouts)
+        return layouts
+            .single()
+            .layoutInput.style.color
     }
 
     @Test

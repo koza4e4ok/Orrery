@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -124,8 +125,9 @@ public class DateRangeFieldStrings(
  * together they are checked against [OrreryDateRangeFieldState]'s range rules. The ends sit side
  * by side when there is room and are stacked otherwise, see [layout].
  *
- * An unfinished date becomes an error when its end loses focus, a missing one when the whole
- * field does. A range that breaks a rule is an error as soon as both dates are complete.
+ * An unfinished date becomes an error when focus moves to the other end or leaves the field, a
+ * missing one when focus leaves the field. A range that breaks a rule is an error as soon as both
+ * dates are complete.
  *
  * The calendar button on the end field opens [OrreryDateRangePickerDialog] and writes both dates
  * back, and focus returns to where it was; pass [onPickerClick] to show your own picker instead,
@@ -134,6 +136,8 @@ public class DateRangeFieldStrings(
  * @param onRangeChange Called with the new [OrreryDateRangeFieldState.value] whenever typing or
  *   the picker changes it.
  * @param externalError Error from outside the field, e.g. form validation; the field's own error wins.
+ * @param onPickerClick Replaces the built-in picker; moving focus to your own picker counts as
+ *   leaving the field, so an unfinished or missing date becomes an error.
  * @param keyboardOptions Options of both ends, except that the start's IME action is always Next.
  * @param keyboardActions Actions of the end field; the start's Next moves to the end field.
  * @param pickerPresets Preset ranges offered by the built-in picker, see [DatePickerDefaults.rangePresets].
@@ -276,12 +280,22 @@ private fun DateRangeFieldImpl(
     var focusedText by remember { mutableStateOf<RangePart?>(null) }
     var fieldFocused by remember { mutableStateOf(false) }
     var pickerOpen by rememberSaveable { mutableStateOf(false) }
-    var returnFocusTo by rememberSaveable { mutableStateOf(RangePart.PickerButton) }
+    var pickerWasOpen by remember { mutableStateOf(false) }
+    // The ordinal of a [RangePart]: not every platform can save an enum.
+    var returnFocusTo by rememberSaveable { mutableIntStateOf(RangePart.PickerButton.ordinal) }
+    var lastFocusedText by remember { mutableStateOf<RangePart?>(null) }
 
     fun Modifier.rangePart(part: RangePart): Modifier =
         focusRequester(requesters.getValue(part)).onFocusChanged {
             if (it.isFocused) {
                 focusedText = part
+                // Only the other end taking over counts as leaving an end: the picker and its button
+                // do not, nor does focus on its way back from the picker.
+                if (!pickerOpen && !pickerWasOpen) {
+                    if (lastFocusedText == RangePart.Start && part == RangePart.End) state.startState.validate()
+                    if (lastFocusedText == RangePart.End && part == RangePart.Start) state.endState.validate()
+                    lastFocusedText = part
+                }
             } else if (focusedText == part) {
                 focusedText = null
             }
@@ -306,9 +320,11 @@ private fun DateRangeFieldImpl(
                     outlined = outlined,
                     state = state.startState,
                     onInput = { text -> state.reporting(onRangeChange) { state.inputStart(text) } },
+                    onSubmit = { state.startState.validate() },
                     modifier = Modifier.rangePart(RangePart.Start),
                     enabled = enabled,
                     readOnly = readOnly,
+                    focused = focusedText == RangePart.Start,
                     label = resolveSlot(startLabel) { EndLabel(strings.startLabel) },
                     displayPattern = displayPattern,
                     ownError =
@@ -322,7 +338,8 @@ private fun DateRangeFieldImpl(
                     showHint = rangeError == null || !sideBySide,
                     trailingIcon = null,
                     keyboardOptions = keyboardOptions.copy(imeAction = ImeAction.Next),
-                    keyboardActions = KeyboardActions(onNext = { endRequester.requestFocus() }),
+                    keyboardActions =
+                        remember(endRequester) { KeyboardActions(onNext = { endRequester.requestFocus() }) },
                     colors = colors,
                     shape = shape,
                     strings = strings,
@@ -331,9 +348,11 @@ private fun DateRangeFieldImpl(
                     outlined = outlined,
                     state = state.endState,
                     onInput = { text -> state.reporting(onRangeChange) { state.inputEnd(text) } },
+                    onSubmit = { state.validate() },
                     modifier = Modifier.rangePart(RangePart.End),
                     enabled = enabled,
                     readOnly = readOnly,
+                    focused = focusedText == RangePart.End,
                     label = resolveSlot(endLabel) { EndLabel(strings.endLabel) },
                     displayPattern = displayPattern,
                     ownError =
@@ -356,7 +375,7 @@ private fun DateRangeFieldImpl(
                                     if (onPickerClick != null) {
                                         onPickerClick()
                                     } else {
-                                        returnFocusTo = focusedText ?: RangePart.PickerButton
+                                        returnFocusTo = (focusedText ?: RangePart.PickerButton).ordinal
                                         pickerOpen = true
                                     }
                                 }
@@ -365,7 +384,7 @@ private fun DateRangeFieldImpl(
                             null
                         },
                     keyboardOptions = keyboardOptions,
-                    keyboardActions = keyboardActions.validating { state.validate() },
+                    keyboardActions = keyboardActions,
                     colors = colors,
                     shape = shape,
                     strings = strings,
@@ -377,7 +396,8 @@ private fun DateRangeFieldImpl(
                         Modifier
                             .padding(start = 16.dp, top = 4.dp, end = 16.dp)
                             .semantics { liveRegion = LiveRegionMode.Polite },
-                        color = colors.errorSupportingTextColor,
+                        color =
+                            if (enabled) colors.errorSupportingTextColor else colors.disabledSupportingTextColor,
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
@@ -398,10 +418,13 @@ private fun DateRangeFieldImpl(
             today = today,
         )
     }
-    var pickerWasOpen by remember { mutableStateOf(false) }
     LaunchedEffect(pickerOpen) {
-        // The requester has no node when the button was hidden while the picker was open.
-        if (pickerWasOpen && !pickerOpen) runCatching { requesters.getValue(returnFocusTo).requestFocus() }
+        if (pickerWasOpen && !pickerOpen) {
+            // Restored values are untrusted, so an unknown ordinal goes to the button.
+            val target = RangePart.entries.getOrElse(returnFocusTo) { RangePart.PickerButton }
+            // The requester has no node when the button was hidden while the picker was open.
+            runCatching { requesters.getValue(target).requestFocus() }
+        }
         pickerWasOpen = pickerOpen
     }
 }
@@ -447,9 +470,11 @@ private fun RangeEndField(
     outlined: Boolean,
     state: OrreryDateFieldState,
     onInput: (String) -> Unit,
+    onSubmit: () -> Unit,
     modifier: Modifier,
     enabled: Boolean,
     readOnly: Boolean,
+    focused: Boolean,
     label: (@Composable () -> Unit)?,
     displayPattern: String,
     ownError: String?,
@@ -473,7 +498,7 @@ private fun RangeEndField(
             onInput(text)
             state.rawDigits
         },
-        validate = { state.validate() },
+        validate = onSubmit,
         visualTransformation = remember(state.pattern) { DateMaskVisualTransformation(state.pattern) },
         modifier = modifier,
         enabled = enabled,
@@ -484,7 +509,13 @@ private fun RangeEndField(
             if (showHint) {
                 {
                     // A range error colors both ends, but the hint itself is not the error.
-                    val color = if (rangeError != null) colors.unfocusedSupportingTextColor else Color.Unspecified
+                    val color =
+                        when {
+                            rangeError == null -> Color.Unspecified
+                            !enabled -> colors.disabledSupportingTextColor
+                            focused -> colors.focusedSupportingTextColor
+                            else -> colors.unfocusedSupportingTextColor
+                        }
                     Text(strings.formatHint.formatTemplate(displayPattern), color = color)
                 }
             } else {
@@ -498,6 +529,7 @@ private fun RangeEndField(
         keyboardActions = keyboardActions,
         colors = colors,
         shape = shape,
+        submitOnly = true,
     )
 }
 

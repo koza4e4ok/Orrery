@@ -3,7 +3,7 @@ package me.kozakov.orrery.compose
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.number
@@ -52,7 +52,7 @@ public fun Month.displayName(
 // LocaleKt for existing JVM callers.
 
 /** Today in the system time zone. */
-public actual fun currentDate(): LocalDate = Clock.System.todayIn(TimeZone.currentSystemDefault())
+public actual fun currentDate(): LocalDate = Clock.System.todayIn(TimeZoneContext.System.currentTimeZone())
 
 /** The month containing [currentDate]. */
 public actual fun currentYearMonth(): YearMonth = currentDate().let { YearMonth(it.year, it.month) }

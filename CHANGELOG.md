@@ -33,6 +33,10 @@
   chosen before, not to the first week of the month.
 - `CalendarState` and `WeekCalendarState` next/previous scroll functions called while a
   programmatic scroll runs step on from its target instead of the page on screen.
+- Build: kotlinx-datetime 0.9.1 (was 0.8.0). Orrery exposes it as an `api` dependency, so apps
+  get it too: it deprecates `TimeZone.currentSystemDefault()`, `TimeZone.of()` and
+  `LocalDateTime.toInstant(timeZone)`, and `TimeZone.toString()` no longer returns just the ID.
+  See the [0.9.0 release notes](https://github.com/Kotlin/kotlinx-datetime/releases/tag/v0.9.0) (#232).
 
 ### Fixed
 

@@ -74,4 +74,16 @@
     <string name="orrery_month_input_out_of_range_error">Month out of allowed range</string>
     <string name="orrery_input_picker_confirm">OK</string>
     <string name="orrery_input_picker_cancel">Cancel</string>
+    <string name="orrery_date_range_input_open_picker">Open date range picker</string>
+    <string name="orrery_date_range_input_missing_start_error">Enter a start date</string>
+    <string name="orrery_date_range_input_missing_end_error">Enter an end date</string>
+    <string name="orrery_date_range_input_end_before_start_error">End date must be on or after start date</string>
+    <string name="orrery_date_range_input_too_short_error">Select at least %1$d days</string>
+    <string name="orrery_date_range_input_too_long_error">Select at most %1$d days</string>
+    <string name="orrery_date_range_input_contains_disabled_error">Range includes an unavailable date</string>
+    <string name="orrery_time_input_label">Time</string>
+    <string name="orrery_time_input_open_picker">Open time picker</string>
+    <string name="orrery_time_input_invalid_error">Enter a valid time</string>
+    <string name="orrery_time_input_missing_period_error">Choose AM or PM</string>
+    <string name="orrery_time_input_out_of_range_error">Time out of allowed range</string>
 </resources>

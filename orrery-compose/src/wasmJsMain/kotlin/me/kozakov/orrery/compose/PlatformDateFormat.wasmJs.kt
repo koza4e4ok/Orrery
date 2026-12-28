@@ -71,6 +71,8 @@ internal actual object PlatformDateFormat {
         minute: Int,
         is24Hour: Boolean,
     ): String = jsFormatTime(hour, minute, is24Hour, "")
+
+    actual fun timePeriodFormat(): TimePeriodFormat = localizedTimePeriodFormat("")
 }
 
 internal actual fun is24HourClock(languageTag: String): Boolean = jsIs24HourClock(languageTag)
@@ -89,6 +91,44 @@ internal actual fun formatTime(
     is24Hour: Boolean,
     languageTag: String,
 ): String = jsFormatTime(hour, minute, is24Hour, languageTag)
+
+internal actual fun timePeriodFormat(languageTag: String): TimePeriodFormat = localizedTimePeriodFormat(languageTag)
+
+private fun localizedTimePeriodFormat(tag: String): TimePeriodFormat =
+    timePeriodFormatOf(jsTimePeriodPattern(tag), jsDayPeriod(9, tag), jsDayPeriod(15, tag))
+
+/** The AM/PM text of [hour] for [tag] (empty = default locale). */
+private fun jsDayPeriod(
+    hour: Int,
+    tag: String,
+): String =
+    js(
+        """{
+    const options = { hour: 'numeric', minute: '2-digit', hourCycle: 'h12', timeZone: 'UTC' };
+    const parts = new Intl.DateTimeFormat(tag ? tag : undefined, options)
+        .formatToParts(new Date(Date.UTC(2000, 0, 1, hour, 0)));
+    const period = parts.find(function (part) { return part.type === 'dayPeriod'; });
+    return period ? period.value : (hour < 12 ? 'AM' : 'PM');
+}""",
+    )
+
+/** The 12-hour time of [tag] (empty = default locale) as an h/m/a pattern with quoted literals, e.g. h':'mm' 'a. */
+private fun jsTimePeriodPattern(tag: String): String =
+    js(
+        """{
+    const options = { hour: 'numeric', minute: '2-digit', hourCycle: 'h12', timeZone: 'UTC' };
+    const parts = new Intl.DateTimeFormat(tag ? tag : undefined, options)
+        .formatToParts(new Date(Date.UTC(2000, 0, 1, 9, 0)));
+    return parts.map(function (part) {
+        switch (part.type) {
+            case 'hour': return 'h';
+            case 'minute': return 'mm';
+            case 'dayPeriod': return 'a';
+            default: return "'" + part.value.replace(/'/g, '') + "'";
+        }
+    }).join('');
+}""",
+    )
 
 /** Hour and minute on hourCycle h23 or h12 for [tag] (empty = default locale), as a UTC wall time. */
 private fun jsFormatTime(

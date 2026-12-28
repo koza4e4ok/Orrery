@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions")
+
 package me.kozakov.orrery.compose
 
 import java.time.chrono.IsoChronology
@@ -143,6 +145,22 @@ internal actual fun localeTimePattern(
     locale: Locale,
     is24Hour: Boolean,
 ): String = timePatternForClock(shortTimePattern(locale), is24Hour)
+
+/**
+ * [timePatternForClock] appends the day period to a 24-hour pattern, but these languages write
+ * it first ("午後2:05"), which a 24-hour SHORT pattern (ja "H:mm") does not tell.
+ */
+internal actual fun localeDayPeriodPattern(locale: Locale): String {
+    val short = shortTimePattern(locale)
+    val pattern = timePatternForClock(short, is24Hour = false)
+    return if (patternUses24HourClock(short) && locale.language in LEADING_DAY_PERIOD_LANGUAGES) {
+        "a" + pattern.removeSuffix(" a")
+    } else {
+        pattern
+    }
+}
+
+private val LEADING_DAY_PERIOD_LANGUAGES = setOf("ja", "ko", "yue", "zh")
 
 /** The locale's SHORT time pattern, e.g. "h:mm a" for en-US or "HH:mm" for de-DE. */
 private fun shortTimePattern(locale: Locale): String =

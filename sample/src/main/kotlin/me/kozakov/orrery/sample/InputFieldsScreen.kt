@@ -37,20 +37,24 @@ import me.kozakov.orrery.compose.OrreryDateField
 import me.kozakov.orrery.compose.OrreryDatePickerDialog
 import me.kozakov.orrery.compose.OrreryMonthField
 import me.kozakov.orrery.compose.OrreryOutlinedDateField
+import me.kozakov.orrery.compose.OrreryOutlinedDateRangeField
 import me.kozakov.orrery.compose.OrreryOutlinedMonthField
 import me.kozakov.orrery.compose.currentDate
 import me.kozakov.orrery.compose.rememberOrreryDateFieldState
 import me.kozakov.orrery.compose.rememberOrreryDatePickerState
+import me.kozakov.orrery.compose.rememberOrreryDateRangeFieldState
 import me.kozakov.orrery.compose.rememberOrreryMonthFieldState
 import me.kozakov.orrery.core.DateInputPattern
 import me.kozakov.orrery.core.DateInputValidation
+import me.kozakov.orrery.core.DateRangeInputValidation
 import me.kozakov.orrery.core.DisabledDates
 import me.kozakov.orrery.core.MonthInputPattern
 
 /**
  * The experimental masked date and month input fields (#198): bounds and disabled dates, a
  * form-level error passed in as `externalError`, the built-in, a custom and no picker button,
- * and state hoisted out of the fields. [InputViewsDemoActivity] shows the same fields in XML.
+ * and state hoisted out of the fields. [InputViewsDemoActivity] shows the date and month fields
+ * in XML. The date range field (#214) is Compose only.
  */
 @Composable
 internal fun InputFieldsScreen() {
@@ -59,7 +63,7 @@ internal fun InputFieldsScreen() {
         SampleHeroHeader(
             date = today,
             today = today,
-            subtitle = "Masked Input Fields · Date & Month",
+            subtitle = "Masked Input Fields · Date, Range & Month",
             onTodayClick = {},
         )
         HorizontalDivider()
@@ -70,6 +74,7 @@ internal fun InputFieldsScreen() {
             BirthDateCard(today)
             AppointmentCard(today)
             StayCard(today)
+            TripCard(today)
             HoistedStateCard(today)
             MonthFieldsCard(today)
         }
@@ -172,6 +177,19 @@ private fun StayCard(today: LocalDate) {
     }
 }
 
+/** One range field instead of two date fields: it checks the order and the length by itself. */
+@Composable
+private fun TripCard(today: LocalDate) {
+    val trip = rememberOrreryDateRangeFieldState(minDate = today, minRangeDays = 2, maxRangeDays = 14)
+    InputCard("Trip", "One date range field, 2 to 14 days") {
+        OrreryOutlinedDateRangeField(
+            state = trip,
+            modifier = Modifier.fillMaxWidth().testTag("input-trip"),
+        )
+        Status(describe(trip.validation))
+    }
+}
+
 /** A fixed ISO pattern without a picker button, driven from outside through its hoisted state. */
 @Composable
 private fun HoistedStateCard(today: LocalDate) {
@@ -254,6 +272,17 @@ private fun InputCard(
 private fun Status(text: String) {
     Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
+
+private fun describe(validation: DateRangeInputValidation): String =
+    when (validation) {
+        is DateRangeInputValidation.Valid -> "Trip: ${validation.start} to ${validation.end}"
+        is DateRangeInputValidation.Partial -> "Enter both dates"
+        is DateRangeInputValidation.EndBeforeStart -> "The end is before the start"
+        is DateRangeInputValidation.RangeTooShort -> "${validation.actualDays} of ${validation.minRangeDays} days"
+        is DateRangeInputValidation.RangeTooLong -> "${validation.actualDays} days, over ${validation.maxRangeDays}"
+        DateRangeInputValidation.Empty -> "Empty"
+        else -> "Not accepted"
+    }
 
 // DateInputValidation may gain subtypes in a minor release, hence the else branch.
 private fun describe(validation: DateInputValidation): String =

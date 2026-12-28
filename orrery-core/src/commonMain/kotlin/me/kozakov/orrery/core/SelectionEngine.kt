@@ -281,7 +281,7 @@ public class SelectionEngine(
     }
 }
 
-private fun firstDisabledInRange(
+internal fun firstDisabledInRange(
     start: LocalDate,
     end: LocalDate,
     disabled: DisabledDates,
@@ -298,7 +298,7 @@ private fun firstDisabledInRange(
 }
 
 /** Booking guardrail day counts are inclusive: min >= 1 and max (when set) >= min. */
-private fun requireValidRangeDays(
+internal fun requireValidRangeDays(
     minRangeDays: Int,
     maxRangeDays: Int?,
 ) {

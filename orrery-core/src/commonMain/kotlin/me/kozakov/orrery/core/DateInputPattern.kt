@@ -146,7 +146,7 @@ public class DateInputPattern private constructor(
                 when (f.field) {
                     InputField.YEAR -> year
                     InputField.MONTH -> month
-                    InputField.DAY -> day
+                    else -> day
                 }
             appendPadded(out, value, f.width)
         }

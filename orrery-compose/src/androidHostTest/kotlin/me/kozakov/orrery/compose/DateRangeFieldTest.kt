@@ -491,6 +491,24 @@ class DateRangeFieldTest {
     }
 
     @Test
+    fun leavingAnUnfinishedStartAfterARestoredPickerFlagsIt() {
+        val tester = StateRestorationTester(rule)
+        tester.setContent { Content() }
+        start().performClick()
+        start().performTextReplacement("0314")
+        openPicker()
+        tester.emulateSavedInstanceStateRestore()
+        Espresso.pressBack()
+        rule.waitForIdle()
+        rule.onNode(isDialog()).assertDoesNotExist()
+        start().assertIsFocused()
+        assertNull(start().error())
+        end().performClick()
+        rule.waitForIdle()
+        assertTrue("the unfinished start is flagged", start().error() != null)
+    }
+
+    @Test
     fun savedStateHoldsNoEnums() {
         lateinit var registry: SaveableStateRegistry
         rule.setContent {

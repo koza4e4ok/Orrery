@@ -294,8 +294,8 @@ private fun DateRangeFieldImpl(
                 if (!pickerOpen && !pickerWasOpen) {
                     if (lastFocusedText == RangePart.Start && part == RangePart.End) state.startState.validate()
                     if (lastFocusedText == RangePart.End && part == RangePart.Start) state.endState.validate()
-                    lastFocusedText = part
                 }
+                lastFocusedText = part
             } else if (focusedText == part) {
                 focusedText = null
             }

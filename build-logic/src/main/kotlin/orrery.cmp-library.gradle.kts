@@ -120,6 +120,9 @@ kotlin {
                 byNames.add("me.kozakov.orrery.compose.me_kozakov_orrery_compose_MonthFieldStrings*")
                 byNames.add("me.kozakov.orrery.compose.me_kozakov_orrery_compose_OrreryDateFieldState*")
                 byNames.add("me.kozakov.orrery.compose.me_kozakov_orrery_compose_OrreryMonthFieldState*")
+                // And the experimental date range field (#214).
+                byNames.add("me.kozakov.orrery.compose.me_kozakov_orrery_compose_DateRangeField*")
+                byNames.add("me.kozakov.orrery.compose.me_kozakov_orrery_compose_OrreryDateRangeFieldState*")
             }
         }
     }

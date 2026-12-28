@@ -234,6 +234,44 @@ public object DateFieldDefaults {
             pickerConfirm = pickerConfirm,
             pickerDismiss = pickerDismiss,
         )
+
+    /** Builds [DateRangeFieldStrings] from the current locale's resources; override any of them. */
+    @Composable
+    @ReadOnlyComposable
+    public fun rangeStrings(
+        startLabel: String = orreryString(OrreryString.DatePickerRangeStartInputLabel),
+        endLabel: String = orreryString(OrreryString.DatePickerRangeEndInputLabel),
+        openPickerDescription: String = orreryString(OrreryString.DateRangeInputOpenPicker),
+        formatHint: String = orreryString(OrreryString.DateInputFormatHint),
+        incompleteError: String = orreryString(OrreryString.DatePickerInvalidFormatError),
+        invalidDateError: String = orreryString(OrreryString.DateInputInvalidDateError),
+        outOfRangeError: String = orreryString(OrreryString.DatePickerOutOfRangeError),
+        disabledDateError: String = orreryString(OrreryString.DatePickerDisabledDateError),
+        missingStartError: String = orreryString(OrreryString.DateRangeInputMissingStartError),
+        missingEndError: String = orreryString(OrreryString.DateRangeInputMissingEndError),
+        endBeforeStartError: String = orreryString(OrreryString.DateRangeInputEndBeforeStartError),
+        rangeTooShortError: String = orreryString(OrreryString.DateRangeInputTooShortError),
+        rangeTooLongError: String = orreryString(OrreryString.DateRangeInputTooLongError),
+        containsDisabledError: String = orreryString(OrreryString.DateRangeInputContainsDisabledError),
+        pickerConfirm: String = orreryString(OrreryString.InputPickerConfirm),
+    ): DateRangeFieldStrings =
+        DateRangeFieldStrings(
+            startLabel = startLabel,
+            endLabel = endLabel,
+            openPickerDescription = openPickerDescription,
+            formatHint = formatHint,
+            incompleteError = incompleteError,
+            invalidDateError = invalidDateError,
+            outOfRangeError = outOfRangeError,
+            disabledDateError = disabledDateError,
+            missingStartError = missingStartError,
+            missingEndError = missingEndError,
+            endBeforeStartError = endBeforeStartError,
+            rangeTooShortError = rangeTooShortError,
+            rangeTooLongError = rangeTooLongError,
+            containsDisabledError = containsDisabledError,
+            pickerConfirm = pickerConfirm,
+        )
 }
 
 /** Marks a slot left at its default, which the field fills from its strings and state. */
@@ -735,7 +773,7 @@ internal fun pickerYearRange(state: OrreryDateFieldState): IntRange {
 }
 
 @OptIn(ExperimentalOrreryApi::class)
-private fun pickerDisabled(state: OrreryDateFieldState): DisabledDates {
+internal fun pickerDisabled(state: OrreryDateFieldState): DisabledDates {
     val min = state.minDate
     val max = state.maxDate
     val disabled = state.disabledDates
@@ -755,19 +793,20 @@ private fun monthPickerRange(state: OrreryMonthFieldState): ClosedRange<YearMont
     return min..maxOf(min, max)
 }
 
-private fun resolveSlot(
+internal fun resolveSlot(
     slot: (@Composable () -> Unit)?,
     default: @Composable () -> Unit,
 ): (@Composable () -> Unit)? = if (slot === DefaultFieldSlot) default else slot
 
 @Composable
-private fun PickerButton(
+internal fun PickerButton(
     description: String,
     enabled: Boolean,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     // IconButton gives the 48 dp touch target and Role.Button.
-    IconButton(onClick = onClick, enabled = enabled) {
+    IconButton(onClick = onClick, modifier = modifier, enabled = enabled) {
         CalendarGlyph(contentDescription = description)
     }
 }
@@ -775,6 +814,11 @@ private fun PickerButton(
 /**
  * The text field shared by the date and month fields and the picker dialogs' input mode: its
  * text is the digit buffer, shown through [visualTransformation]; [onInput] gets every edit.
+ * With [showErrorMessage] false an [errorMessage] is only reported to screen readers, and the
+ * caller shows it elsewhere.
+ *
+ * [validate] runs on focus loss, Enter and any IME action. With [submitOnly] it runs only on a
+ * submit (an IME action, or Enter pressed in this field), once each, and the caller handles focus loss.
  */
 @Suppress("LongParameterList", "LongMethod")
 @Composable
@@ -797,6 +841,8 @@ internal fun MaskedTextField(
     keyboardActions: KeyboardActions,
     colors: TextFieldColors?,
     shape: Shape?,
+    showErrorMessage: Boolean = true,
+    submitOnly: Boolean = false,
 ) {
     var editing by remember { mutableStateOf(TextFieldValue(rawDigits, TextRange(rawDigits.length))) }
     // A write from outside (setDate, the picker, a locale change) puts the cursor at the end.
@@ -819,16 +865,37 @@ internal fun MaskedTextField(
                 TextFieldValue(digits, TextRange(cursor))
             }
     }
-    val actions = remember(keyboardActions, validate) { keyboardActions.validating(validate) }
+    // Enter runs the IME action when pressed, except in a read-only field, and that may move focus:
+    // its release then arrives here a second time, or in another field that nobody submitted.
+    var enterPending by remember { mutableStateOf(false) }
+    val actions =
+        remember(keyboardActions, validate) {
+            keyboardActions.validating {
+                enterPending = false
+                validate()
+            }
+        }
     val textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
-    val supporting: (@Composable () -> Unit)? = if (errorMessage != null) ({ Text(errorMessage) }) else supportingText
+    val supporting: (@Composable () -> Unit)? =
+        if (errorMessage != null && showErrorMessage) ({ Text(errorMessage) }) else supportingText
     val fieldModifier =
         modifier
             .onFocusChanged {
-                if (focused && !it.isFocused) validate()
+                if (focused && !it.isFocused) {
+                    enterPending = false
+                    if (!submitOnly) validate()
+                }
                 focused = it.isFocused
             }.onPreviewKeyEvent {
-                if (it.type == KeyEventType.KeyUp && (it.key == Key.Enter || it.key == Key.NumPadEnter)) validate()
+                if (it.key == Key.Enter || it.key == Key.NumPadEnter) {
+                    if (it.type == KeyEventType.KeyDown) {
+                        // Enter on the trailing button passes through here too.
+                        enterPending = focused
+                    } else if (it.type == KeyEventType.KeyUp) {
+                        if (enterPending || !submitOnly) validate()
+                        enterPending = false
+                    }
+                }
                 false
             }.semantics {
                 stateDescription?.let { this.stateDescription = it }
@@ -878,7 +945,7 @@ internal fun MaskedTextField(
     }
 }
 
-private fun KeyboardActions.validating(validate: () -> Unit): KeyboardActions {
+internal fun KeyboardActions.validating(validate: () -> Unit): KeyboardActions {
     val actions = this
 
     fun wrap(

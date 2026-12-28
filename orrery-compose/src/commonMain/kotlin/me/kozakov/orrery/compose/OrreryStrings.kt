@@ -85,6 +85,18 @@ internal enum class OrreryString(
     MonthInputOutOfRangeError("orrery_month_input_out_of_range_error"),
     InputPickerConfirm("orrery_input_picker_confirm"),
     InputPickerCancel("orrery_input_picker_cancel"),
+    DateRangeInputOpenPicker("orrery_date_range_input_open_picker"),
+    DateRangeInputMissingStartError("orrery_date_range_input_missing_start_error"),
+    DateRangeInputMissingEndError("orrery_date_range_input_missing_end_error"),
+    DateRangeInputEndBeforeStartError("orrery_date_range_input_end_before_start_error"),
+    DateRangeInputTooShortError("orrery_date_range_input_too_short_error"),
+    DateRangeInputTooLongError("orrery_date_range_input_too_long_error"),
+    DateRangeInputContainsDisabledError("orrery_date_range_input_contains_disabled_error"),
+    TimeInputLabel("orrery_time_input_label"),
+    TimeInputOpenPicker("orrery_time_input_open_picker"),
+    TimeInputInvalidError("orrery_time_input_invalid_error"),
+    TimeInputMissingPeriodError("orrery_time_input_missing_period_error"),
+    TimeInputOutOfRangeError("orrery_time_input_out_of_range_error"),
 }
 
 /**

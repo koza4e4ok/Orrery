@@ -74,4 +74,16 @@
     <string name="orrery_month_input_out_of_range_error">月份超出允许范围</string>
     <string name="orrery_input_picker_confirm">确定</string>
     <string name="orrery_input_picker_cancel">取消</string>
+    <string name="orrery_date_range_input_open_picker">打开日期范围选择器</string>
+    <string name="orrery_date_range_input_missing_start_error">请输入开始日期</string>
+    <string name="orrery_date_range_input_missing_end_error">请输入结束日期</string>
+    <string name="orrery_date_range_input_end_before_start_error">结束日期不能早于开始日期</string>
+    <string name="orrery_date_range_input_too_short_error">至少选择 %1$d 天</string>
+    <string name="orrery_date_range_input_too_long_error">最多选择 %1$d 天</string>
+    <string name="orrery_date_range_input_contains_disabled_error">范围包含不可用日期</string>
+    <string name="orrery_time_input_label">时间</string>
+    <string name="orrery_time_input_open_picker">打开时间选择器</string>
+    <string name="orrery_time_input_invalid_error">请输入有效时间</string>
+    <string name="orrery_time_input_missing_period_error">请选择上午或下午</string>
+    <string name="orrery_time_input_out_of_range_error">时间超出允许范围</string>
 </resources>

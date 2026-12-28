@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions")
+
 package me.kozakov.orrery.compose
 
 import kotlinx.datetime.DayOfWeek
@@ -63,6 +65,8 @@ internal actual object PlatformDateFormat {
         minute: Int,
         is24Hour: Boolean,
     ): String = localizedTime(hour, minute, is24Hour, Locale.getDefault())
+
+    actual fun timePeriodFormat(): TimePeriodFormat = localizedTimePeriodFormat(Locale.getDefault())
 }
 
 /** Locale-ordered date pattern with 4-digit years (e.g. MM/dd/yyyy for en-US). */
@@ -102,6 +106,21 @@ internal actual fun formatTime(
     is24Hour: Boolean,
     languageTag: String,
 ): String = localizedTime(hour, minute, is24Hour, Locale.forLanguageTag(languageTag))
+
+internal actual fun timePeriodFormat(languageTag: String): TimePeriodFormat =
+    localizedTimePeriodFormat(Locale.forLanguageTag(languageTag))
+
+/** [locale]'s 12-hour pattern with the day period where its readers expect it, e.g. "h:mm a" or "ah:mm". */
+internal expect fun localeDayPeriodPattern(locale: Locale): String
+
+private fun localizedTimePeriodFormat(locale: Locale): TimePeriodFormat {
+    val period = DateTimeFormatter.ofPattern("a", locale)
+    return timePeriodFormatOf(
+        localeDayPeriodPattern(locale),
+        amLabel = LocalTime.of(9, 0).format(period),
+        pmLabel = LocalTime.of(15, 0).format(period),
+    )
+}
 
 private fun localizedTime(
     hour: Int,

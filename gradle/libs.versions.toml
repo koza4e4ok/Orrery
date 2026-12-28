@@ -1,6 +1,6 @@
 [versions]
 kotlin = "2.5.0"
-kotlinx-datetime = "0.8.0"
+kotlinx-datetime = "0.9.1"
 # Test only (orrery-widget runTest); the published modules get coroutines through Compose.
 kotlinx-coroutines = "1.11.0"
 agp = "9.5.3"

@@ -76,7 +76,8 @@ date or time in the headline to jump back. `bounds` and `disabled` restrict the 
 the locale elsewhere), and the headline time is localized ("14:05", "2:05 PM",
 "下午2:05"). Initial values are read once; write to `state.hour`, `state.minute` or
 `state.is24Hour` to change them later. Pass `dateStrings` to localize the date step.
-The result is a `LocalDateTime`, so attach the `TimeZone` you need:
+The result is a `LocalDateTime`, so attach the `TimeZone` you need. The
+`TransitionHandler` decides what happens to a time that a clock change skips or repeats:
 
 ```kotlin
 val state = rememberOrreryDateTimePickerState(bounds = today..today.plus(90, DateTimeUnit.DAY))
@@ -84,7 +85,12 @@ val state = rememberOrreryDateTimePickerState(bounds = today..today.plus(90, Dat
 OrreryDateTimePickerDialog(
     onDismissRequest = { showDialog = false },
     confirmButton = {
-        TextButton(onClick = { book(state.selectedDateTime?.toInstant(TimeZone.currentSystemDefault())) }) {
+        TextButton(
+            onClick = {
+                val timeZone = TimeZoneContext.System.currentTimeZone()
+                book(state.selectedDateTime?.toInstant(timeZone, TransitionHandler.USE_OFFSET_BEFORE))
+            },
+        ) {
             Text("Book")
         }
     },

@@ -108,17 +108,19 @@ class TimeInputPatternTest {
 
     @Test
     fun pastesOnTheSameClock() {
-        assertEquals("1405", to24("14:05"))
+        for (raw in listOf("14:05", "14.05", "14\uFF1A05", "14:05:30", "  14:05\n", "\u00A014:05\u202F")) {
+            assertEquals("1405", to24(raw), raw)
+        }
         assertEquals("0205", to24("2:05"))
-        assertEquals("1405", to24("14.05"))
-        assertEquals("1405", to24("14:05:30"))
-        assertEquals("1405", to24("2026-12-16T14:05:30Z"))
+        assertEquals("0205", to24("2.05"))
         // No marker: the field's current period is kept.
         assertEquals(TimeInput("0205", null), to12("2:05"))
+        assertEquals(TimeInput("0205", null), to12("2.05"))
         assertEquals(TimeInput("1230", null), to12("12:30"))
-        assertEquals(TimeInput("0205", pm), to12("2:05 PM"))
+        for (raw in listOf("2:05 PM", "2.05 pm", "2:05:30 PM", "PM 2:05", " 2:05PM\t")) {
+            assertEquals(TimeInput("0205", pm), to12(raw), raw)
+        }
         assertEquals(TimeInput("1205", am), to12("12:05am"))
-        assertEquals(TimeInput("0205", pm), to12("12/16/2026, 2:05 PM"))
     }
 
     @Test
@@ -129,8 +131,6 @@ class TimeInputPatternTest {
         assertEquals("1405", to24("2:05 PM"))
         assertEquals("0005", to24("12:05 AM"))
         assertEquals("1205", to24("12:05 PM"))
-        assertEquals("1405", to24("205 PM"))
-        assertEquals("1405", to24("0205PM"))
         // Only the hour is known: the input stays incomplete.
         assertEquals("14", to24("2 PM"))
         assertEquals(TimeInput("02", pm), to12("2 PM"))
@@ -139,154 +139,263 @@ class TimeInputPatternTest {
 
     @Test
     fun localizedMarkers() {
-        assertEquals("1405", to24("下午2:05", "上午", "下午"))
-        assertEquals("0205", to24("今天上午2:05", "上午", "下午"))
-        assertEquals("1405", to24("午後2時05分", "午前", "午後"))
+        for (raw in listOf("下午2:05", "下午 2:05", "下午2点05分", "下午2點05分", "2:05 PM")) {
+            assertEquals("1405", to24(raw, "上午", "下午"), raw)
+            assertEquals(TimeInput("0205", pm), to12(raw, "上午", "下午"), raw)
+        }
+        for (raw in listOf("午後2:05", "午後2時05分", "午後2時05分30秒", "2時05分 PM")) {
+            assertEquals("1405", to24(raw, "午前", "午後"), raw)
+            assertEquals(TimeInput("0205", pm), to12(raw, "午前", "午後"), raw)
+        }
+        assertEquals("1405", to24("오후 2시 05분", "오전", "오후"))
+        assertEquals("14", to24("午後2時", "午前", "午後"))
         for (spaced in listOf("2:05 p. m.", "2:05\u00A0p.\u00A0m.", "2:05\u202Fp.\u202Fm.", "2:05 P.M.", "2:05 pm")) {
             assertEquals(TimeInput("0205", pm), to12(spaced, "a.\u00A0m.", "p.\u00A0m."), spaced)
+            assertEquals("1405", to24(spaced), spaced)
         }
+        assertEquals("1405", to24("2:05 nachm.", "vorm.", "nachm."))
+        assertEquals(TimeInput("0205", am), to12("2:05 vorm.", "vorm.", "nachm."))
         assertEquals(TimeInput("0205", pm), to12("٢:٠٥ م", "ص", "م"))
+        assertEquals("1405", to24("٢:٠٥ م", "ص", "م"))
         assertEquals(TimeInput("0205", am), to12("\u200F٢:٠٥\u00A0ص\u200F", "ص", "م"))
         assertEquals(TimeInput("0205", pm), to12("２：０５ PM"))
-        // ASCII markers work next to localized ones.
-        assertEquals("1405", to24("2:05 PM", "上午", "下午"))
+        assertEquals("1405", to24("１４：０５"))
         // Blank or identical labels carry no information.
-        assertEquals(TimeInput("0205", null), to12("2:05 x", "x", "X"))
+        assertNotATime("2:05 x", "x", "X")
         assertEquals(TimeInput("0205", null), to12("2:05", " ", "."))
     }
 
     @Test
-    fun markersInsideWordsDoNotCount() {
-        assertEquals(TimeInput("0205", null), to12("Amsterdam 2:05"))
-        assertEquals(TimeInput("0205", null), to12("2:05 program"))
-        assertEquals(TimeInput("0205", null), to12("2:05 يوم", "ص", "م"))
-        // The first marker wins.
-        assertEquals(TimeInput("0905", am), to12("9:05 AM - 5:00 PM"))
-    }
-
-    @Test
     fun bareDigitsAreTakenLikeTyping() {
-        assertEquals(TimeInput("1405", null), to12("1405"))
-        assertEquals(TimeInput("14", null), to12("14"))
-        assertEquals(TimeInput("205", null), to12("205"))
-        assertEquals("2", to24("2"))
-        assertEquals("140", to24("14:0"))
-    }
-
-    @Test
-    fun numbersThatAreNotOneTimeAreNotJoined() {
-        // Two hours are not an hour and a minute.
-        assertEquals("09", to24("9 AM - 10 AM"))
-        assertEquals(TimeInput("09", am), to12("9 AM - 10 AM"))
-        assertEquals("14", to24("2 PM - 11 PM"))
-        assertEquals(TimeInput("02", pm), to12("2 PM - 11 PM"))
-        // The number at the marker is the time, not the date before it.
-        for (date in listOf("12/16/2026", "2026-12-16", "16.12.2026", "Dec 16, 2026,", "16.12")) {
-            assertEquals("14", to24("$date 2 PM"), date)
-            assertEquals(TimeInput("02", pm), to12("$date 2 PM"), date)
-            assertEquals("1405", to24("$date 205 PM"), date)
+        for (raw in listOf("1405", "14", "205", "2", "１４０５", "١٤٠٥", " 1405\n")) {
+            val digits = colon.extractDigits(raw)
+            assertEquals(TimeInput(digits, null), to12(raw), raw)
+            assertEquals(digits, to24(raw), raw)
         }
-        assertEquals("1405", to24("Oct 5, 14.05"))
-        assertEquals(TimeInput("0205", pm), to12("Oct 5, 14.05"))
-        assertEquals("", to24("1:234 PM"))
-        assertEquals(TimeInput("", pm), to12("1:234 PM"))
-        for (raw in listOf("1:234", "14 05", "12/16/2026", "2026-12-16", "9-17", "1,405", "Dec 2026", "2026 am")) {
-            assertEquals("", to24(raw), raw)
-            assertEquals("", to12(raw).digits, raw)
-        }
-    }
-
-    @Test
-    fun aMarkerBelongsToTheTimeNextToIt() {
-        assertEquals(TimeInput("0300", pm), to12("2:00 - 3:00 PM"))
-        assertEquals("1500", to24("2:00 - 3:00 PM"))
-        assertEquals("2230", to24("9 AM, 10:30 PM"))
-        assertEquals("0900", to24("上午9:00 下午5:00", "上午", "下午"))
-        assertEquals("1405", to24("2026/12/5 下午2:05", "上午", "下午"))
-        assertEquals("1405", to24("2026. 12. 5. 오후 2:05", "오전", "오후"))
-        assertEquals("1405", to24("2:05:30.250 PM"))
-        assertEquals("1405", to24("2:05 (PM)"))
-        // German "am" is not a marker of the time further on.
-        assertEquals(TimeInput("0205", pm), to12("am 16.12.2026 um 14:05"))
-        // Without markers the first time counts, not a UTC offset.
-        assertEquals("0900", to24("9:00-17:00"))
-        assertEquals("0205", to24("2026-12-16T02:05+00:00"))
+        // Not a complete time, and more digits than a time has: a compact date.
+        for (raw in listOf("14:0", "14050", "20261216")) assertNotATime(raw)
     }
 
     @Test
     fun hourSigns() {
-        for (raw in listOf("14h05", "14 h 05", "14H05", "16.12.2026 14h05", "14時05分", "14点05分", "14시 05분")) {
+        for (raw in listOf("14h05", "14 h 05", "14H05", "14時05分", "14时05分", "14点05分", "14시 05분", "14時05分30秒")) {
             assertEquals("1405", to24(raw), raw)
             assertEquals(TimeInput("0205", pm), to12(raw), raw)
         }
-        assertEquals("1405", to24("5 h 14:05"))
+        for (raw in listOf("14h", "14時", "14:05分", "14h05h", "14h05:30", "14時05:30", "14時05 30")) assertNotATime(raw)
     }
 
     @Test
-    fun dotDatesAreNotTimes() {
-        for (pattern in listOf(TimeInputPattern.Dot, colon)) {
-            fun digits(raw: String) = pattern.extractInput(raw, is24Hour = true).digits
-            for (raw in listOf("16.12.2026 14.05", "16.12.2026 14:05", "16.12 14:05", "16.12.26, 14.05")) {
-                assertEquals("1405", digits(raw), raw)
-                assertEquals(TimeInput("0205", pm), pattern.extractInput(raw, is24Hour = false), raw)
+    fun datesAreNotTimes() {
+        val dates =
+            listOf(
+                "12/16/2026",
+                "2026-12-16",
+                "16.12.2026",
+                "14.05.2026",
+                "16.12.26",
+                "16.12. 2026",
+                "16. 12",
+                "16.12.",
+                "2026. 12. 5.",
+                "2026:12:16",
+                "2026 12 16",
+                "12 16",
+                "14 05",
+                "Dec 5",
+                "Dec 2026",
+                "Dec 2026 PM",
+                "2026 am",
+                "2026 PM",
+                "16.12. PM",
+                "am 16.12.2026",
+                // Seconds after a dot or a year without its century.
+                "14.05.30",
+                "14:05.30",
+                "14.05:30",
+            )
+        for (raw in dates) assertNotATime(raw)
+    }
+
+    @Test
+    fun aTimeNextToADateIsNotSearchedFor() {
+        for (date in listOf(
+            "12/16/2026",
+            "2026-12-16",
+            "16.12.2026",
+            "16.12.26,",
+            "16.12",
+            "Dec 5,",
+            "Dec 16, 2026,",
+            "5 h",
+        )) {
+            for (time in listOf("14:05", "14.05", "14h05", "2 PM", "205 PM", "2:05 PM")) {
+                assertNotATime("$date $time")
+                assertNotATime("$time $date")
             }
-            assertEquals("1430", digits("16.12 14.30"))
-            assertEquals("1430", digits("am 5.12 um 14.30"))
-            assertEquals("0900", digits("9.00-10.30"))
-            assertEquals("1405", digits("2.05 PM - 3.05 PM"))
-            // Either may be the date.
-            for (raw in listOf("16.12 14.05", "16.12.2026", "16.12.26")) assertEquals("", digits(raw), raw)
+        }
+        for (raw in listOf(
+            "2026-12-16T14:05",
+            "2026-12-16T14:05:30Z",
+            "2026-12-16T02:05+00:00",
+            "14:05Z",
+        )) {
+            assertNotATime(raw)
+        }
+        for (raw in listOf(
+            "am 16.12.2026 um 14:05",
+            "am 5.12 um 14.30",
+            "2026 12 16 14:05",
+            "12 16 14:05",
+        )) {
+            assertNotATime(raw)
+        }
+        for (raw in listOf("16.12 下午2:05", "Dec 5, 2026 下午2:05", "16.12 下午2.05", "2026/12/5 下午2:05")) {
+            assertNotATime(raw, "上午", "下午")
+        }
+        for (raw in listOf("16.12 午後2:05", "16.12 午後2時05分")) assertNotATime(raw, "午前", "午後")
+        assertNotATime("2026. 12. 5. 오후 2:05", "오전", "오후")
+    }
+
+    @Test
+    fun severalTimesAreNotOneTime() {
+        val several =
+            listOf(
+                "9 AM - 10 AM",
+                "2 PM - 11 PM",
+                "9:05 AM - 5:00 PM",
+                "2:00 - 3:00 PM",
+                "9 AM, 10:30 PM",
+                "9:00-17:00",
+                "9.00-10.30",
+                "2.05 PM - 3.05 PM",
+                "9-17",
+                "9h 10h",
+                "9時 10時",
+                "9点 10点",
+                "9시 10시",
+                "2h 14h05",
+                "2時 14時05分",
+                "2点 14点05分",
+                "5 h 14.05",
+                "5 h 14:05",
+                "2h 14.05 PM",
+                "9:00 10:00",
+            )
+        for (raw in several) assertNotATime(raw)
+        for (raw in listOf("上午9:00 下午5:00", "9:00 下午2:05", "9:00 下午5:00")) assertNotATime(raw, "上午", "下午")
+        assertNotATime("9:00 午後5:00", "午前", "午後")
+    }
+
+    @Test
+    fun wordsAroundATimeAreNotSkipped() {
+        val words =
+            listOf(
+                "Amsterdam 2:05",
+                "2:05 program",
+                "at 2:05 PM",
+                "2:05 PM sharp",
+                "Room 5",
+                "noon",
+                "PM",
+                "a.m.",
+                "2:05 (PM)",
+                "(2:05)",
+                "2:05.",
+                "-2:05",
+                "AM 2:05 PM",
+                "2:05 PM PM",
+                "a 2:05 m",
+                "2:05 .PM",
+            )
+        for (raw in words) assertNotATime(raw)
+        assertNotATime("今天上午2:05", "上午", "下午")
+        assertNotATime("2:05 يوم", "ص", "م")
+        // "Meeting" with a vowel mark right after the letter that is also the PM label.
+        assertNotATime("2:05 \u0645\u064F\u0642\u0627\u0628\u0644\u0629", "\u0635", "\u0645")
+        for (mark in listOf('\u0301', '\u0903', '\u20DD')) {
+            assertNotATime("2:05 pm$mark")
+            assertNotATime("2:05 e$mark" + "pm")
         }
     }
 
     @Test
-    fun blankSeparatorsDoNotJoinNumbers() {
+    fun otherSeparators() {
+        assertEquals("1405", TimeInputPattern.Dot.extractInput("14:05", is24Hour = true).digits)
+        assertEquals("1405", TimeInputPattern.Dot.extractInput("14.05", is24Hour = true).digits)
+        val dash = TimeInputPattern.of(" - ")
+        for (raw in listOf(
+            "14-05",
+            "14 - 05",
+            "2-05 PM",
+        )) {
+            assertEquals("1405", dash.extractInput(raw, is24Hour = true).digits, raw)
+        }
+        assertNotATime("14-05")
+        for (raw in listOf("14-05-30", "2026-12-16 14-05")) assertNotATime(raw, pattern = dash)
+        // A blank separator does not join numbers.
         for (separator in listOf("", " ", "\u00A0")) {
             val pattern = TimeInputPattern.of(separator)
-            for (raw in listOf("2026 12 16 14:05", "12 16 14:05", "14:05")) {
-                assertEquals("1405", pattern.extractInput(raw, is24Hour = true).digits, raw)
-                assertEquals(TimeInput("0205", pm), pattern.extractInput(raw, is24Hour = false), raw)
-            }
-            assertEquals("", pattern.extractInput("12 16", is24Hour = true).digits)
-        }
-        assertEquals("1405", TimeInputPattern.of("-").extractInput("2026-12-16 14-05", is24Hour = true).digits)
-    }
-
-    @Test
-    fun combiningMarksArePartOfAWord() {
-        // "Meeting" with a vowel mark right after the letter that is also the PM label.
-        val meeting = "2:05 \u0645\u064F\u0642\u0627\u0628\u0644\u0629"
-        assertEquals(TimeInput("0205", null), to12(meeting, "\u0635", "\u0645"))
-        assertEquals("0205", to24(meeting, "\u0635", "\u0645"))
-        for (mark in listOf('\u0301', '\u0903', '\u20DD')) {
-            assertEquals(TimeInput("0205", null), to12("2:05 pm$mark"))
-            assertEquals(TimeInput("0205", null), to12("2:05 e$mark" + "pm"))
+            assertEquals("1405", pattern.extractInput("14:05", is24Hour = true).digits)
+            for (raw in listOf("14 05", "12 16 14:05")) assertNotATime(raw, pattern = pattern)
         }
     }
 
     @Test
     fun contradictoryAndMalformedPastesAreNotConverted() {
         assertEquals(TimeInput("1405", am), to12("14:05 AM"))
+        assertEquals("1405", to24("14:05 AM"))
         assertEquals(TimeInput("0030", pm), to12("0:30 PM"))
         assertEquals(TimeInput("2500", null), to12("25:00"))
         assertEquals("2400", to24("24:00"))
-        assertEquals(TimeInput("", null), to12(""))
-        assertEquals(TimeInput("", pm), to12("PM"))
-        assertEquals("", to24("noon"))
+        for (raw in listOf(
+            "",
+            " ",
+            ":",
+            "14:",
+            ":05",
+            "1:234",
+            "1:234 PM",
+            "1,405",
+            "14:05:99",
+            "14:05:3",
+            "14:05:30.250",
+        )) {
+            assertNotATime(raw)
+        }
+        for (raw in listOf("205 PM", "0205PM", "14::05", "14:05:30:15")) assertNotATime(raw)
     }
 
     @Test
     fun hostilePastesAreBoundedAndCleaned() {
         val megabyte = 1 shl 20
-        assertEquals("1111", to24("1".repeat(megabyte)))
-        assertEquals("", to24(" ".repeat(64) + "14:05"))
-        assertEquals("1405", to24("14:05" + "x".repeat(megabyte)))
-        assertEquals(TimeInput("0205", null), to12("2:05" + " ".repeat(60) + "PM"))
+        // The longest text that is read; one more character and nothing is, even where the start is a time.
+        assertEquals("1405", to24("14:05" + " ".repeat(59)))
+        for (tail in listOf(" ".repeat(60), " ".repeat(60) + "PM", " ".repeat(59) + "- 15:00", "x".repeat(megabyte))) {
+            assertNotATime("14:05$tail")
+        }
+        assertNotATime("1405" + " ".repeat(60) + "2026")
+        assertNotATime("1".repeat(megabyte))
+        assertNotATime(" ".repeat(64) + "14:05")
         assertEquals("1111", colon.extractDigits("1".repeat(megabyte)))
         assertEquals("1405", to24("2:05 PM", "a".repeat(megabyte), "p".repeat(megabyte)))
         assertEquals("1405", to24("\u202E1\u200E4\u2066:\u00000\u00075\u2069"))
-        assertEquals("", to24("\uD835\uDFCF\uD800²③Ⅻ"))
+        assertNotATime("\uD835\uDFCF\uD800²③Ⅻ")
         val display = colon.formatDigits("\u202E14\u2066:05")
         assertEquals("14:05", display)
+    }
+
+    /** [raw] gives neither digits nor a period on either clock. */
+    private fun assertNotATime(
+        raw: String,
+        amLabel: String = "AM",
+        pmLabel: String = "PM",
+        pattern: TimeInputPattern? = null,
+    ) {
+        for (tested in pattern?.let(::listOf) ?: listOf(colon, TimeInputPattern.Dot)) {
+            for (is24Hour in listOf(true, false)) {
+                assertEquals(TimeInput("", null), tested.extractInput(raw, is24Hour, amLabel, pmLabel), raw.take(80))
+            }
+        }
     }
 }

@@ -123,24 +123,26 @@ public class TimeInputPattern private constructor(
     /**
      * Reads a pasted time from untrusted [rawInput] for a field on the given clock:
      *
-     * - Hour and minute are two numbers joined by a colon, an hour sign (`14h05`, `2時05分`), a dot
-     *   or the [separator] unless it is blank, in this order of preference: `2026-12-16T14:05` gives
-     *   `1405`. A one-digit hour is padded: `2:05` gives `0205`.
-     * - An AM/PM marker counts for the time right next to it: `am`/`pm`, also written `a.m.` or
-     *   `a. m.`, and the localized [amLabel]/[pmLabel], in any case. Markers inside a longer word do
-     *   not count. A marker also makes a time of a single number: `205 PM`, or `2 PM` for the hour
-     *   only. Such a time comes before one written with a dot or the [separator] but no marker.
-     * - Of several times the first is taken, but one that lacks a marker others have is passed over:
-     *   `2:00 - 3:00 PM` gives 3:00 PM. Numbers with a dot or the [separator] that may be a date are
-     *   not read as a time: never `16.12.2026`, and `16.12` only if it is the only candidate.
+     * - All of the text, apart from whitespace around it, must be one time: hour, separator, two-digit
+     *   minute. The separator is a colon, a dot, an hour sign (`14h05`, `2時05分`) or the [separator]
+     *   unless it is blank. A one-digit hour is padded: `2:05` gives `0205`.
+     * - Seconds may follow after a colon (`14:05:30`) or a minute sign (`2時05分30秒`) and are dropped.
+     *   `14.05.30` may be a date and is not read.
+     * - One AM/PM marker may stand directly before or after the time: `am`/`pm`, also written `a.m.`
+     *   or `a. m.`, or the localized [amLabel]/[pmLabel], in any case. With a marker the hour is
+     *   enough: `2 PM`.
      * - A time in the other clock is converted: `14:05` gives `0205` and [DayPeriod.Pm] for a
-     *   12-hour field, and `2:05 PM` gives `1405` with [is24Hour].
+     *   12-hour field, and `2:05 PM` gives `1405` with [is24Hour]. An hour that contradicts its
+     *   marker (`14:05 AM`) is taken as it is.
+     * - A single number of up to [maxDigits] digits without a marker is taken as it is, like typing:
+     *   `1405` stays `1405` on either clock.
      *
-     * A single number is taken as it is, like typing: `1405` stays `1405` on either clock. So does an
-     * hour that contradicts its marker (`14:05 AM`). When nothing is clearly a time, as in
-     * `12/16/2026`, `14 05` or `Dec 2026`, the digits are empty. Digits of any script are read,
-     * invisible and control characters are dropped, and only the first 64 characters are looked at.
-     * The result is not checked; pass it to [validateTimeInput].
+     * Anything else gives empty digits and no period: a date, a range, several times or a time with
+     * other words around it. A time is never searched for inside a longer text.
+     *
+     * Digits of any script are read, and invisible and control characters are dropped. A text of more
+     * than 64 characters is not read at all. The result is not checked; pass it to
+     * [validateTimeInput].
      */
     public fun extractInput(
         rawInput: String,
@@ -148,25 +150,17 @@ public class TimeInputPattern private constructor(
         amLabel: String = "AM",
         pmLabel: String = "PM",
     ): TimeInput {
-        val text = normalizePaste(rawInput)
-        val markers = findDayPeriods(text, amLabel, pmLabel)
+        val text = normalizePaste(rawInput).trim()
         val time =
-            findTime(text, normalizePaste(separator), markers)
-                ?: return TimeInput(typedDigits(text), markers.firstOrNull()?.period.takeUnless { is24Hour })
-        val period = time.marker?.period
+            parsePastedTime(text, normalizePaste(separator), amLabel, pmLabel)
+                ?: return TimeInput(if (mask.isClean(text)) text else "", null)
+        val period = time.period
         val hour24 = resolveHour24(time.hour, period)
         return when {
             hour24 == null -> TimeInput(padded(time.hour) + time.minute, period.takeUnless { is24Hour })
             is24Hour -> TimeInput(padded(hour24) + time.minute, null)
             else -> TimeInput(padded(hour12Of(hour24)) + time.minute, periodOf(hour24))
         }
-    }
-
-    /** The digits of a single number; none if they are complete but words around them mean something else. */
-    private fun typedDigits(text: String): String {
-        val digits = mask.scanDigits(text)
-        val isTyped = digitRuns(text).size == 1 && (digits.length < maxDigits || text.none { it.isLetter() })
-        return if (isTyped) digits else ""
     }
 
     /**

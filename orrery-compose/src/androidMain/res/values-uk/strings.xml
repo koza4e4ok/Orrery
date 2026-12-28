@@ -74,4 +74,16 @@
     <string name="orrery_month_input_out_of_range_error">Місяць поза дозволеним діапазоном</string>
     <string name="orrery_input_picker_confirm">OK</string>
     <string name="orrery_input_picker_cancel">Скасувати</string>
+    <string name="orrery_date_range_input_open_picker">Відкрити вибір діапазону дат</string>
+    <string name="orrery_date_range_input_missing_start_error">Введіть початкову дату</string>
+    <string name="orrery_date_range_input_missing_end_error">Введіть кінцеву дату</string>
+    <string name="orrery_date_range_input_end_before_start_error">Кінцева дата не може бути раніше початкової</string>
+    <string name="orrery_date_range_input_too_short_error">Виберіть щонайменше %1$d дн.</string>
+    <string name="orrery_date_range_input_too_long_error">Виберіть не більше %1$d дн.</string>
+    <string name="orrery_date_range_input_contains_disabled_error">Діапазон містить недоступну дату</string>
+    <string name="orrery_time_input_label">Час</string>
+    <string name="orrery_time_input_open_picker">Відкрити вибір часу</string>
+    <string name="orrery_time_input_invalid_error">Введіть коректний час</string>
+    <string name="orrery_time_input_missing_period_error">Виберіть AM або PM</string>
+    <string name="orrery_time_input_out_of_range_error">Час поза допустимим діапазоном</string>
 </resources>

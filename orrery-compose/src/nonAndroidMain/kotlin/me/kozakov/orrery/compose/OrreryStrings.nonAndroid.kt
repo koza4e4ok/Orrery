@@ -97,6 +97,18 @@ private val english: Map<OrreryString, String> =
         OrreryString.MonthInputOutOfRangeError to "Month out of allowed range",
         OrreryString.InputPickerConfirm to "OK",
         OrreryString.InputPickerCancel to "Cancel",
+        OrreryString.DateRangeInputOpenPicker to "Open date range picker",
+        OrreryString.DateRangeInputMissingStartError to "Enter a start date",
+        OrreryString.DateRangeInputMissingEndError to "Enter an end date",
+        OrreryString.DateRangeInputEndBeforeStartError to "End date must be on or after start date",
+        OrreryString.DateRangeInputTooShortError to "Select at least %1\$d days",
+        OrreryString.DateRangeInputTooLongError to "Select at most %1\$d days",
+        OrreryString.DateRangeInputContainsDisabledError to "Range includes an unavailable date",
+        OrreryString.TimeInputLabel to "Time",
+        OrreryString.TimeInputOpenPicker to "Open time picker",
+        OrreryString.TimeInputInvalidError to "Enter a valid time",
+        OrreryString.TimeInputMissingPeriodError to "Choose AM or PM",
+        OrreryString.TimeInputOutOfRangeError to "Time out of allowed range",
     )
 
 private val german: Map<OrreryString, String> =
@@ -175,6 +187,18 @@ private val german: Map<OrreryString, String> =
         OrreryString.MonthInputOutOfRangeError to "Monat außerhalb des zulässigen Bereichs",
         OrreryString.InputPickerConfirm to "OK",
         OrreryString.InputPickerCancel to "Abbrechen",
+        OrreryString.DateRangeInputOpenPicker to "Zeitraumauswahl öffnen",
+        OrreryString.DateRangeInputMissingStartError to "Startdatum eingeben",
+        OrreryString.DateRangeInputMissingEndError to "Enddatum eingeben",
+        OrreryString.DateRangeInputEndBeforeStartError to "Enddatum darf nicht vor dem Startdatum liegen",
+        OrreryString.DateRangeInputTooShortError to "Mindestens %1\$d Tage wählen",
+        OrreryString.DateRangeInputTooLongError to "Höchstens %1\$d Tage wählen",
+        OrreryString.DateRangeInputContainsDisabledError to "Zeitraum enthält ein nicht verfügbares Datum",
+        OrreryString.TimeInputLabel to "Uhrzeit",
+        OrreryString.TimeInputOpenPicker to "Uhrzeitauswahl öffnen",
+        OrreryString.TimeInputInvalidError to "Gültige Uhrzeit eingeben",
+        OrreryString.TimeInputMissingPeriodError to "AM oder PM wählen",
+        OrreryString.TimeInputOutOfRangeError to "Uhrzeit außerhalb des zulässigen Bereichs",
     )
 
 private val spanish: Map<OrreryString, String> =
@@ -253,6 +277,18 @@ private val spanish: Map<OrreryString, String> =
         OrreryString.MonthInputOutOfRangeError to "Mes fuera del intervalo permitido",
         OrreryString.InputPickerConfirm to "Aceptar",
         OrreryString.InputPickerCancel to "Cancelar",
+        OrreryString.DateRangeInputOpenPicker to "Abrir selector de rango de fechas",
+        OrreryString.DateRangeInputMissingStartError to "Introduce una fecha de inicio",
+        OrreryString.DateRangeInputMissingEndError to "Introduce una fecha de fin",
+        OrreryString.DateRangeInputEndBeforeStartError to "La fecha de fin no puede ser anterior a la de inicio",
+        OrreryString.DateRangeInputTooShortError to "Selecciona al menos %1\$d días",
+        OrreryString.DateRangeInputTooLongError to "Selecciona como máximo %1\$d días",
+        OrreryString.DateRangeInputContainsDisabledError to "El rango incluye una fecha no disponible",
+        OrreryString.TimeInputLabel to "Hora",
+        OrreryString.TimeInputOpenPicker to "Abrir selector de hora",
+        OrreryString.TimeInputInvalidError to "Introduce una hora válida",
+        OrreryString.TimeInputMissingPeriodError to "Elige a. m. o p. m.",
+        OrreryString.TimeInputOutOfRangeError to "Hora fuera del rango permitido",
     )
 
 private val japanese: Map<OrreryString, String> =
@@ -331,6 +367,18 @@ private val japanese: Map<OrreryString, String> =
         OrreryString.MonthInputOutOfRangeError to "月が許可された範囲外です",
         OrreryString.InputPickerConfirm to "OK",
         OrreryString.InputPickerCancel to "キャンセル",
+        OrreryString.DateRangeInputOpenPicker to "日付範囲の選択を開く",
+        OrreryString.DateRangeInputMissingStartError to "開始日を入力してください",
+        OrreryString.DateRangeInputMissingEndError to "終了日を入力してください",
+        OrreryString.DateRangeInputEndBeforeStartError to "終了日は開始日以降にしてください",
+        OrreryString.DateRangeInputTooShortError to "%1\$d 日以上選択してください",
+        OrreryString.DateRangeInputTooLongError to "%1\$d 日以内で選択してください",
+        OrreryString.DateRangeInputContainsDisabledError to "範囲に選択できない日が含まれています",
+        OrreryString.TimeInputLabel to "時刻",
+        OrreryString.TimeInputOpenPicker to "時刻の選択を開く",
+        OrreryString.TimeInputInvalidError to "有効な時刻を入力してください",
+        OrreryString.TimeInputMissingPeriodError to "午前か午後を選択してください",
+        OrreryString.TimeInputOutOfRangeError to "許可された範囲外の時刻です",
     )
 
 private val ukrainian: Map<OrreryString, String> =
@@ -409,6 +457,18 @@ private val ukrainian: Map<OrreryString, String> =
         OrreryString.MonthInputOutOfRangeError to "Місяць поза дозволеним діапазоном",
         OrreryString.InputPickerConfirm to "OK",
         OrreryString.InputPickerCancel to "Скасувати",
+        OrreryString.DateRangeInputOpenPicker to "Відкрити вибір діапазону дат",
+        OrreryString.DateRangeInputMissingStartError to "Введіть початкову дату",
+        OrreryString.DateRangeInputMissingEndError to "Введіть кінцеву дату",
+        OrreryString.DateRangeInputEndBeforeStartError to "Кінцева дата не може бути раніше початкової",
+        OrreryString.DateRangeInputTooShortError to "Виберіть щонайменше %1\$d дн.",
+        OrreryString.DateRangeInputTooLongError to "Виберіть не більше %1\$d дн.",
+        OrreryString.DateRangeInputContainsDisabledError to "Діапазон містить недоступну дату",
+        OrreryString.TimeInputLabel to "Час",
+        OrreryString.TimeInputOpenPicker to "Відкрити вибір часу",
+        OrreryString.TimeInputInvalidError to "Введіть коректний час",
+        OrreryString.TimeInputMissingPeriodError to "Виберіть AM або PM",
+        OrreryString.TimeInputOutOfRangeError to "Час поза допустимим діапазоном",
     )
 
 private val simplifiedChinese: Map<OrreryString, String> =
@@ -487,4 +547,16 @@ private val simplifiedChinese: Map<OrreryString, String> =
         OrreryString.MonthInputOutOfRangeError to "月份超出允许范围",
         OrreryString.InputPickerConfirm to "确定",
         OrreryString.InputPickerCancel to "取消",
+        OrreryString.DateRangeInputOpenPicker to "打开日期范围选择器",
+        OrreryString.DateRangeInputMissingStartError to "请输入开始日期",
+        OrreryString.DateRangeInputMissingEndError to "请输入结束日期",
+        OrreryString.DateRangeInputEndBeforeStartError to "结束日期不能早于开始日期",
+        OrreryString.DateRangeInputTooShortError to "至少选择 %1\$d 天",
+        OrreryString.DateRangeInputTooLongError to "最多选择 %1\$d 天",
+        OrreryString.DateRangeInputContainsDisabledError to "范围包含不可用日期",
+        OrreryString.TimeInputLabel to "时间",
+        OrreryString.TimeInputOpenPicker to "打开时间选择器",
+        OrreryString.TimeInputInvalidError to "请输入有效时间",
+        OrreryString.TimeInputMissingPeriodError to "请选择上午或下午",
+        OrreryString.TimeInputOutOfRangeError to "时间超出允许范围",
     )

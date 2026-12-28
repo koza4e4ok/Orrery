@@ -68,9 +68,23 @@ internal expect object PlatformDateFormat {
         minute: Int,
         is24Hour: Boolean,
     ): String
+
+    /** The current locale's AM/PM labels, their place in a 12-hour time and its hour-minute separator. */
+    fun timePeriodFormat(): TimePeriodFormat
 }
 
 internal enum class DateFormattingStyle { Medium, Long, Full }
+
+/** Where a 12-hour time puts its day period: before the digits ("下午2:05") or after them ("2:05 PM"). */
+internal enum class DayPeriodPosition { Leading, Trailing }
+
+/** How a locale writes a 12-hour time, for input fields that show the digits and AM/PM apart. */
+internal data class TimePeriodFormat(
+    val amLabel: String,
+    val pmLabel: String,
+    val position: DayPeriodPosition,
+    val separator: String,
+)
 
 /** Whether [languageTag] (BCP 47, e.g. "de-DE") shows time of day on a 24-hour clock. */
 internal expect fun is24HourClock(languageTag: String): Boolean
@@ -88,6 +102,39 @@ internal expect fun formatTime(
     is24Hour: Boolean,
     languageTag: String,
 ): String
+
+/** [PlatformDateFormat.timePeriodFormat] for [languageTag] (BCP 47, e.g. "zh-CN") instead of the current locale. */
+internal expect fun timePeriodFormat(languageTag: String): TimePeriodFormat
+
+/**
+ * Reads the day-period position and the hour-minute separator from a 12-hour [pattern] such as
+ * "h:mm a" or "ah:mm"; a pattern without a day period counts as trailing.
+ */
+internal fun timePeriodFormatOf(
+    pattern: String,
+    amLabel: String,
+    pmLabel: String,
+): TimePeriodFormat {
+    val fields = pattern.replace(Regex("'[^']*'")) { " ".repeat(it.value.length) }
+    val period = fields.indexOfFirst { it in "abB" }
+    val hour = fields.indexOfFirst { it in "hK" }
+    val minute = fields.indexOf('m')
+    val hourEnd = fields.indexOfLast { it in "hK" } + 1
+    val separator =
+        if (hour >= 0 && minute > hourEnd) {
+            pattern.substring(hourEnd, minute).filter { it != '\'' && it !in BIDI_MARKS }
+        } else {
+            ""
+        }
+    return TimePeriodFormat(
+        amLabel = amLabel,
+        pmLabel = pmLabel,
+        position = if (period in 0 until hour) DayPeriodPosition.Leading else DayPeriodPosition.Trailing,
+        separator = separator.ifEmpty { ":" },
+    )
+}
+
+private const val BIDI_MARKS = "\u200E\u200F\u061C"
 
 /**
  * The device's clock setting, used as the default is24Hour: Android's "Use

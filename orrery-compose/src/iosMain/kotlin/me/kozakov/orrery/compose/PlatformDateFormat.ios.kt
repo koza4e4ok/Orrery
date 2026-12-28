@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions")
+
 package me.kozakov.orrery.compose
 
 import kotlinx.datetime.DayOfWeek
@@ -95,6 +97,8 @@ internal actual object PlatformDateFormat {
         minute: Int,
         is24Hour: Boolean,
     ): String = localizedTime(hour, minute, is24Hour, NSLocale.currentLocale)
+
+    actual fun timePeriodFormat(): TimePeriodFormat = localizedTimePeriodFormat(NSLocale.currentLocale)
 }
 
 internal actual fun is24HourClock(languageTag: String): Boolean = uses24HourClock(nsLocale(languageTag))
@@ -110,6 +114,18 @@ internal actual fun formatTime(
     is24Hour: Boolean,
     languageTag: String,
 ): String = localizedTime(hour, minute, is24Hour, nsLocale(languageTag))
+
+internal actual fun timePeriodFormat(languageTag: String): TimePeriodFormat =
+    localizedTimePeriodFormat(nsLocale(languageTag))
+
+private fun localizedTimePeriodFormat(locale: NSLocale): TimePeriodFormat {
+    val formatter = formatter(locale)
+    return timePeriodFormatOf(
+        NSDateFormatter.dateFormatFromTemplate("hmma", 0u, locale) ?: "h:mm a",
+        amLabel = formatter.AMSymbol,
+        pmLabel = formatter.PMSymbol,
+    )
+}
 
 private fun nsLocale(languageTag: String) = NSLocale(localeIdentifier = languageTag.replace('-', '_'))
 

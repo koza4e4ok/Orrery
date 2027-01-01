@@ -6,7 +6,7 @@ of the API changes: instead of subclassing views and registering listeners, you 
 composable slots and read snapshot state.
 
 Orrery is Compose-first. If your app uses Views and XML layouts, `orrery-views` (from
-1.1.0) puts the month calendar in an XML layout with Java-friendly listeners: see
+1.1.1) puts the month calendar in an XML layout with Java-friendly listeners: see
 [Migrating from CalendarView to orrery-views](from-calendarview-views.md). For the rest
 of Orrery you can host it in a `ComposeView`, or use
 [`orrery-core`](../guide/core-without-compose.md) for the grid math and selection rules.

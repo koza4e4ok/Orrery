@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.1.1] - 2027-01-01
+
+The first 1.1 release on Maven Central. 1.1.0 was tagged but never published there, so 1.1.1
+also includes everything listed under 1.1.0 below.
+
 ### Added
 
 - `WeekStripDay`, a day cell for week strips (`WeekCalendar` with `weekHeader = null`): the
@@ -76,6 +81,8 @@
 - `DayDecorators.badge` no longer grows with a large system font until it covers the day number (#227).
 
 ## [1.1.0] - 2026-12-18
+
+Tagged on GitHub only, never published to Maven Central. Use 1.1.1 instead.
 
 ### Added
 
@@ -1100,7 +1107,8 @@ maxVisibleLanes = 3)` in `orrery-core` packs the events overlapping a week row
   is replaced by `decorators: List<DayDecorator>`. Migrate
   `decorator = { day -> ... }` to `decorators = listOf(DayDecorator { day -> ... })`.
 
-[Unreleased]: https://github.com/koza4e4ok/Orrery/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/koza4e4ok/Orrery/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/koza4e4ok/Orrery/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/koza4e4ok/Orrery/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/koza4e4ok/Orrery/compare/v1.0.0-rc.1...v1.0.0
 [1.0.0-rc.1]: https://github.com/koza4e4ok/Orrery/compare/v0.9.2...v1.0.0-rc.1
